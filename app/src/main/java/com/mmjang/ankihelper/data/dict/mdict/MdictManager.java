@@ -36,9 +36,8 @@ public class MdictManager {
     private static final String META_FIELDS = "FIELDS";
     public static final String SPLIT_TAG = "@";
     public static final String FAULT_CUSTOM_FIELDS = String.format(
-            "%s@%s@%s",
+            "%s@%s",
             Constant.DICT_FIELD_KEYWORD,
-            Constant.DICT_FIELD_SENSE,
             Constant.MDX_ADD_TAG + Constant.DICT_FIELD_DEFINITION);
 //            Constant.DICT_FIELD_CSS,
 //            Constant.DICT_FIELD_JS);
@@ -83,17 +82,22 @@ public class MdictManager {
     }
 
     public List<File> findDictionaryFiles(String dictionaryPath){
-        File directory = new File(dictionaryPath);
-        File[] files = directory.listFiles();
         List<File> result = new ArrayList<>();
+        findDictionaryFilesRecursive(new File(dictionaryPath), result);
+        return result;
+    }
+
+    private void findDictionaryFilesRecursive(File directory, List<File> result){
+        File[] files = directory.listFiles();
         if(files != null){
             for(File file : files){
                 if(file.isFile() && file.getPath().endsWith(DICTIONARY_FILE_EXTENSION)) {
                     result.add(file);
+                } else if(file.isDirectory()) {
+                    findDictionaryFilesRecursive(file, result);
                 }
             }
         }
-        return result;
     }
 
     public void clearDictionaries(){
@@ -153,15 +157,27 @@ public class MdictManager {
 //            //insert remaining entries
 //            db.addMdictInformation(id, dictName, dictLang, fields, dictIntro, tmpl, id);
             String path = dictFile.getPath().substring(0,dictFile.getPath().lastIndexOf(".mdx"));
+
+            // Detect language from a sample key in the middle of the dictionary
+            int dictLang = DictLanguageType.ALL;
+            try {
+                com.cy.mdict.Mdict tempMdict = new com.cy.mdict.Mdict(dictFile.getPath(), "", "");
+                for(int divider = 2; divider < 5; divider++) {
+                    String sampleKey = tempMdict.getSampleKey(divider);
+                    if (sampleKey != null && !sampleKey.isEmpty()) {
+                        dictLang = DictLanguageType.getLTIdByWord(sampleKey);
+                        if (dictLang != DictLanguageType.ALL) break;
+                    }
+                }
+            } catch (Exception ignored) {}
+
             MdictInformation mdictInformation = new MdictInformation(
                     id,
                     dictFile.getPath(),
-//                    dictFile.getPath().substring(0,dictFile.getPath().lastIndexOf(".mdx")) + ".css",
-//                    dictFile.getPath().substring(0,dictFile.getPath().lastIndexOf(".mdx")) + ".js",
-                    new File(path + ".css").exists() ? path + ".css" : "",
-                    new File(path + ".js").exists() ? path + ".js" : "",
+                    "",
+                    "",
                     "来自本地" + dictFile.getPath(),
-                    DictLanguageType.ALL,//DictLanguageType.getLanguageNameList().length-1,
+                    dictLang,
 //                    String.format("{{%s}}<br/>{{%s}}<br/>", Constant.DICT_FIELD_KEYWORD, Constant.DICT_FIELD_DEFINITION),
                     "no template",
                     FAULT_CUSTOM_FIELDS,//"\\t",

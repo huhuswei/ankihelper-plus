@@ -303,6 +303,14 @@ public class mdict extends mdBase{
 		return _num_entries;
 	}
 
+	public String getSampleKey(int divider) {
+		if (_key_block_info_list == null || _key_block_info_list.length == 0 || divider == 0) return null;
+		int mid = _key_block_info_list.length / divider;
+		key_info_struct info = _key_block_info_list[mid];
+		if (info.headerKeyText == null) return null;
+		return new String(info.headerKeyText, _charset);
+	}
+
 	//for lv
 	public String getEntryAt(int position, Flag mflag) {
 		if(virtualIndex!=null)
@@ -693,6 +701,10 @@ public class mdict extends mdBase{
 	}
 
 	public String getRecordAt(int position) throws IOException {
+		return getRecordAt(position, 32);
+	}
+
+	public String getRecordAt(int position, int redirectDepth) throws IOException {
 		if(ftd!=null && ftd.size()>0 && ReadOffset==0){
 			File ft;
 			for(File f:ftd){
@@ -744,7 +756,9 @@ public class mdict extends mdBase{
 					if(key.equals(getEntryAt(idx+offset)))
 						idx+=offset;
 				}
-				tmp=getRecordAt(idx);
+				if(redirectDepth > 0) {
+					tmp=getRecordAt(idx, redirectDepth - 1);
+				}
 			}
 		}
 		return tmp;
@@ -2670,8 +2684,7 @@ public class mdict extends mdBase{
 			long _fZero_LPT = fZero.lastModified();
 			if(_fZero_LPT!=fZero_LPT) {
 				ftd.clear();
-				try {
-					BufferedReader br = new BufferedReader(new FileReader(fZero));
+				try (BufferedReader br = new BufferedReader(new FileReader(fZero))) {
 					String line;
 					while((line=br.readLine())!=null){
 						handleDebugLines(line.trim());

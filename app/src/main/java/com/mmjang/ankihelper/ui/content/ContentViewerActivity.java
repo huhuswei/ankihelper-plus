@@ -154,7 +154,7 @@ public class ContentViewerActivity extends AppCompatActivity implements TextToSp
                             pickedSentencePronouceLanguageIndex = which;
                         }
                     });
-            multiChoiceDialog.show();
+            ColorThemeUtils.applyThemeToDialog(multiChoiceDialog.show());
 
             return false;
         });

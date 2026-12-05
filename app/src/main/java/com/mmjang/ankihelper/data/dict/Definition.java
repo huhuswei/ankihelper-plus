@@ -1,6 +1,7 @@
 package com.mmjang.ankihelper.data.dict;
 
 import java.util.LinkedHashMap;
+import java.util.Set;
 
 /**
  * Created by liao on 2017/4/20.
@@ -11,6 +12,7 @@ public class Definition {
     private LinkedHashMap<String, String> exportElements;
     private String displayHtml;
     ResInformation resInfor;
+    private boolean aiEnhanced = false;
 
     public Definition(LinkedHashMap<String, String> expEle, String dspHtml) {
         exportElements = expEle;
@@ -45,8 +47,28 @@ public class Definition {
         return exportElements.containsKey(key);
     }
 
+    public Set<String> getFieldNames() {
+        return exportElements.keySet();
+    }
+
+    public void putExportElement(String key, String value) {
+        exportElements.put(key, value);
+    }
+
     public String getDisplayHtml() {
         return displayHtml;
+    }
+
+    public void setDisplayHtml(String html) {
+        this.displayHtml = html;
+    }
+
+    public boolean isAiEnhanced() {
+        return aiEnhanced;
+    }
+
+    public void setAiEnhanced(boolean enhanced) {
+        this.aiEnhanced = enhanced;
     }
 
     public String getImageUrl() {
@@ -63,6 +85,10 @@ public class Definition {
 
     public String getAudioName() {
         return resInfor.getAudioName();
+    }
+
+    public void setAudioName(String audioName) {
+        resInfor.setAudioName(audioName);
     }
 
     public String getAudioSuffix() {

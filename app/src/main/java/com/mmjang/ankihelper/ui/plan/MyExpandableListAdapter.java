@@ -25,7 +25,7 @@ public class MyExpandableListAdapter extends BaseExpandableListAdapter {
         this.groupList = groupList;
         this.childList = childList;
         this.selectedItems = new SparseBooleanArray();
-        int count = childList.stream().map(List::size).reduce((a, b)-> a + b).get();
+        int count = childList.stream().map(List::size).reduce((a, b)-> a + b).orElse(0);
         for(int i=0; i< count; i++) {
             selectedItems.put(i, false);
         }

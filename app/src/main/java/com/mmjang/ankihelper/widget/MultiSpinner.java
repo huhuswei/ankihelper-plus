@@ -17,6 +17,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatSpinner;
 
 import com.mmjang.ankihelper.R;
+import com.mmjang.ankihelper.util.ColorThemeUtils;
 import com.mmjang.ankihelper.util.Constant;
 
 import java.util.ArrayList;
@@ -76,7 +77,7 @@ public class MultiSpinner extends AppCompatSpinner implements DialogInterface.On
             }
             mOriginalText = mDefaultText;
         });
-        builder.show();
+        ColorThemeUtils.applyThemeToDialog(builder.show());
         return true;
     }
 

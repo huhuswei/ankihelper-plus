@@ -68,18 +68,15 @@ public class PlanScriptForAppendingActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.menu_item_edit_script_content:
-                switchEditingState();
-                break;
-            case R.id.menu_item_save_script_content:
-                if (save()) {
-                    finish();
-                }
-                break;
-            case android.R.id.home:
-                NavUtils.navigateUpFromSameTask(this);
-                return true;
+        if (item.getItemId() == R.id.menu_item_edit_script_content) {
+            switchEditingState();
+        } else if (item.getItemId() == R.id.menu_item_save_script_content) {
+            if (save()) {
+                finish();
+            }
+        } else if (item.getItemId() == android.R.id.home) {
+            NavUtils.navigateUpFromSameTask(this);
+            return true;
         }
         return true;
     }

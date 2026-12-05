@@ -34,8 +34,8 @@ import com.balysv.materialripple.MaterialRippleLayout;
 import com.mmjang.ankihelper.MyApplication;
 import com.mmjang.ankihelper.R;
 import com.mmjang.ankihelper.data.Settings;
-import com.mmjang.ankihelper.ui.floating.assist.AssistFloatWindow;
 import com.mmjang.ankihelper.ui.floating.assist.AssistService;
+import com.mmjang.ankihelper.ui.floating.assist.core.FloatingFeature;
 import com.mmjang.ankihelper.util.ActivityUtil;
 import com.mmjang.ankihelper.util.ColorThemeUtils;
 import com.mmjang.ankihelper.util.Constant;
@@ -71,6 +71,9 @@ public class FloatingSettingActivity extends AppCompatActivity {
     private SwitchCompat switchFloatBall;
     private SwitchCompat switchPinFloating;
     private SwitchCompat switchFloatingAutoSide;
+    private SwitchCompat switchFloatingHalfHide;
+    private SwitchCompat switchFloatingEdgeRebound;
+    private SeekBar seekBarFloatingHalfHidePercent;
     private SwitchCompat switchSnipSearch;
     private SwitchCompat switchClearSearched;
     private Settings settings;
@@ -111,6 +114,9 @@ public class FloatingSettingActivity extends AppCompatActivity {
         switchFloatBall = (SwitchCompat) findViewById(R.id.switch_float_ball);
         switchPinFloating = (SwitchCompat) findViewById(R.id.switch_pin_Floating);
         switchFloatingAutoSide = (SwitchCompat) findViewById(R.id.switch_Floating_auto_side);
+        switchFloatingHalfHide = (SwitchCompat) findViewById(R.id.switch_floating_half_hide);
+        switchFloatingEdgeRebound = (SwitchCompat) findViewById(R.id.switch_floating_edge_rebound);
+        seekBarFloatingHalfHidePercent = (SeekBar) findViewById(R.id.sb_floating_half_hide_percent);
         switchSnipSearch = (SwitchCompat) findViewById(R.id.switch_floating_snip_search_switch);
         switchClearSearched = (SwitchCompat) findViewById(R.id.switch_clear_searched);
         callbackSwitchFloatBall = new SharedPreferences.OnSharedPreferenceChangeListener() {
@@ -118,10 +124,10 @@ public class FloatingSettingActivity extends AppCompatActivity {
             public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
                 switchFloatBall.setChecked(settings.getFloatBallEnable());
                 if(switchFloatBall.isChecked()) {
-                    AssistFloatWindow.Companion.getInstance().show();
+                    FloatingFeature.show();
                     MyApplication.getShizukuService().enabledAccessibilityService();
                 } else {
-                    AssistFloatWindow.Companion.getInstance().hide();
+                    FloatingFeature.hide();
                     MyApplication.getShizukuService().disabledAccessibilityService();
                 }
             }
@@ -141,6 +147,12 @@ public class FloatingSettingActivity extends AppCompatActivity {
         switchPinFloating.setChecked(settings.get(Settings.FLOATING_BUTTON_PIN_POSITION_ENABLE, false));
         switchFloatingAutoSide.setEnabled(switchFloatBall.isChecked() && !switchPinFloating.isChecked());
         switchFloatingAutoSide.setChecked(settings.get(Settings.FlOATING_BUTTON_AUTO_SIDE, false));
+        switchFloatingHalfHide.setEnabled(switchFloatBall.isChecked());
+        switchFloatingHalfHide.setChecked(settings.getFloatingHalfHideEnable());
+        switchFloatingEdgeRebound.setEnabled(switchFloatBall.isChecked());
+        switchFloatingEdgeRebound.setChecked(settings.getFloatingEdgeReboundEnable());
+        seekBarFloatingHalfHidePercent.setEnabled(switchFloatBall.isChecked()
+                && switchFloatingHalfHide.isChecked());
         seekBarFloatingAlpha.setEnabled(switchFloatBall.isChecked());
         seekBarFloatingSize.setEnabled(switchFloatBall.isChecked());
         seekBarFloatingHovering.setEnabled(switchFloatBall.isChecked());
@@ -155,6 +167,8 @@ public class FloatingSettingActivity extends AppCompatActivity {
         seekBarFloatingAlpha.setProgress(alpha);
         seekBarFloatingHovering.setProgress(hoveringTime);
         seekBarFloatingSize.setProgress(size);
+        seekBarFloatingHalfHidePercent.setMax(90);
+        seekBarFloatingHalfHidePercent.setProgress(settings.getFloatingHalfHidePercent());
         editTextPackageNames.setText(settings.get(Settings.ACCESSIBILITY_PACKE_NAMES, Constant.ACCESSIBILITY_PACKE_NAMES));
 
         seekBarFloatingAlpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -163,7 +177,7 @@ public class FloatingSettingActivity extends AppCompatActivity {
                 alpha = progress;
                 settings.setFloatingButtonAlpha(alpha);
                 if (settings.getFloatBallEnable()) {
-                    AssistFloatWindow.Companion.getInstance().show();
+                    FloatingFeature.show();
                 }
             }
 
@@ -202,7 +216,7 @@ public class FloatingSettingActivity extends AppCompatActivity {
                 size = progress;
                 settings.setFloatingButtonSize(size);
                 if (settings.getFloatBallEnable())
-                    AssistFloatWindow.Companion.getInstance().show();
+                    FloatingFeature.show();
             }
 
             @Override
@@ -220,7 +234,7 @@ public class FloatingSettingActivity extends AppCompatActivity {
 //            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
 //                sidelineSize[0] = progress;
 //                settings.setSidelineSize(sidelineSize);
-//                AssistFloatWindow.Companion.getInstance().show();
+//                FloatingFeature.show();
 //            }
 //
 //            @Override
@@ -239,7 +253,7 @@ public class FloatingSettingActivity extends AppCompatActivity {
 //            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
 //                sidelineSize[1] = progress;
 //                settings.setSidelineSize(sidelineSize);
-//                AssistFloatWindow.Companion.getInstance().show();
+//                FloatingFeature.show();
 //            }
 //
 //            @Override
@@ -314,16 +328,20 @@ public class FloatingSettingActivity extends AppCompatActivity {
                     @Override
                     public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
 //                        if (isChecked) {
-//                            AssistFloatWindow.Companion.getInstance().show();
+//                            FloatingFeature.show();
 //                            MyApplication.getShizukuService().enabledAccessibilityService();
 //                        } else {
-//                            AssistFloatWindow.Companion.getInstance().hide();
+//                            FloatingFeature.hide();
 //                            MyApplication.getShizukuService().disabledAccessibilityService();
 //                        }
                         settings.setFloatBallEnable(isChecked);
 //                        switchFloatBall.setChecked(isChecked);
                         switchPinFloating.setEnabled(switchFloatBall.isChecked());
                         switchFloatingAutoSide.setEnabled(switchFloatBall.isChecked() && !switchPinFloating.isChecked());
+                        switchFloatingHalfHide.setEnabled(switchFloatBall.isChecked());
+                        seekBarFloatingHalfHidePercent.setEnabled(switchFloatBall.isChecked()
+                                && switchFloatingHalfHide.isChecked());
+                        switchFloatingEdgeRebound.setEnabled(switchFloatBall.isChecked());
                         seekBarFloatingAlpha.setEnabled(switchFloatBall.isChecked());
                         seekBarFloatingSize.setEnabled(switchFloatBall.isChecked());
                         seekBarFloatingHovering.setEnabled(switchFloatBall.isChecked());
@@ -340,6 +358,9 @@ public class FloatingSettingActivity extends AppCompatActivity {
                     public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                         settings.put(Settings.FLOATING_BUTTON_PIN_POSITION_ENABLE, isChecked);
                         switchFloatingAutoSide.setEnabled(switchFloatBall.isChecked() && !switchPinFloating.isChecked());
+                        switchFloatingHalfHide.setEnabled(switchFloatBall.isChecked());
+                        seekBarFloatingHalfHidePercent.setEnabled(switchFloatBall.isChecked()
+                                && switchFloatingHalfHide.isChecked());
 //                        seekBarSidelineWidth.setEnabled(switchFloatBall.isChecked() && switchPinFloating.isChecked() && switchFloatingAutoSide.isChecked());
 //                        seekBarSidelineHeight.setEnabled(switchFloatBall.isChecked() && switchPinFloating.isChecked() && switchFloatingAutoSide.isChecked());
                     }
@@ -352,6 +373,49 @@ public class FloatingSettingActivity extends AppCompatActivity {
                         settings.put(Settings.FlOATING_BUTTON_AUTO_SIDE, isChecked);
 //                        seekBarSidelineWidth.setEnabled(switchFloatBall.isChecked() && switchPinFloating.isChecked() && switchFloatingAutoSide.isChecked());
 //                        seekBarSidelineHeight.setEnabled(switchFloatBall.isChecked() && switchPinFloating.isChecked() && switchFloatingAutoSide.isChecked());
+                    }
+                }
+        );
+        switchFloatingHalfHide.setOnCheckedChangeListener(
+                new CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                        settings.setFloatingHalfHideEnable(isChecked);
+                        seekBarFloatingHalfHidePercent.setEnabled(switchFloatBall.isChecked()
+                                && isChecked);
+                        if (settings.getFloatBallEnable()) {
+                            FloatingFeature.show();
+                        }
+                    }
+                }
+        );
+        seekBarFloatingHalfHidePercent.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                settings.setFloatingHalfHidePercent(progress);
+                if (settings.getFloatBallEnable()) {
+                    FloatingFeature.show();
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+
+            }
+        });
+        switchFloatingEdgeRebound.setOnCheckedChangeListener(
+                new CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                        settings.setFloatingEdgeReboundEnable(isChecked);
+                        if (settings.getFloatBallEnable()) {
+                            FloatingFeature.show();
+                        }
                     }
                 }
         );
@@ -485,9 +549,9 @@ public class FloatingSettingActivity extends AppCompatActivity {
                     if (id.contains(ASSIST_SERVICE_INFO_ID)) {
                         Toast.makeText(this, "辅助服务打开成功", Toast.LENGTH_SHORT).show();
 //                        Trace.i("Assis", "hide");
-//                        AssistFloatWindow.Companion.getInstance().hide();
+//                        FloatingFeature.hide();
 //                        if (Settings.getInstance(MyApplication.getContext()).getFloatBallEnable())
-//                            AssistFloatWindow.Companion.getInstance().show();
+//                            FloatingFeature.show();
                         if (!MyApplication.getAnkiDroid().isAnkiDroidRunning())
                             MyApplication.getAnkiDroid().startAnkiDroid();
                         return;
@@ -523,10 +587,10 @@ public class FloatingSettingActivity extends AppCompatActivity {
             settings.setFloatBallEnable(switchFloatBall.isChecked());
         } else {
             if (settings.getFloatBallEnable()) {
-                AssistFloatWindow.Companion.getInstance().show();
+                FloatingFeature.show();
                 MyApplication.getShizukuService().enabledAccessibilityService();
             } else {
-                AssistFloatWindow.Companion.getInstance().hide();
+                FloatingFeature.hide();
                 MyApplication.getShizukuService().disabledAccessibilityService();
             }
         }

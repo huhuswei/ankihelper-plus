@@ -24,9 +24,13 @@
     <!-- 请求忽略电池优化 -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- 历史卡录音发音评分 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <queries>
         <package android:name="com.ss.aianki" />
         <package android:name="com.ichi2.anki" />
+        <package android:name="org.geometerplus.android.fbreader" />
     </queries>
 
     <application
@@ -372,6 +376,33 @@
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="com.mmjang.ankihelper.ui.LauncherActivity" />
         </activity>
+        <activity
+            android:name=".ui.ai.AISettingsActivity"
+            android:label="@string/tv_ai_settings_entry"
+            android:exported="false"
+            android:theme="@style/AppTheme">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.mmjang.ankihelper.ui.LauncherActivity" />
+        </activity>
+        <activity
+            android:name=".ui.ai.PromptManagerActivity"
+            android:label="@string/label_ai_lookup_prompt"
+            android:exported="false"
+            android:theme="@style/AppTheme">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.mmjang.ankihelper.ui.LauncherActivity" />
+        </activity>
+        <activity
+            android:name=".ui.ai.PromptEditorActivity"
+            android:label="@string/tv_ai_prompt"
+            android:exported="false"
+            android:theme="@style/AppThemeNoActionBar">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.mmjang.ankihelper.ui.ai.PromptManagerActivity" />
+        </activity>
         <activity android:name=".ui.about.AboutActivity" />
         <activity
             android:name=".ui.customdict.CustomDictionaryActivity"
@@ -382,20 +413,20 @@
                 android:value="com.mmjang.ankihelper.ui.LauncherActivity" />
         </activity>
         <activity
-            android:name=".ui.tango.DictTangoActivity"
-            android:label="@string/title_tango_str"
+            android:name=".ui.mmdx.MultiMdxActivity"
+            android:label="@string/title_mmdx_str"
             android:theme="@style/AppTheme">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="com.mmjang.ankihelper.ui.LauncherActivity" />
         </activity>
         <activity
-            android:name=".ui.tango.TangoLocationEditorActivity"
-            android:label="@string/title_activity_tango_location_editor"
+            android:name=".ui.mmdx.MultiMdxEditorActivity"
+            android:label="@string/title_activity_multi_mdx_editor"
             android:windowSoftInputMode="stateAlwaysHidden">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="com.mmjang.ankihelper.ui.tango.DictTangoActivity" />
+                android:value="com.mmjang.ankihelper.ui.mmdx.MultiMdxActivity" />
         </activity>
 
         <activity
@@ -454,6 +485,70 @@
             android:name=".ui.content.ContentViewerActivity"
             android:label="@string/str_btn_open_random_quote"
             android:parentActivityName=".ui.content.ContentActivity" />
+        <activity
+            android:name=".ui.history.HistoryReviewActivity"
+            android:label="@string/title_history_review"
+            android:theme="@style/AppTheme">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.mmjang.ankihelper.ui.LauncherActivity" />
+        </activity>
+        <activity
+            android:name=".ui.history.HistoryGroupSettingActivity"
+            android:label="@string/title_history_settings"
+            android:theme="@style/AppTheme">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.mmjang.ankihelper.ui.history.HistoryReviewActivity" />
+        </activity>
+        <activity
+            android:name=".ui.history.VideoDictActivity"
+            android:label="@string/str_video_dict"
+            android:theme="@style/AppTheme">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.mmjang.ankihelper.ui.history.HistoryGroupSettingActivity" />
+        </activity>
+        <activity
+            android:name=".ui.history.VideoDictArchiveActivity"
+            android:label="@string/str_video_dict_archive"
+            android:theme="@style/AppTheme">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.mmjang.ankihelper.ui.history.VideoDictActivity" />
+        </activity>
+        <activity
+            android:name=".ui.history.HistoryPreviewGroupActivity"
+            android:label="@string/title_manage_preview_groups"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".ui.history.HistoryActionManagerActivity"
+            android:label="@string/title_manage_action_buttons"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".ui.history.HistoryActionEditActivity"
+            android:label="@string/title_edit_action_button"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".ui.BackupRestoreActivity"
+            android:label="@string/str_backup_restore"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".ui.history.HistoryPreviewBlockEditActivity"
+            android:label="@string/title_edit_preview_block"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".ui.history.HistoryCardEditActivity"
+            android:label="@string/title_edit_history_card"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".ui.history.HistoryCardActivity"
+            android:label="@string/title_history_review"
+            android:theme="@style/AppTheme">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.mmjang.ankihelper.ui.history.HistoryReviewActivity" />
+        </activity>
     </application>
 
 </manifest>

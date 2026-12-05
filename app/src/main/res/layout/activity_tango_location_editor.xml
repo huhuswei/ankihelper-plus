@@ -56,10 +56,13 @@
                     >
                 </Spinner>
             </LinearLayout>
-            <TextView
+            <EditText
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/text_view_dictionary_introduction"
+                android:inputType="textMultiLine"
+                android:minLines="2"
+                android:hint="词典简介（可选）"
                 />
 
             <View style="@style/Divider"/>
@@ -68,16 +71,40 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="20dp"
-                android:text="@string/str_field_map"
+                android:text="@string/str_custom_fields" />
+
+            <EditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/edittext_custom_fields"
+                android:inputType="text"
+                android:hint="@string/hint_custom_fields"
                 />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_view_selector_fields_map"
+            <View style="@style/Divider"/>
+
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginBottom="34dp"
-                android:layout_weight="1">
-            </androidx.recyclerview.widget.RecyclerView>
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:text="@string/str_member_mdict_select"
+                />
+
+            <Button
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/btn_select_member_dicts"
+                android:text="@string/str_select_member_dicts"
+                />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/textview_selected_members"
+                android:textSize="12sp"
+                android:textColor="@color/secondary_text"
+                android:paddingTop="4dp"
+                />
 
         </LinearLayout>
     </ScrollView>

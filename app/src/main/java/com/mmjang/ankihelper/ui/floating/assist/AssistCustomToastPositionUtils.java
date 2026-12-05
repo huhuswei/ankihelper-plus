@@ -9,6 +9,7 @@ import com.mmjang.ankihelper.CustomToast;
 import com.mmjang.ankihelper.MyApplication;
 import com.mmjang.ankihelper.R;
 import com.mmjang.ankihelper.data.Settings;
+import com.mmjang.ankihelper.util.ColorThemeUtils;
 import com.mmjang.ankihelper.widget.CustomToastPosition;
 
 
@@ -49,7 +50,7 @@ public class AssistCustomToastPositionUtils {
                     }
                 });
 //        dialog.setNegativeButton(android.R.string.cancel, null);
-        dialog.show();
+        ColorThemeUtils.applyThemeToDialog(dialog.show());
     }
 
     public static int getGravityForPosition(CustomToastPosition position) {

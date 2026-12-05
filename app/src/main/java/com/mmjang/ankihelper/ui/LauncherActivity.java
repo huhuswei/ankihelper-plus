@@ -1,6 +1,8 @@
 package com.mmjang.ankihelper.ui;
 
 import android.app.Activity;
+import android.app.ActivityManager;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -10,6 +12,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.Html;
+import android.text.TextUtils;
 import android.text.SpannableString;
 import android.view.KeyEvent;
 import android.view.Menu;
@@ -40,18 +43,21 @@ import com.mmjang.ankihelper.data.Settings;
 import com.mmjang.ankihelper.ui.about.AboutActivity;
 import com.mmjang.ankihelper.ui.content.ContentActivity;
 import com.mmjang.ankihelper.ui.customdict.CustomDictionaryActivity;
+import com.mmjang.ankihelper.ui.history.HistoryReviewActivity;
 import com.mmjang.ankihelper.ui.floating.FloatingSettingActivity;
 import com.mmjang.ankihelper.ui.floating.UserService;
-import com.mmjang.ankihelper.ui.floating.assist.AssistFloatWindow;
+import com.mmjang.ankihelper.ui.floating.assist.core.FloatingFeature;
 import com.mmjang.ankihelper.ui.intelligence.IntelligenceActivity;
 import com.mmjang.ankihelper.ui.mdict.MdictActivity;
 import com.mmjang.ankihelper.ui.plan.DefaultPlanDialog;
 import com.mmjang.ankihelper.ui.popup.PopupSettingActivity;
-import com.mmjang.ankihelper.ui.tango.DictTangoActivity;
+import com.mmjang.ankihelper.ui.mmdx.MultiMdxActivity;
 import com.mmjang.ankihelper.ui.plan.PlansManagerActivity;
 import com.mmjang.ankihelper.ui.stat.StatActivity;
+import com.mmjang.ankihelper.ui.ai.AISettingsActivity;
 import com.mmjang.ankihelper.ui.translation.CustomTranslationActivity;
 import com.mmjang.ankihelper.util.ActivityUtil;
+import com.mmjang.ankihelper.util.AnkiCardMedia;
 import com.mmjang.ankihelper.util.BuildConfig;
 import com.mmjang.ankihelper.util.ColorThemeUtils;
 import com.mmjang.ankihelper.util.Constant;
@@ -60,13 +66,11 @@ import com.mmjang.ankihelper.util.DarkModeUtils;
 import com.mmjang.ankihelper.ui.floating.assist.AssistCustomToastPositionUtils;
 import com.mmjang.ankihelper.util.StorageUtils;
 import com.mmjang.ankihelper.util.Trace;
-import com.mmjang.ankihelper.util.Utils;
 import com.mmjang.ankihelper.widget.ActivationDialog;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -80,10 +84,13 @@ public class LauncherActivity extends AppCompatActivity {
 
     AnkiDroidHelper mAnkiDroid;
     Settings settings;
+    android.view.MenuItem mUpdateMenuItem;
+    String mUpdateUrl;
     //views
     SwitchCompat switchMoniteClipboard;
     SwitchCompat switchCancelAfterAdd;
     SwitchCompat switchLeftHandMode;
+    SwitchCompat switchExcludeFromRecents;
 //    SwitchCompat switchPinkTheme;
     TextView tvColorTheme;
     TextView tvDarkMode;
@@ -92,7 +99,7 @@ public class LauncherActivity extends AppCompatActivity {
     TextView tvAnkiDroidDir;
     TextView textViewOpenPlanManager;
     TextView textViewCustomDictionary;
-    TextView textViewClearCache;
+    TextView textViewBackupRestore;
     TextView textViewTangoDict;
     TextView textViewMdict;
     TextView textViewPopupWindowSettings;
@@ -106,7 +113,11 @@ public class LauncherActivity extends AppCompatActivity {
 //    TextView textViewAddDefaultPlan;
     TextView textViewAddQQGroup;
     TextView textViewRandomQuote;
+    TextView textViewHistoryReview;
     TextView textViewCustomTranslation;
+    TextView textViewAISettings;
+    TextView textViewVideoDict;
+    TextView textViewBiliLearn;
 
     private static final int REQUEST_CODE_ANKI = 0;
     private static final int REQUEST_CODE_STORAGE = 1;
@@ -144,6 +155,7 @@ public class LauncherActivity extends AppCompatActivity {
         switchMoniteClipboard = findViewById(R.id.switch_monite_clipboard);
         switchCancelAfterAdd = findViewById(R.id.switch_cancel_after_add);
         switchLeftHandMode = findViewById(R.id.left_hand_mode);
+        switchExcludeFromRecents = findViewById(R.id.switch_exclude_from_recents);
         tvColorTheme = findViewById(R.id.btn_color_theme);
         tvDarkMode = findViewById(R.id.btn_dark_mode);
         tvToastPos = findViewById(R.id.btn_toast_position);
@@ -151,7 +163,7 @@ public class LauncherActivity extends AppCompatActivity {
         tvAnkiDroidDir.setText(MyApplication.getContext().getResources().getString(R.string.str_ankidroid_path) + "\n" + settings.getAnkiDroidDir());
         textViewOpenPlanManager = findViewById(R.id.btn_open_plan_manager);
         textViewCustomDictionary = findViewById(R.id.btn_open_custom_dictionary);
-        textViewClearCache = findViewById(R.id.btn_clear_cache);
+        textViewBackupRestore = findViewById(R.id.btn_backup_restore);
         textViewTangoDict = findViewById(R.id.btn_set_tango);
         textViewMdict = findViewById(R.id.btn_set_mdict);
         textViewPopupWindowSettings = findViewById(R.id.btn_set_popupwindow);
@@ -170,13 +182,6 @@ public class LauncherActivity extends AppCompatActivity {
             textViewAbout.setText(Html.fromHtml("<font color='red'>❤</font>" + getResources().getString(R.string.btn_about_and_support_str)));
             MaterialRippleLayout mrl = (MaterialRippleLayout) textViewAbout.getParent();
             mrl.setVisibility(View.VISIBLE);
-
-            mrl = (MaterialRippleLayout) textViewTangoDict.getParent();
-            mrl.setVisibility(View.GONE);
-
-            // 隐藏mdict词典
-//            mrl = (MaterialRippleLayout) textViewMdict.getParent();
-//            mrl.setVisibility(View.GONE);
         }
 
         textViewAddQQGroup = findViewById(R.id.btn_qq_group);
@@ -192,7 +197,11 @@ public class LauncherActivity extends AppCompatActivity {
         }
         textActivation = findViewById(R.id.btn_activate);
         textViewRandomQuote = findViewById(R.id.btn_show_random_content);
+        textViewHistoryReview = findViewById(R.id.btn_open_history_review);
         textViewCustomTranslation = findViewById(R.id.btn_set_custom_fanyi);
+        textViewAISettings = findViewById(R.id.btn_set_ai_settings);
+        textViewVideoDict = findViewById(R.id.btn_video_dict);
+        textViewBiliLearn = findViewById(R.id.btn_bili_learn);
         switchMoniteClipboard.setChecked(
                 settings.getMoniteClipboardQ()
         );
@@ -203,6 +212,10 @@ public class LauncherActivity extends AppCompatActivity {
 
         switchLeftHandMode.setChecked(
                 settings.getLeftHandModeQ()
+        );
+
+        switchExcludeFromRecents.setChecked(
+                !settings.getExcludeFromRecents()
         );
 
         switchMoniteClipboard.setOnCheckedChangeListener(
@@ -218,6 +231,13 @@ public class LauncherActivity extends AppCompatActivity {
 
         switchLeftHandMode.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> settings.setLeftHandModeQ(isChecked)
+        );
+
+        switchExcludeFromRecents.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> {
+                    settings.setExcludeFromRecents(!isChecked);
+                    applyExcludeFromRecents();
+                }
         );
 
         switchCancelAfterAdd.setOnCheckedChangeListener(
@@ -296,25 +316,12 @@ public class LauncherActivity extends AppCompatActivity {
                 }
         );
 
-        textViewClearCache.setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        try {
-                            Utils.cleanVideoCacheDir(LauncherActivity.this);
-                            Toast.makeText(LauncherActivity.this, "清除完成", Toast.LENGTH_LONG).show();
-                        } catch (IOException e) {
-                            Trace.e(null, "Error cleaning cache", e);
-                            Toast.makeText(LauncherActivity.this, "Error cleaning cache", Toast.LENGTH_LONG).show();
-                        }
-
-                    }
-                }
-        );
+        textViewBackupRestore.setOnClickListener(v ->
+                startActivity(new Intent(this, BackupRestoreActivity.class)));
 
         textViewTangoDict.setOnClickListener(
                 v -> {
-                    Intent intent = new Intent(LauncherActivity.this, DictTangoActivity.class);
+                    Intent intent = new Intent(LauncherActivity.this, MultiMdxActivity.class);
                     startActivity(intent);
                 }
         );
@@ -365,6 +372,19 @@ public class LauncherActivity extends AppCompatActivity {
                 }
         );
 
+        textViewAISettings.setOnClickListener(
+                view -> {
+                    Intent intent = new Intent(LauncherActivity.this, AISettingsActivity.class);
+                    startActivity(intent);
+                }
+        );
+
+        textViewVideoDict.setOnClickListener(
+                view -> startActivity(
+                        new Intent(LauncherActivity.this,
+                                com.mmjang.ankihelper.ui.history.VideoDictActivity.class))
+        );
+
         textActivation.setOnClickListener(v -> {
 //            Intent intent = new Intent(LauncherActivity.this, ActivationActivity.class);
 //            startActivity(intent);
@@ -395,14 +415,28 @@ public class LauncherActivity extends AppCompatActivity {
         }
 
         if(settings.getFloatBallEnable() && android.provider.Settings.canDrawOverlays(getApplicationContext())) {
-            AssistFloatWindow.Companion.getInstance().show();
+            FloatingFeature.show();
         } else {
-            AssistFloatWindow.Companion.getInstance().hide();
+            FloatingFeature.hide();
         }
 
         textViewRandomQuote.setOnClickListener(
                 view -> {
                     Intent intent = new Intent(LauncherActivity.this, ContentActivity.class);
+                    startActivity(intent);
+                }
+        );
+
+        textViewHistoryReview.setOnClickListener(
+                view -> {
+                    Intent intent = new Intent(LauncherActivity.this, HistoryReviewActivity.class);
+                    startActivity(intent);
+                }
+        );
+
+        textViewBiliLearn.setOnClickListener(
+                view -> {
+                    Intent intent = new Intent(LauncherActivity.this, com.bilibili.pure.MainActivity.class);
                     startActivity(intent);
                 }
         );
@@ -414,22 +448,53 @@ public class LauncherActivity extends AppCompatActivity {
 //                settings.get(Constant.REG_ACTIVATIONCODE, ""))) {
 //            new ActivationDialog().show(getSupportFragmentManager(), "activation_dialog");
 //        }
+
+        // 切换主题后重新打开主题对话框，方便多次切换对比
+        if (ColorThemeUtils.consumeReopenThemeDialog()) {
+            ColorThemeUtils.themeSettingDialog(LauncherActivity.this);
+        }
+
+        // 启动时自动备份（启用且已选目录时后台执行）
+        com.mmjang.ankihelper.util.BackupHelper.autoBackupAsync(this);
+
+        // 检查新版本
+        try {
+            checkForUpdate();
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
 
+        applyExcludeFromRecents();
 
         if(settings.getFloatBallEnable()) {
-            AssistFloatWindow.Companion.getInstance().show();
+            FloatingFeature.show();
             MyApplication.getShizukuService().enabledAccessibilityService();
         } else {
-            AssistFloatWindow.Companion.getInstance().hide();
+            FloatingFeature.hide();
             MyApplication.getShizukuService().disabledAccessibilityService();
         }
 
         ActivityUtil.checkAndStartAnkiDroid(this);
+    }
+
+    private void applyExcludeFromRecents() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            if (am != null) {
+                int currentTaskId = getTaskId();
+                for (ActivityManager.AppTask task : am.getAppTasks()) {
+                    if (task.getTaskInfo().id == currentTaskId ||
+                            task.getTaskInfo().taskId == currentTaskId) {
+                        task.setExcludeFromRecents(settings.getExcludeFromRecents());
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     public boolean startLatexEditor() {
@@ -470,21 +535,55 @@ public class LauncherActivity extends AppCompatActivity {
     public boolean onCreateOptionsMenu(Menu menu) {
         MenuInflater inflater = getMenuInflater();
         inflater.inflate(R.menu.activity_about_menu_entry, menu);
+        mUpdateMenuItem = menu.findItem(R.id.menu_item_update);
+        if (mUpdateMenuItem != null) {
+            mUpdateMenuItem.setVisible(mUpdateUrl != null);
+        }
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-//                case R.id.menu_item_book_shelf:
-//                    Intent intent = new Intent(this, BookshelfActivity.class);
-//                    startActivity(intent);
-//                    break;
-            case R.id.menu_item_stat:
-                Intent intent2 = new Intent(this, StatActivity.class);
-                startActivity(intent2);
+        if (item.getItemId() == R.id.menu_item_stat) {
+            Intent intent2 = new Intent(this, StatActivity.class);
+            startActivity(intent2);
+        } else if (item.getItemId() == R.id.menu_item_update) {
+            if (!TextUtils.isEmpty(mUpdateUrl)) {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mUpdateUrl));
+                startActivity(intent);
+            }
         }
         return true;
+    }
+
+    /** 后台检查 GitHub 最新版本，有新版本则右上角显示「更新」。 */
+    private void checkForUpdate() {
+        final String current;
+        try {
+            current = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return;
+        }
+        com.mmjang.ankihelper.util.VersionChecker.checkLatest(
+                new com.mmjang.ankihelper.util.VersionChecker.Callback() {
+                    @Override
+                    public void onNewVersion(String latestVersion, String downloadUrl) {
+                        if (com.mmjang.ankihelper.util.VersionChecker.compareVersions(latestVersion, current) > 0) {
+                            mUpdateUrl = downloadUrl;
+                            if (mUpdateMenuItem != null) {
+                                mUpdateMenuItem.setVisible(true);
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onNoUpdate() {
+                    }
+
+                    @Override
+                    public void onError() {
+                    }
+                });
     }
 
     @Override
@@ -544,6 +643,9 @@ public class LauncherActivity extends AppCompatActivity {
         if (!formsFolder.exists() || !latestVersion.exists()) {
             StorageUtils.copyFileFromAssetsToAnkihelper(MyApplication.getContext(), Constant.EXTERNAL_STORAGE_FORMS_SUBDIRECTORY);
         }
+
+        // 将卡片模板需要的 JS 放到 AnkiDroid collection.media，卡片无需联网加载
+        AnkiCardMedia.ensureInstalled(MyApplication.getContext());
 
         if (!settings.getOldDataMigrated() && MigrationUtil.needMigration()) {
             Toast.makeText(this, "正在迁移旧版数据请稍等...", Toast.LENGTH_LONG).show();
@@ -650,13 +752,14 @@ public class LauncherActivity extends AppCompatActivity {
         tv1group.setOnClickListener(v -> {joinQQGroup("-1JxtFYckXpYUMpZKRbrMWuceCgM23R7"); dialog.dismiss();});
         tv2group.setOnClickListener(v -> {joinQQGroup("Xk8hNFrTWTICq8me0sp9r6oSednwc8BX"); dialog.dismiss();});
         dialog.show();
+        ColorThemeUtils.applyThemeToDialog(dialog);
     }
     public void setVersion() {
         try {
             String versionName = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
             TextView versionTextView = findViewById(R.id.textview_version);
             versionTextView.setText(
-                    "Ver: " + versionName
+                    "Version " + versionName
             );
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
@@ -739,6 +842,7 @@ public class LauncherActivity extends AppCompatActivity {
             }
         });
         dialog.show();
+        ColorThemeUtils.applyThemeToDialog(dialog);
     }
 
     private void updatePlans() {
@@ -776,6 +880,8 @@ public class LauncherActivity extends AppCompatActivity {
                 if(dir.exists() && dir.isDirectory()) {
                     settings.setAnkiDroidDir(mediePath);
                     tvAnkiDroidDir.setText(MyApplication.getContext().getResources().getString(R.string.str_ankidroid_path) + "\n" + settings.getAnkiDroidDir());
+                    // 用户切换了 AnkiDroid 目录，重新安装卡片模板资源
+                    AnkiCardMedia.ensureInstalledAsync(this);
                     updatePlans();
                 } else {
                     Toast.makeText(this, R.string.dir_no_exist, Toast.LENGTH_SHORT).show();

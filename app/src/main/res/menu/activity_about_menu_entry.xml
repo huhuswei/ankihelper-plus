@@ -4,6 +4,10 @@
     <item
         android:id="@+id/menu_item_stat"
         android:title="@string/menu_title_statistics"
-        app:showAsAction="always"
-        />
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/menu_item_update"
+        android:title="@string/str_update"
+        android:visible="false"
+        app:showAsAction="always" />
 </menu>

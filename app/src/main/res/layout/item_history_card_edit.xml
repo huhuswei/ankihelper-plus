@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- 单词 + 例句（只读） -->
+        <TextView
+            android:id="@+id/edit_word_sentence"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/primary_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="4dp"
+            android:background="#1F000000" />
+
+        <TextView
+            android:id="@+id/label_definition"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/str_history_detail_definition"
+            android:textColor="@color/secondary_text"
+            android:textSize="13sp" />
+        <EditText
+            android:id="@+id/edit_definition"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="start|top"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/label_ai_definition"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/str_ai_meaning"
+            android:textColor="@color/secondary_text"
+            android:textSize="13sp" />
+        <EditText
+            android:id="@+id/edit_ai_definition"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="start|top"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/label_translation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/str_history_detail_translation"
+            android:textColor="@color/secondary_text"
+            android:textSize="13sp" />
+        <EditText
+            android:id="@+id/edit_translation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="start|top"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/label_note"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/str_history_detail_note"
+            android:textColor="@color/secondary_text"
+            android:textSize="13sp" />
+        <EditText
+            android:id="@+id/edit_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="start|top"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/label_url"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/str_history_detail_url"
+            android:textColor="@color/secondary_text"
+            android:textSize="13sp" />
+        <EditText
+            android:id="@+id/edit_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textUri"
+            android:textSize="15sp" />
+
+        <!-- AI 按钮内容（动态添加） -->
+        <LinearLayout
+            android:id="@+id/ai_edit_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+    </LinearLayout>
+</ScrollView>

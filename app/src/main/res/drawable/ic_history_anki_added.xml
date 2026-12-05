@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 历史列表「已添加到 Anki」标识：Anki 标志性的蓝色五角星。
+     形状参照 AnkiDroid 图标里的星形（略向右倾斜、圆角），颜色取自该图标的 #1AA3E6。
+     圆角由同色描边 + 圆角连接实现，因此在任何分辨率下都保持圆润清晰。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <path
+        android:fillColor="#1AA3E6"
+        android:strokeColor="#1AA3E6"
+        android:strokeWidth="1.4"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"
+        android:pathData="M19.2,6.77 L17,12 L19.2,17.23 L13.55,16.76 L9.25,20.46 L7.95,14.94 L3.1,12 L7.95,9.06 L9.25,3.54 L13.55,7.24 Z" />
+</vector>

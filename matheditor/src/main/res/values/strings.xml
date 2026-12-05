@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">VIC OCR</string>
+
+    <string name="editor_hint">ENTER Q INDEX</string>
+    <string name="button_clear">CLEAR</string>
+    <string name="button_draw">DRAW</string>
+    <string name="button_erase">ERASE</string>
+    <string name="button_load">LOAD</string>
+    <string name="button_ocr">OCR</string>
+    <string name="button_reset">RESET</string>
+    <string name="button_copy">COPY</string>
+    <string name="button_submit">SUBMIT</string>
+
+    <string name="message_latex_loading">请稍等</string>
+    <string name="message_latex_empty">未识别出结果</string>
+    <string name="message_index_empty">请输入问题索引</string>
+    <string name="message_copy">复制成功</string>
+    <string name="message_submit_result">返回的响应：</string>
+    <string name="message_submit_error">传输错误：</string>
+</resources>

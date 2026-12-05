@@ -128,30 +128,24 @@ public class PlansManagerActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.menu_item_add_plan:
-                DefaultPlanDialog dialog = new DefaultPlanDialog(PlansManagerActivity.this, mPlansAdapter);
-                dialog.showSelectionDialog();
-//                updatePlans();
-                break;
-            case R.id.menu_item_refresh_models:
-                updatePlans();
-                break;
-//            case R.id.menu_item_script_field_editor:
-//                startScriptFieldEditorActivity();
-//                break;
-            case R.id.menu_item_export_plan:
-                exportPlans();
-                break;
-            case R.id.menu_item_import_plan:
-                importPlans();
-                break;
-            case R.id.menu_item_delete_all_plans:
-                deleteAllPlans(item);
-                break;
-            case android.R.id.home:
-                NavUtils.navigateUpFromSameTask(this);
-                return true;
+        if (item.getItemId() == R.id.menu_item_add_plan) {
+            DefaultPlanDialog dialog = new DefaultPlanDialog(PlansManagerActivity.this, mPlansAdapter);
+            dialog.showSelectionDialog();
+            //                updatePlans();
+        } else if (item.getItemId() == R.id.menu_item_refresh_models) {
+            updatePlans();
+            //            case R.id.menu_item_script_field_editor:
+            //                startScriptFieldEditorActivity();
+            //                break;
+        } else if (item.getItemId() == R.id.menu_item_export_plan) {
+            exportPlans();
+        } else if (item.getItemId() == R.id.menu_item_import_plan) {
+            importPlans();
+        } else if (item.getItemId() == R.id.menu_item_delete_all_plans) {
+            deleteAllPlans(item);
+        } else if (item.getItemId() == android.R.id.home) {
+            NavUtils.navigateUpFromSameTask(this);
+            return true;
         }
         return true;
     }
@@ -177,7 +171,7 @@ public class PlansManagerActivity extends AppCompatActivity {
                     mPlansAdapter.removeAll();
                 }
             }).setNegativeButton(android.R.string.no, null);
-        dlg.show();
+        ColorThemeUtils.applyThemeToDialog(dlg.show());
     }
 
     private void importPlans() {

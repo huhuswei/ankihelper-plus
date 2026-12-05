@@ -24,8 +24,8 @@ import com.mmjang.ankihelper.R;
 import com.mmjang.ankihelper.data.dict.DictLanguageType;
 import com.mmjang.ankihelper.data.dict.mdict.MdictInformation;
 import com.mmjang.ankihelper.data.dict.mdict.MdictManager;
-import com.mmjang.ankihelper.ui.tango.FieldMapListAdapter;
-import com.mmjang.ankihelper.ui.tango.FieldsMapItem;
+import com.mmjang.ankihelper.ui.mmdx.FieldMapListAdapter;
+import com.mmjang.ankihelper.ui.mmdx.FieldsMapItem;
 import com.mmjang.ankihelper.util.ColorThemeUtils;
 import com.mmjang.ankihelper.util.Constant;
 import com.mmjang.ankihelper.util.RegexUtil;
@@ -96,15 +96,13 @@ public class MdictEditorActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.menu_item_save_mdict_edit:
-                if (saveMdictInformation()) {
-                    finish();
-                }
-                break;
-            case android.R.id.home:
-                NavUtils.navigateUpFromSameTask(this);
-                return true;
+        if (item.getItemId() == R.id.menu_item_save_mdict_edit) {
+            if (saveMdictInformation()) {
+                finish();
+            }
+        } else if (item.getItemId() == android.R.id.home) {
+            NavUtils.navigateUpFromSameTask(this);
+            return true;
         }
         return true;
     }

@@ -106,15 +106,13 @@ public class PlanEditorActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.menu_item_save_plan_edit:
-                if (savePlan()) {
-                    finish();
-                }
-                break;
-            case android.R.id.home:
-                NavUtils.navigateUpFromSameTask(this);
-                return true;
+        if (item.getItemId() == R.id.menu_item_save_plan_edit) {
+            if (savePlan()) {
+                finish();
+            }
+        } else if (item.getItemId() == android.R.id.home) {
+            NavUtils.navigateUpFromSameTask(this);
+            return true;
         }
         return true;
     }
@@ -293,7 +291,7 @@ public class PlanEditorActivity extends AppCompatActivity {
 
         String[] fields = mAnkiDroid.getApi().getFieldList(currentModelId);
         String[] dictionaryElements = currentDictionary.getExportElementsList();
-        String[] sharedElements = Constant.getSharedExportElements();
+        String[] sharedElements = Constant.getSharedExportElements(currentDictionary);
         String[] allElements = Utils.concatenate(dictionaryElements, sharedElements);
         fieldsMapItemList = new ArrayList<>();
         //if edit, than set spinner initial position
@@ -388,10 +386,10 @@ public class PlanEditorActivity extends AppCompatActivity {
 //            String av = item.getExportedElementNames()[item.getSelectedFieldAppendingPos()];
             String nv = item.getMultiSel();
             String av = item.getMultiSelAppending();
-            if (!nv.equals(Constant.getSharedExportElements()[0])) {
+            if (!nv.equals(Constant.DICT_FIELD_EMPTY)) {
                 allFieldsAreEmpty = false;
             }
-            if (!av.equals(Constant.getSharedExportElements()[0])) {
+            if (!av.equals(Constant.DICT_FIELD_EMPTY)) {
                 allFieldsAddingAreEmpty = false;
             }
             map.put(k, new ComplexElement(nv, av).getElement());
@@ -403,12 +401,6 @@ public class PlanEditorActivity extends AppCompatActivity {
         }
         plan.setFieldsMap(map);
         if(planNameToEdit != null){
-            Settings settings = Settings.getInstance(MyApplication.getContext());
-            if(!settings.getTangoDictChckerMap(planForEdit.getPlanName()).isEmpty()) {
-                HashMap mdictCheckerMap = settings.getTangoDictChckerMap(planName);
-                settings.removeMdictCheckerMap(planForEdit.getPlanName());
-                settings.setTangoDictCheckerMap(planName, mdictCheckerMap);
-            }
             ExternalDatabase.getInstance().updatePlan(plan, planNameToEdit);
         }else{
             ExternalDatabase.getInstance().insertPlan(plan);

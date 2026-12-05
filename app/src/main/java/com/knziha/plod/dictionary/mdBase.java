@@ -140,9 +140,11 @@ public abstract class mdBase {
 	}
 	
 	public void prepareFileStream() throws IOException {
-		InputStream input = mOpenInputStream();
-		byte[] buffer = new byte[input.available()];
-		input.read(buffer);
+		byte[] buffer;
+		try (InputStream input = mOpenInputStream()) {
+			buffer = new byte[input.available()];
+			input.read(buffer);
+		}
 		preparedStream = new ByteArrayInputStream(buffer);
 	}
 	

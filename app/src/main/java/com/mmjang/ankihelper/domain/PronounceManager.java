@@ -6,8 +6,14 @@ import com.mmjang.ankihelper.data.dict.DictLanguageType;
 import com.mmjang.ankihelper.data.dict.IDictionary;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -30,18 +36,113 @@ public class PronounceManager {
     public static ArrayList<SoundInformation> soundInforList = new ArrayList<>();
 
     private static List<Voice> ttsVoiceList = new ArrayList<>();
+    // 全部 TTS 语音（不过滤国家），供发音列表完整列出
+    private static List<Voice> allTtsVoiceList = new ArrayList<>();
 
     public void PronounceManager() {
     }
+
+//    private static <T> Predicate<T> distinctByKey(Function<? super T, ?> keyExtractor) {
+//        Set<Object> seen = ConcurrentHashMap.newKeySet();
+//        return t -> seen.add(keyExtractor.apply(t));
+//    }
+//    public static void initTtsVoiceNames(Set<Voice> voices) {
+////        ttsVoiceList = voices.stream().filter(a->{return !a.getLocale().getCountry().equals("");}).sorted((a, b)->{return a.getName().compareTo(b.getName());}).collect(Collectors.toList());
+//        ttsVoiceList = voices.stream().filter(distinctByKey(a->a.getName())).sorted((a, b)->{return a.getName().compareTo(b.getName());}).collect(Collectors.toList());
+//    }
 
     private static <T> Predicate<T> distinctByKey(Function<? super T, ?> keyExtractor) {
         Set<Object> seen = ConcurrentHashMap.newKeySet();
         return t -> seen.add(keyExtractor.apply(t));
     }
+
+    // 全部语音
     public static void initTtsVoiceNames(Set<Voice> voices) {
-//        ttsVoiceList = voices.stream().filter(a->{return !a.getLocale().getCountry().equals("");}).sorted((a, b)->{return a.getName().compareTo(b.getName());}).collect(Collectors.toList());
-        ttsVoiceList = voices.stream().filter(distinctByKey(a->a.getName())).sorted((a, b)->{return a.getName().compareTo(b.getName());}).collect(Collectors.toList());
+        if (voices == null || voices.isEmpty()) {
+            ttsVoiceList = Collections.emptyList();
+            return;
+        }
+
+        ttsVoiceList = voices.stream()
+                .filter(Objects::nonNull)
+                .filter(voice -> voice.getLocale() != null && !voice.getLocale().getCountry().isEmpty())
+                .filter(voice -> voice.getName() != null)
+                .filter(distinctByKey(Voice::getName))
+                .sorted(Comparator.comparing(Voice::getName))
+                .collect(Collectors.toList());
     }
+
+    // 默认语言
+    public static void initDefaultVoicePerLanguageWithPriority(Set<Voice> voices) {
+        if (voices == null || voices.isEmpty()) {
+            ttsVoiceList = Collections.emptyList();
+            return;
+        }
+
+        // 定义每种语言的首选国家/地区
+        Map<String, List<String>> priorityMap = new HashMap<>();
+        priorityMap.put("en", Arrays.asList("US", "GB", "AU"));  // 美国英语优先
+        priorityMap.put("zh", Arrays.asList("CN", "TW", "HK"));  // 中文普通话优先
+        priorityMap.put("ja", Arrays.asList("JP"));
+        priorityMap.put("fr", Arrays.asList("FR", "CA"));
+
+        ttsVoiceList = voices.stream()
+                .filter(Objects::nonNull)
+                .filter(voice -> voice.getLocale() != null)
+                .collect(Collectors.groupingBy(
+                        voice -> voice.getLocale().getLanguage(),
+                        Collectors.collectingAndThen(
+                                Collectors.toList(),
+                                list -> {
+                                    String lang = list.get(0).getLocale().getLanguage();
+                                    List<String> priorities = priorityMap.getOrDefault(lang, Collections.emptyList());
+
+                                    // 按优先级排序
+                                    return list.stream()
+                                            .min((v1, v2) -> {
+                                                int idx1 = priorities.indexOf(v1.getLocale().getCountry());
+                                                int idx2 = priorities.indexOf(v2.getLocale().getCountry());
+
+                                                if (idx1 >= 0 && idx2 >= 0) return Integer.compare(idx1, idx2);
+                                                if (idx1 >= 0) return -1;
+                                                if (idx2 >= 0) return 1;
+                                                return v1.getName().compareTo(v2.getName());
+                                            })
+                                            .orElse(null);
+                                }
+                        )
+                ))
+                .values().stream()
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(voice -> voice.getLocale().getLanguage()))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 返回每种语言的默认 TTS 语音列表（由 initDefaultVoicePerLanguageWithPriority 构建）。
+     */
+    public static List<Voice> getDefaultVoiceList() {
+        return new ArrayList<>(ttsVoiceList);
+    }
+
+    /**
+     * 保存全部 TTS 语音（不过滤国家），供发音列表完整列出。
+     * 按语音名称排序，与历史卡片语音选择对话框一致，保证发音列表里 TTS 项顺序稳定。
+     */
+    public static void initAllTtsVoices(Set<Voice> voices) {
+        if (voices == null || voices.isEmpty()) {
+            allTtsVoiceList = Collections.emptyList();
+            return;
+        }
+        allTtsVoiceList = voices.stream()
+                .filter(Objects::nonNull)
+                .filter(voice -> voice.getLocale() != null)
+                .filter(voice -> voice.getName() != null)
+                .filter(distinctByKey(Voice::getName))
+                .sorted(Comparator.comparing(Voice::getName))
+                .collect(Collectors.toList());
+    }
+
     public static SoundInformation getDictInformationByIndex(int index) {
         try {
             if(index == -1) {
@@ -60,8 +161,14 @@ public class PronounceManager {
     }
 
     public static int getSoundInforIndexByList(int DICT_LANGUAGE_TYPE) {
+        // 当词典语种为 ALL 时，传入的 type 是 ALL|ENG (1028) 等组合值，
+        // 但 SoundInformation 里存的是纯语种 ID (ENG=4)，需要 mask 掉 ALL 位再比较。
+        int searchType = DICT_LANGUAGE_TYPE;
+        if ((searchType & DictLanguageType.ALL) != 0) {
+            searchType = searchType & ~DictLanguageType.ALL;
+        }
         for(int index=0; index < soundInforList.size(); index++) {
-            if(soundInforList.get(index).getDictLanguageType() == DICT_LANGUAGE_TYPE)
+            if(soundInforList.get(index).getDictLanguageType() == searchType)
                 return index;
         }
         return -1;
@@ -374,14 +481,15 @@ public class PronounceManager {
 
     private static void loadTts(int dictLanguageType, boolean toLoadTTS) {
         if(dictLanguageType != DictLanguageType.ALL && toLoadTTS) {
-            if(ttsVoiceList.isEmpty()) return;
+            if(allTtsVoiceList.isEmpty()) return;
 
-            for(Voice voice : ttsVoiceList) {
+            for(Voice voice : allTtsVoiceList) {
                 Locale locale = voice.getLocale();
-                String name = voice.getName().split("_")[0];
-                if (locale.getLanguage().equals(DictLanguageType.getLangISO2ByLTId(dictLanguageType)) ||
-                        (locale.getLanguage().equals(DictLanguageType.getLangISO2ByLTId(DictLanguageType.ZHO)) && dictLanguageType == DictLanguageType.ENG) ||
-                        (locale.getLanguage().equals(DictLanguageType.getLangISO2ByLTId(DictLanguageType.ENG)) && dictLanguageType == DictLanguageType.ZHO)) {
+                String name = voice.getName();
+                if (locale.getLanguage().equals(DictLanguageType.getLangISO2ByLTId(dictLanguageType))
+//                        || (locale.getLanguage().equals(DictLanguageType.getLangISO2ByLTId(DictLanguageType.ZHO)) && dictLanguageType == DictLanguageType.ENG)
+//                        || (locale.getLanguage().equals(DictLanguageType.getLangISO2ByLTId(DictLanguageType.ENG)) && dictLanguageType == DictLanguageType.ZHO)
+                ) {
                     soundInforList.add(
                             new SoundInformation(
                                     //欧路 汉

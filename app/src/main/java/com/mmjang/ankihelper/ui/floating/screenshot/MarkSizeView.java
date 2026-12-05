@@ -510,6 +510,16 @@ public class MarkSizeView extends View {
         invalidate();
     }
 
+    public void setStrokeColor(int strokeColor) {
+        this.strokeColor = strokeColor;
+        invalidate();
+    }
+
+    public void setVertexColor(int vertexColor) {
+        this.vertexColor = vertexColor;
+        invalidate();
+    }
+
     public void reset(){
         isUp=false;
         isValid=false;

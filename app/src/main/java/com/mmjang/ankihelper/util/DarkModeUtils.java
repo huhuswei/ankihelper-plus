@@ -133,7 +133,7 @@ public class DarkModeUtils {
                         dialog.dismiss();
                     }
                 });
-        multiChoiceDialog.show();
+        ColorThemeUtils.applyThemeToDialog(multiChoiceDialog.show());
     }
 
 

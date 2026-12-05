@@ -11,14 +11,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal">
+
         <TextView
             android:id="@+id/ocr_result_key"
             android:layout_width="48dp"
-            android:layout_height="24dp"
+            android:layout_height="match_parent"
             android:layout_gravity="center"
-            android:hint="@string/til_ocr_hint_result"
-            android:gravity="left">
-        </TextView>
+            android:gravity="left"
+            android:hint="@string/til_ocr_hint_result"></TextView>
 
         <LinearLayout
             android:id="@+id/layout_perform_edit_buttons"

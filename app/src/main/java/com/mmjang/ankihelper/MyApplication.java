@@ -11,8 +11,11 @@ import com.jakewharton.threetenabp.AndroidThreeTen;
 import com.liulishuo.filedownloader.FileDownloader;
 import com.liulishuo.filedownloader.connection.FileDownloadUrlConnection;
 import com.mmjang.ankihelper.anki.AnkiDroidHelper;
+import com.mmjang.ankihelper.data.ai.AIServiceManager;
+import com.mmjang.ankihelper.speech.LangDetector;
 import com.mmjang.ankihelper.ui.floating.IUserService;
 import com.mmjang.ankihelper.ui.floating.UserService;
+import com.mmjang.ankihelper.ui.history.ReviveQuizView;
 import com.mmjang.ankihelper.util.DarkModeUtils;
 //import com.tencent.bugly.crashreport.CrashReport;
 
@@ -27,6 +30,8 @@ import okhttp3.OkHttpClient;
 public class MyApplication extends MultiDexApplication {
     private static Context context;
     private static Application application;
+    /** 划词助手：标记弹窗是否在前台（弹窗内不弹划词 Toast）。 */
+    public static volatile boolean popupInForeground = false;
     private static AnkiDroidHelper mAnkiDroid;
     private static OkHttpClient okHttpClient;
     private static MyApplication instance;
@@ -54,6 +59,34 @@ public class MyApplication extends MultiDexApplication {
                         .readTimeout(15_000) // set read timeout.
                 ))
                 .commit();
+
+        AIServiceManager.getInstance().init(this);
+
+        // 初始化 FC 模拟器框架（原由 NesApplication/BaseApplication 完成）
+        com.blankj.utilcode.util.Utils.init(this);
+        com.qizhuo.framework.gamedata.dao.DbManager.init(this, "gamename");
+        com.qizhuo.framework.base.EmulatorHolder.setEmulatorClass(com.qizhuo.fcnes.NesEmulator.class);
+        // 注册 FC 模拟器失血/死亡中断测验视图提供者
+        ReviveQuizView.register();
+
+        // 初始化内嵌 B站 播放/字幕模块（buvid3、登录 cookie、面板布局存储等）
+        com.bilibili.pure.BilibiliApp.INSTANCE.init(this);
+        // B站模块不是 AppCompatActivity，收不到 AppCompatDelegate 的暗黑设置，注入宿主的判定
+        com.bilibili.pure.BilibiliApp.INSTANCE.setDarkThemeResolver(
+                () -> DarkModeUtils.isDarkMode(getApplicationContext()));
+        // 跟读面板「加入词典」直接执行视频词典的整理 / 归档页的完全删除
+        com.bilibili.pure.ui.player.VideoDictionaryHost.INSTANCE.install(
+                new com.mmjang.ankihelper.data.subtitle.VideoDictionaryAutomationImpl());
+
+        // 清理已下架的 sherpa 模型（如 English zipformer chunk-16）及其残留选择
+        com.mmjang.ankihelper.data.ai.asr.sherpa.SherpaModelManager.INSTANCE.cleanupRemovedModels(this);
+
+        // 注册 sherpa-onnx 离线识别引擎（JNI 不可用时自动跳过，不影响其它功能）
+        com.mmjang.ankihelper.data.ai.asr.sherpa.SherpaAsrEngine.INSTANCE.register();
+
+
+        // 后台预热文本语言识别模型（FastText lid.176），避免首次使用卡顿
+        LangDetector.warmUp();
     }
 
     public static Context getContext() {

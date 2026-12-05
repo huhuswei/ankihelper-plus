@@ -16,6 +16,35 @@
 .vscode
 /custom_dictionary
 
+# 隐私与构建相关（避免把本机信息、凭据与产物提交到公开仓库）
+local.properties
+gradle/gradle-daemon-jvm.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+google-services.json
+/google-services.json
+/wrapper
+/daemon
+/jdks
+/kotlin-profile
+/.kotlin
+/.cxx
+/.codegraph
+/app/src/main/assets/databases/
+/app/ankihelper_plus_app/
+/app/proguardbuild/
+/app/sampledata/
+/native/jansi
+*.apk
+*.aar
+*.zip
+*.log
+captures/
+
 # Custom
 _site
 

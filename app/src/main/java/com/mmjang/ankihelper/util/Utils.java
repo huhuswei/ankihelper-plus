@@ -159,6 +159,76 @@ public class Utils {
         return -1;
     }
 
+    /**
+     * 所有词典释义共用的排版增强样式。
+     * 以结构性属性为主（行距、段距、标题、列表、表格、图片），避免破坏词典自带的配色和布局。
+     */
+    public static final String DEFINITION_TYPOGRAPHY_CSS =
+            "body{line-height:1.7!important;-webkit-text-size-adjust:100%;overflow-wrap:break-word;word-break:break-word;}"
+            + "p{margin:.45em 0 .7em!important;}"
+            + "h1,h2,h3,h4,h5,h6{line-height:1.3!important;margin:.85em 0 .45em!important;font-weight:600;}"
+            + "h1{font-size:1.45em!important;}h2{font-size:1.25em!important;}h3{font-size:1.12em!important;}"
+            + "ul,ol{margin:.4em 0 .65em!important;padding-left:1.5em!important;}"
+            + "li{margin:.22em 0!important;}"
+            + "blockquote{margin:.6em 0!important;padding:.35em .9em!important;border-left:3px solid rgba(128,128,128,.45)!important;}"
+            + "img,video,svg{max-width:100%!important;height:auto!important;}"
+            + "table{max-width:100%!important;border-collapse:collapse!important;}"
+            + "th,td{padding:6px 8px!important;}"
+            + "pre{white-space:pre-wrap!important;overflow-x:auto!important;}"
+            + ".table-wrap{overflow-x:auto;max-width:100%;margin:8px 0;}";
+
+    /** 非完整 HTML 文档（在线词典片段）的外层基础样式，含亮/暗色变量。 */
+    private static final String DEFINITION_FRAGMENT_BASE_CSS =
+            ":root{--bg:#fff;--text:#1f2328;--muted:#57606a;--border:#d8dee4;--code-bg:#f6f8fa;--quote-bg:rgba(128,128,128,.08);}"
+            + "html.dark-app{--bg:#1e1e1e;--text:#d4d4d4;--muted:#9aa0a6;--border:#3a3a3a;--code-bg:#2a2a2a;--quote-bg:rgba(255,255,255,.06);}"
+            + "html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}"
+            + "body{padding:6px 8px 8px;font-size:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC',sans-serif;-webkit-font-smoothing:antialiased;}"
+            + "a{color:#1976d2;text-decoration:none;}"
+            + "blockquote{color:var(--muted);background:var(--quote-bg);}"
+            + "code,pre{background:var(--code-bg);border-radius:4px;}"
+            + "code{padding:1px 4px;}"
+            + "pre{padding:10px 12px;}"
+            + "th,td{border:1px solid var(--border);}"
+            + "th{background:var(--code-bg);}"
+            + "img{border-radius:4px;}";
+
+    /** 判断 HTML 是否是完整文档（MDX 等），片段则统一包一层样式外壳。 */
+    public static boolean isFullHtmlDocument(String html) {
+        if (html == null) return false;
+        String head = html.trim().toLowerCase(java.util.Locale.ROOT);
+        return head.startsWith("<!doctype") || head.startsWith("<html") || head.contains("<html");
+    }
+
+    /**
+     * 把词典释义包装成可直接交给 WebView 的完整 HTML。
+     * 完整文档原样返回（由 WebView 侧再注入排版样式）；片段则套上统一基础样式。
+     */
+    public static String wrapDefinitionHtml(String html) {
+        return wrapDefinitionHtml(html, false);
+    }
+
+    /**
+     * @param dark 应用当前是否处于深色模式。片段样式会显式切换深色变量，
+     *             避免 WebView 的 prefers-color-scheme 与应用主题不一致。
+     */
+    public static String wrapDefinitionHtml(String html, boolean dark) {
+        String content = html != null ? html : "";
+        if (isFullHtmlDocument(content)) {
+            return content;
+        }
+        // 纯文本释义保留换行
+        if (content.indexOf('<') < 0) {
+            content = Html.escapeHtml(content).replace("\n", "<br/>");
+        }
+        return "<!DOCTYPE html><html" + (dark ? " class=\"dark-app\"" : "") + "><head>"
+                + "<meta charset=\"utf-8\">"
+                + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0,maximum-scale=1.0\">"
+                + "<style>" + DEFINITION_FRAGMENT_BASE_CSS + DEFINITION_TYPOGRAPHY_CSS + "</style>"
+                + "</head><body><div class=\"definition-content\">"
+                + content
+                + "</div></body></html>";
+    }
+
     public static String getAllHtmlFromDefinitionList(List<Definition> defList){
         if(defList.size() <= 1){
             return "";
@@ -251,13 +321,15 @@ public class Utils {
     }
 
     public static AlertDialog showMessage(Context context, String message){
-        return new AlertDialog.Builder(context)
+        AlertDialog dialog = new AlertDialog.Builder(context)
                 .setMessage(message)
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int whichButton) {
                     }
                 }).show();
+        ColorThemeUtils.applyThemeToDialog(dialog);
+        return dialog;
     }
 
     public static String fromTagSetToString(Set<String> tagSet){
@@ -291,13 +363,31 @@ public class Utils {
         return sb.substring(0, numchars);
     }
 
+    /**
+     * Generate an 8-char hex string from MD5 hash of the input.
+     * Same input always returns the same output (idempotent).
+     */
+    public static String getMd5HexString(String input) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("MD5");
+            byte[] digest = md.digest(input.getBytes("UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 4; i++) {
+                sb.append(String.format("%02x", digest[i] & 0xff));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return getRandomHexString(8);
+        }
+    }
+
     public static String getSpecificFileName(String key) {
         try {
             String text = key.trim().replaceAll("[^\\w\\d]+", "_").replaceFirst("^_", "");
             int start = 0;
             int end = Math.min(text.length(), 18);
             return text.substring(start, end) +
-                    "_" + Utils.getRandomHexString(8);
+                    "_" + Utils.getMd5HexString(key);
 
         } catch (Exception e) {
             Log.e("Utils class", e.getMessage());
@@ -358,6 +448,17 @@ public class Utils {
             // This is guaranteed to never happen
             throw new IllegalStateException("Error making field checksum with SHA1 algorithm and UTF-8 encoding", e);
         }
+    }
+
+    public static String formatNoteForFbreader (String content){
+        String text = stripJSAndStyle(content);
+        String step1 = text.
+                replaceAll("<br/?>|</?p>|</dd>|</br>|</span>", "\n").
+                replaceAll("<[\\w\\W].*?>", "");
+        // 1. 将连续的换行符（以及其间可能的空格/回车换行符）替换为单个 \n
+        String step2 = step1.replaceAll("(?:[ \\t]*[\\r\\n]+[ \\t]*)+", "\n");
+        // 2. 将剩余的多余空格（非换行符的连续空格）替换为一个空格
+        return  step2.replaceAll("[ \\t]+", " ");
     }
 
     /**
@@ -439,7 +540,7 @@ public class Utils {
                             "<div class=\"mbox\">"
                                     + "<audio id=\"%s\" src=\"%s\"></audio>"
                                     + "<script>var player=null;</script>"
-                                    + "<input class=\"rate\" type=\"range\" min=\"0.3\" max=\"1.7\" step=\"0.175\" value=\"1.0\" oninput=\"document.getElementById('%s').playbackRate=this.value\"/>"
+                                    + "<input class=\"rate\" type=\"range\" min=\"0.3\" max=\"2.0\" step=\"0.1\" value=\"1.0\" oninput=\"document.getElementById('%s').playbackRate=this.value\"/>"
                                     + "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.play){player.pause();player.currentTime=0.0;}\">⏹</button>"
                                     + "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.currentTime>=0){player.currentTime=player.currentTime-3.0;}else{player.currentTime=0.0;}\">⏪</button>"
                                     + "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.paused){player.play();}else if(player.play){player.pause();}\">▶️</button>"
@@ -452,7 +553,7 @@ public class Utils {
                                 "<video id=\"%s\" width=\"100%%\" src=\"%s\" controlList=\"nodownload\" controls=\"controls\"></video>"
                                         + "<div class=\"mbox\">"
                                         + "<script>var player=null;</script>"
-                                        + "<input class=\"rate\" type=\"range\" min=\"0.3\" max=\"1.7\" step=\"0.175\" value=\"1.0\" oninput=\"document.getElementById('%s').playbackRate=this.value\"/>"
+                                        + "<input class=\"rate\" type=\"range\" min=\"0.3\" max=\"2.0\" step=\"0.1\" value=\"1.0\" oninput=\"document.getElementById('%s').playbackRate=this.value\"/>"
                                         + "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.play){player.pause();player.currentTime=0.0;}\">⏹</button>"
                                         + "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.currentTime>=0){player.currentTime=player.currentTime-3.0;}else{player.currentTime=0.0;}\">⏪</button>"
                                         + "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.paused){player.play();}else if(player.play){player.pause();}\">▶️</button>"
@@ -475,7 +576,7 @@ public class Utils {
                             "<div class=\"mbox\">" +
                                     "<audio id=\"%s\" src=\"%s\"></audio>" +
                                     "<script>var player=null;</script>" +
-                                    "<input class=\"rate\" type=\"range\" min=\"0.3\" max=\"1.7\" step=\"0.35\" value=\"1.0\" oninput=\"document.getElementById('%s').playbackRate=this.value\"/>"+
+                                    "<input class=\"rate\" type=\"range\" min=\"0.3\" max=\"2.0\" step=\"0.1\" value=\"1.0\" oninput=\"document.getElementById('%s').playbackRate=this.value\"/>"+
                                     "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.play){player.pause();player.currentTime=0.0;}\">⏹</button>"+
                                     "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.currentTime>=0){player.currentTime=player.currentTime-3.0;}else{player.currentTime=0.0;}\">⏪</button>"+
                                     "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.paused){player.play();}else if(player.play){player.pause();}\">▶️</button></div>",
@@ -488,7 +589,7 @@ public class Utils {
                         "<video id=\"%s\" width=\"100%%\" src=\"%s\" controlList=\"nodownload\" controls=\"controls\"></video>"
                                 + "<div class=\"mbox\">"
                                 + "<script>var player=null;</script>"
-                                + "<input class=\"rate\" type=\"range\" min=\"0.3\" max=\"1.7\" step=\"0.175\" value=\"1.0\" oninput=\"document.getElementById('%s').playbackRate=this.value\"/>"
+                                + "<input class=\"rate\" type=\"range\" min=\"0.3\" max=\"2.0\" step=\"0.1\" value=\"1.0\" oninput=\"document.getElementById('%s').playbackRate=this.value\"/>"
                                 + "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.play){player.pause();player.currentTime=0.0;}\">⏹</button>"
                                 + "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.currentTime>=0){player.currentTime=player.currentTime-3.0;}else{player.currentTime=0.0;}\">⏪</button>"
                                 + "<button class=\"btn-play-audio\" onclick=\"var ele=document.getElementById('%s'); if(player===ele || player == null); else {player.pause(); player.currentTime=0.0;} player=ele; if(player.paused){player.play();}else if(player.play){player.pause();}\">▶️</button>"

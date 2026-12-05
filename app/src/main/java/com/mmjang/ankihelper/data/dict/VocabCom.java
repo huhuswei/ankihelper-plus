@@ -276,7 +276,7 @@ public class VocabCom implements IDictionary {
     }
 
     private String getAudioFile(String headWord) {
-        return headWord + "_" + "vocab" + "_" + Utils.getRandomHexString(8) + Constant.MP3_SUFFIX;
+        return headWord + "_vocab_" + Utils.getMd5HexString(headWord + "_vocab") + Constant.MP3_SUFFIX;
     }
     private String getDefHtml(Element def){
         String sense = def.toString().replaceAll("<h3.+?>","<div class='vocab_def'>").replace("</h3>","</div>").replaceAll("<a.+?>","<b>").replace("</a>","</b>");

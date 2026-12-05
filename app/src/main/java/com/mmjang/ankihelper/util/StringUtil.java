@@ -159,14 +159,14 @@ public class StringUtil {
             return text.strip().trim().replaceAll("[\\r\\n]", "<br/>");
         }
 
-        public static String htmlTagFilter (String str)throws PatternSyntaxException {
-            String regEx = "<.*?>";
-            Pattern p_html = Pattern.compile(regEx, Pattern.CASE_INSENSITIVE);
-            Matcher m_html = p_html.matcher(str);
-            str = m_html.replaceAll("");
+    public static String htmlTagFilter (String str)throws PatternSyntaxException {
+        String regEx = "<.*?>";
+        Pattern p_html = Pattern.compile(regEx, Pattern.CASE_INSENSITIVE);
+        Matcher m_html = p_html.matcher(str);
+        str = m_html.replaceAll("");
 
-            return str.trim(); // 返回文本字符串
-        }
+        return str.trim(); // 返回文本字符串
+    }
 
     /**
      * 检查字符串数组中是否有重复的内容。

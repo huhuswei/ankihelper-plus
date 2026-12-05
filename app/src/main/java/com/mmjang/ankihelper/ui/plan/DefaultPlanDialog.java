@@ -14,6 +14,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.mmjang.ankihelper.R;
 import com.mmjang.ankihelper.data.plan.CardModel;
 import com.mmjang.ankihelper.data.plan.DefaultPlan;
+import com.mmjang.ankihelper.util.ColorThemeUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,7 +39,8 @@ public class DefaultPlanDialog {
         groupList = defaultPlan.getModelList().stream().map(CardModel::getName).collect(Collectors.toList());
         childList = new ArrayList<>();
         for(String group : groupList) {
-            childList.add(Arrays.asList(defaultPlan.getPlanNamesMap().get(group)));
+            String[] plans = defaultPlan.getPlanNamesMap().get(group);
+            childList.add(plans == null ? new ArrayList<>() : Arrays.asList(plans));
         }
 
         // 启动对话框
@@ -116,6 +118,7 @@ public class DefaultPlanDialog {
             }
         });
         dialog.show();
+        ColorThemeUtils.applyThemeToDialog(dialog);
     }
 }
 

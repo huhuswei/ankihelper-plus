@@ -666,7 +666,7 @@ public class CaptureResultActivity extends AppCompatActivity {//implements View.
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        new AlertDialog.Builder(CaptureResultActivity.this)
+                        ColorThemeUtils.applyThemeToDialog(new AlertDialog.Builder(CaptureResultActivity.this)
                                 .setTitle(R.string.confirm_use_mathpix)
                                 .setIcon(android.R.drawable.ic_dialog_alert)
                                 .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
@@ -675,7 +675,7 @@ public class CaptureResultActivity extends AppCompatActivity {//implements View.
 
                                     }
                                 })
-                                .setNegativeButton(android.R.string.no, null).show();
+                                .setNegativeButton(android.R.string.no, null).show());
                     }
                 }
         );

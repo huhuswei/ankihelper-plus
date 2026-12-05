@@ -62,14 +62,14 @@ public class ContentActivity extends AppCompatActivity {
         super.onResume();
         List<String> contentDBList = externalContent.getContentDBList();
         if (contentDBList.size() == 0) {
-            new AlertDialog.Builder(ContentActivity.this)
+            ColorThemeUtils.applyThemeToDialog(new AlertDialog.Builder(ContentActivity.this)
                     .setMessage("无内容可刷，请将 .db 数据库复制到 sdcard/ankihelper/content 文件夹下")
                     .setIcon(android.R.drawable.ic_dialog_alert)
                     .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dialog, int whichButton) {
                             return;
                         }
-                    }).show();
+                    }).show());
         }
 
         contentCatagoryContainer.removeAllViews();

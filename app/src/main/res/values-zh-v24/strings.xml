@@ -33,7 +33,7 @@
     <string name="str_no_dictionary" formatted="true">所选词典“%s”不存在，请检查是否需要重新导入词典</string>
     <string name="str_plan_name_should_not_be_blank">方案名不能为空</string>
     <string name="str_about">About</string>
-    <string name="about_message">本项目在 GPL-3.0 协议下开源。 <a href="https://github.com/mmjang/ankihelper">GitHub 主页</a>\no(*≧▽≦)ツ 打赏 ヾ(≧▽≦*)o</string>
+    <string name="about_message">本项目在 GPL-3.0 协议下开源。 <a href="https://github.com/mmjang/ankihelper">GitHub 主页</a>\no(*≧▽≦)ツ 打赏</string>
     <string name="confirm_deletion">确认删除？</string>
     <string name="save_plan_error_all_blank">保存失败，输出字段不能全部为空！</string>
     <!--Plan-->
@@ -41,8 +41,8 @@
     <string name="str_ankidroid_directory_setting">1、打开AnkiDroid：设置 > 高级设置 > AnkiDroid 路径\n2、点击“确定”并选择 AnkiDroid 路径。</string>
     <string name="open_ankidroid">打开 AnkiDroid</string>
     <string name="title_custom_dicitonary_str">💡自定义词典(实验功能)</string>
-    <string name="title_mdict_str">📗Mdx字典</string>
-    <string name="title_tango_str">📘Tango词典</string>
+    <string name="title_mdict_str">📗Mdx 词典</string>
+    <string name="title_mmdx_str">📘分组词典</string>
     <string name="title_popupwindow_settings_str">📰弹窗设置</string>
     <string name="title_floating_settings_str">🛸悬浮按钮</string>
     <string name="title_intelligencewindow_settings_str">🧠智慧助手</string>
@@ -56,10 +56,12 @@
     <string name="btn_open_mlkit_ocrwindow_settings_str">ML-Kit</string>
     <string name="til_ocr_hint_processing">...</string>
     <string name="til_ocr_hint_result">内容：</string>
-    <string name="tv_popup_font_size">BigBang字体大小：%d</string>
+    <string name="tv_font_size">字体大小：%d</string>
     <string name="switch_floating">打开悬浮球</string>
     <string name="switch_pin_floating">📌</string>
     <string name="switch_floating_auto_side">自动靠边</string>
+    <string name="switch_floating_half_hide">半隐藏</string>
+    <string name="switch_floating_edge_rebound">边缘回弹</string>
     <string name="tv_open_accessibility">打开辅助服务</string>
     <string name="tv_accessibility_package_name">包名</string>
     <string name="tv_kill_battery">电池优化</string>
@@ -87,9 +89,16 @@
     <string name="tv_preview">预览</string>
     <string name="switch_popup_add_tag">标签</string>
     <string name="switch_popup_add_copy">复制</string>
+    <string name="toolbar_scroll_top">置顶</string>
+    <string name="toolbar_translate">翻译</string>
+    <string name="toolbar_rotate_left">上一本</string>
+    <string name="toolbar_rotate_right">下一本</string>
+    <string name="toolbar_ai_annotate">AI 标注</string>
+    <string name="toolbar_share">分享</string>
     <string name="tv_floating_alpha">透明度</string>
     <string name="tv_floating_hovering">悬停<i>（毫秒）</i></string>
     <string name="tv_floating_size">尺寸</string>
+    <string name="tv_floating_half_hide_percent">隐藏比例</string>
     <string name="str_clear_cache">清空缓存🚽</string>
     <string name="tv_customize_your_plan_list">定制方案列表</string>
     <string name="tv_customize_your_deck_list">定制牌组列表</string>
@@ -117,6 +126,7 @@
     <string name="duplicate_plan_name_complain">已存在默认方案，不得重复添加。可在方案管理器中删除后再添加。</string>
     <string name="toast_no_available_plan">没有任何可用划词方案，无法正常使用，请前往 Anki 划词助手+ 主界面设置</string>
     <string name="left_hand_mode">👈🏻左手模式</string>
+    <string name="exclude_from_recents">🙈后台可见</string>
     <string name="str_add_qq_group">👧🏻QQ群</string>
     <string name="str_clipboard_service_running">剪切板服务正在运行</string>
     <string name="str_field_map">字段映射\\模式：</string>
@@ -131,6 +141,22 @@
     <string name="color_theme_green">海绿</string>
     <string name="color_theme_blue">闪兰</string>
     <string name="color_theme_pink">褐玫瑰红</string>
+    <string name="color_theme_red">朱红</string>
+    <string name="color_theme_orange">橙</string>
+    <string name="color_theme_teal">青</string>
+    <string name="color_theme_indigo">靛蓝</string>
+    <string name="color_theme_purple">紫</string>
+    <string name="color_theme_cyan">青蓝</string>
+    <string name="color_theme_light_blue">浅蓝</string>
+    <string name="color_theme_amber">琥珀</string>
+    <string name="color_theme_lime">黄绿</string>
+    <string name="color_theme_deep_orange">深橙</string>
+    <string name="color_theme_brown">棕</string>
+    <string name="color_theme_blue_grey">蓝灰</string>
+    <string name="color_theme_light_green">浅绿</string>
+    <string name="color_theme_ink">墨水屏</string>
+    <string name="str_confirm">确定</string>
+    <string name="str_cancel">取消</string>
     <string name="str_only_one_plan_cant_switch">只有一个方案，没法切换</string>
     <string name="str_btn_open_random_quote">📚刷一刷</string>
     <string name="str_dark_mode_q">🌓暗黑模式</string>
@@ -141,9 +167,11 @@
     <string name="downlaod_completed">下载完成</string>
 
     <string name="title_activity_location_manager">定位管理器</string>
-    <string name="tv_locator_dict_name">词典名：</string>
+    <string name="tv_locator_dict_name">Mdx词典</string>
+    <string name="tv_locator_css_name">自定义CSS</string>
+    <string name="tv_locator_js_name">自定义JS</string>
     <string name="title_activity_location_editor">定位编辑器</string>
-    <string name="tv_choose_language_name">语言：</string>
+    <string name="tv_choose_language_name">语言</string>
     <string name="tv_translation_engine">翻译引擎：</string>
     <string name="tv_capture_result_edit_mode">编辑模式：</string>
     <string name="tv_note_mode">笔记模式：</string>
@@ -163,4 +191,149 @@
     <string name="capture_type_free">曲线选取</string>
     <string name="click_to_edit">修改内容后，长按或点击炸词开始分词</string>
 
+    <!-- AI 词典设置 -->
+    <string name="title_ai_settings_str">AI 词典设置</string>
+    <string name="switch_ai_enable">启用 AI 词典</string>
+    <string name="switch_ai_auto_enhance">查词后自动 AI 增强</string>
+    <string name="switch_ai_cache_enable">启用缓存</string>
+    <string name="tv_ai_basic">基础设置</string>
+    <string name="tv_ai_cache">缓存</string>
+    <string name="tv_ai_server_config">服务器配置</string>
+    <string name="label_ai_base_url">API 地址</string>
+    <string name="label_ai_api_key">API Key</string>
+    <string name="label_ai_model">当前模型</string>
+    <string name="btn_ai_fetch_models">拉取最新模型列表</string>
+    <string name="btn_ai_clear_cache">清理缓存</string>
+    <string name="toast_ai_cache_cleared">AI 缓存已清理</string>
+    <string name="toast_ai_no_model">请先选择模型</string>
+    <string name="toast_ai_config_incomplete">请填写 API 地址和 Key</string>
+    <string name="toast_ai_models_fetched">已获取 %1$d 个可用模型</string>
+    <string name="toast_ai_models_failed">获取模型列表失败</string>
+    <string name="label_ai_cache_ttl">缓存有效期</string>
+    <string name="tv_ai_field_alias">字段别名</string>
+    <string name="tv_ai_settings_entry">🤖 AI 词典</string>
+    <string name="tv_ai_system_prompt">自定义提示词</string>
+    <string name="label_ai_lookup_prompt">词典查询</string>
+    <string name="label_ai_enhance_prompt">AI 增强</string>
+    <string name="tv_ai_prompt_preview">预览</string>
+    <string name="toast_ai_prompt_saved">已保存提示词</string>
+    <string name="btn_ai_add_config">添加配置</string>
+    <string name="btn_ai_delete_config">删除配置</string>
+    <string name="dialog_ai_config_name_title">配置名称</string>
+    <string name="dialog_ai_config_name_hint">请输入配置名称</string>
+    <string name="toast_ai_config_delete_confirm">确认删除配置「%s」？</string>
+    <string name="toast_ai_config_deleted">已删除配置</string>
+    <string name="toast_ai_config_at_least_one">至少保留一个配置</string>
+    <string name="toast_ai_config_switched">已切换到：%s</string>
+    <string name="btn_ai_add_model">手动添加模型</string>
+    <string name="btn_ai_delete_model">删除模型</string>
+    <string name="dialog_add_model_title">添加模型</string>
+    <string name="dialog_add_model_hint">例如: gpt-4o</string>
+    <string name="toast_model_added">已添加模型: %s</string>
+    <string name="toast_model_exists">模型已存在</string>
+    <string name="toast_model_deleted">已删除 %1$d 个模型</string>
+    <string name="toast_model_select_delete">请选择要删除的模型</string>
+    <string name="toast_model_no_models">没有可删除的模型</string>
+    <string name="toast_model_none_selected">未选择任何模型</string>
+    <string name="toast_model_add_first">请先拉取或手动添加模型</string>
+    <string name="toast_ai_model_select">未选择模型</string>
+    <string name="dialog_ai_switch_server">切换服务器</string>
+    <string name="dialog_ai_switch_model">切换模型</string>
+    <string name="tv_ai_prompt_name">提示词名称</string>
+    <string name="dialog_ai_prompt_name_hint">请输入提示词名称</string>
+    <string name="dialog_ai_prompt_name_title">提示词名称</string>
+    <string name="toast_ai_prompt_delete_confirm">确认删除提示词「%s」？</string>
+    <string name="toast_ai_prompt_deleted">已删除提示词</string>
+    <string name="toast_ai_prompt_at_least_one">至少保留一个提示词</string>
+    <string name="toast_ai_prompt_switched">已切换提示词：%s</string>
+    <string name="toast_ai_prompt_added">已添加新提示词</string>
+    <string name="tv_ai_prompt">提示词</string>
+    <string name="dialog_ai_switch_prompt">切换提示词</string>
+
+    <!-- 设置 & 激活 -->
+    <string name="action_settings">设置</string>
+    <string name="username">用户名</string>
+    <string name="activationcode">激活码</string>
+    <string name="machinecode">注册码</string>
+    <string name="btn_activate">激活</string>
+    <string name="btn_activated">已激活</string>
+
+    <!-- EPUB -->
+    <string name="epub_reader">EPUB 阅读</string>
+    <string name="epub_reader_label">划词 EPUB 阅读</string>
+
+    <!-- 统计 -->
+    <string name="title_activity_stat">📈使用统计</string>
+    <string name="menu_title_statistics">统计</string>
+    <string name="str_chart_title_hour_stat">分时段统计</string>
+    <string name="str_time_period">时间段：</string>
+    <string name="str_last_days_stat">按天统计</string>
+    <string name="str_show_already_read">不显示已阅内容</string>
+
+    <!-- 脚本 -->
+    <string name="title_script_content_editor">脚本参考</string>
+
+    <!-- 笔记操作 -->
+    <string name="str_error_noteid">note id 生成出错</string>
+    <string name="str_error_notetype_noncompatible">无法更新，模板不一致</string>
+    <string name="str_note_updated">笔记已更新</string>
+    <string name="str_error_note_update">笔记更新失败</string>
+    <string name="str_cancel_note_add">已撤销</string>
+    <string name="error_note_cancel">撤销失败</string>
+    <string name="str_not_cancelable_append_mode">追加模式无法撤销</string>
+    <string name="str_custom_fields">自定义字段</string>
+    <string name="hint_custom_fields">例如：关键字@+释义</string>
+    <string name="str_member_mdict_select">成员词典</string>
+    <string name="str_select_member_dicts">选择MDX词典</string>
+    <string name="str_switch_plans">刷新</string>
+    <string name="str_export_plans">导出方案列表到剪贴板</string>
+    <string name="str_import_plans">从剪贴板导入方案</string>
+    <string name="str_delete_all_plans">删除所有方案</string>
+    <string name="str_use_as_default_tags">作为默认标签</string>
+    <string name="str_check_ankidroid_permisson">无法连接 Ankidroid 数据库，请检查并打开 Ankidroid 的自启动和应用间唤醒等权限</string>
+
+    <!-- 翻译引擎介绍 -->
+    <string name="custom_deeepl_translation_introduction"><b>DeepL</b></string>
+    <string name="custom_deeeplx_translation_introduction"><b>DeepLX</b>\n多个API URL，每行一条</string>
+    <string name="custom_baidu_translation_introduction"><b>百度翻译API</b>\n每月5万总字符的限额，如果使用翻译功能时出现带 recharge 字样的报错，则需要自行申请一个<a href="https://jingyan.baidu.com/article/219f4bf7bdb028de442d38e1.html">百度翻译API秘钥</a>填入下方。</string>
+    <string name="custom_mathpix_ocr_introduction"><b>Mathpix API</b></string>
+    <string name="custom_microsoft_translation_introduction"><b>微软翻译API</b>\n每月不知道多少万总字符的限额，可以自行申请一个<a href="https://cn.bing.com/partners/developers">微软翻译API秘钥</a>填入下方。</string>
+    <string name="custom_caiyun_translation_introduction"><b>彩云小译API</b>\n每月100万总字符的限额，自行申请一个<a href="https://caiyunapp.com">API秘钥</a>填入下方。</string>
+    <string name="custom_youdao_translation_introduction"><b>有道翻译API</b>\n不免费，自行申请一个<a href="https://ai.youdao.com">API</a>填入下方。</string>
+    <string name="str_clipboard_service_running_version_q">复制文本后点此通知划词</string>
+
+    <!-- Mdx词典 -->
+    <string name="title_activity_mdict_editor">Mdict设置</string>
+    <string name="title_activity_multi_mdx_editor">MDX组词典编辑器</string>
+    <string name="update_mdict">更新词典</string>
+    <string name="batch_import_mdict">批量导入...</string>
+    <string name="select_mdict_directory">选择MDX词典目录</string>
+    <string name="no_new_mdict_found">没有发现新的词典</string>
+    <string name="batch_import_complete" formatted="true">导入完成：新增 %1$d 部，跳过 %2$d 部</string>
+    <string name="directory_not_accessible">无法访问选择的目录</string>
+    <string name="toast_import_multi">多文件导入，请耐心等待！</string>
+    <string name="tv_mdict_custom_fields">自定义项</string>
+
+    <!-- OCR / 识别 -->
+    <string name="text_recognition_chinese">中文</string>
+    <string name="load_mdict_error_version">导入失败，词典版本小于2.0，暂不支持.</string>
+
+    <!-- Toast位置 -->
+    <string name="str_select_position">🍞摆放吐司</string>
+    <string name="select_toast_position">🍞摆放吐司</string>
+    <string name="position_top">顶部居中</string>
+    <string name="position_center">居中</string>
+    <string name="position_bottom">底部居中</string>
+    <string name="position_top_start">左上角</string>
+    <string name="position_top_end">右上角</string>
+    <string name="position_bottom_start">左下角</string>
+    <string name="position_bottom_end">右下角</string>
+
+    <!-- 权限 -->
+    <string name="ask_again">请给予应用必要权限，让程序可正常工作。</string>
+    <string name="perm_tip">缺少运行所需权限。\n请点击"设置"-"权限"-打开权限。\n再点击两次后退按钮返回本页。</string>
+    <string name="setting">设置</string>
+
+    <!-- 其他 -->
+    <string name="tv_choose_language_pronounce_picked_sentence">句子发音：</string>
 </resources>

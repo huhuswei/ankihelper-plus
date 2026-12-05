@@ -1,0 +1,48 @@
+apply plugin: 'com.android.application'
+
+android {
+    compileSdkVersion 32
+    buildToolsVersion "29.0.2"
+    defaultConfig {
+        applicationId "com.viclab.ocr"
+        minSdkVersion 21
+        targetSdkVersion 32
+        versionCode 2
+        versionName "1.1"
+        //testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Mathpix 默认凭据：不写入源码，构建时从属性/环境变量注入，缺省为空（用户可自填）。
+        buildConfigField "String", "MATH_PIX_APP_ID",
+                "\"${project.findProperty('MATH_PIX_APP_ID') ?: System.getenv('MATH_PIX_APP_ID') ?: ''}\""
+        buildConfigField "String", "MATH_PIX_APP_KEY",
+                "\"${project.findProperty('MATH_PIX_APP_KEY') ?: System.getenv('MATH_PIX_APP_KEY') ?: ''}\""
+    }
+    buildFeatures {
+        buildConfig = true    // Constant 中读取 Mathpix 默认凭据需要 BuildConfig
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'androidx.appcompat:appcompat:1.4.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.3.1'
+    implementation 'com.google.code.gson:gson:2.9.0'
+    implementation "ch.acra:acra-core:5.1.3"
+    implementation "ch.acra:acra-mail:5.1.3"
+    implementation "ch.acra:acra-dialog:5.1.3"
+//    implementation 'io.github.kexanie.library:MathView:0.0.6'
+    implementation 'me.rosuh:AndroidFilePicker:0.8.2'
+//    implementation 'com.github.mohd-naushaaad:mathview:1.0.2'
+    implementation 'com.x5dev:chunk-templates:3.6.2'
+    implementation 'org.apache.commons:commons-text:1.9'
+
+}

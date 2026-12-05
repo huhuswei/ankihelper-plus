@@ -54,8 +54,12 @@ public class SimpleItemTouchHelperCallback extends ItemTouchHelper.Callback {
     public void clearView(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder) {
         super.clearView(recyclerView, viewHolder);
 
-        mAdapter.onMoveFinished();
-        ItemTouchHelperViewHolder itemViewHolder = (ItemTouchHelperViewHolder) viewHolder;
-        itemViewHolder.onItemClear();
+        // 延迟到下一帧再通知，避免在 RecyclerView 布局/滚动期间调用
+        // notifyDataSetChanged 抛出 "Cannot call this method while RecyclerView is computing a layout"
+        recyclerView.post(() -> {
+            mAdapter.onMoveFinished();
+            ItemTouchHelperViewHolder itemViewHolder = (ItemTouchHelperViewHolder) viewHolder;
+            itemViewHolder.onItemClear();
+        });
     }
 }

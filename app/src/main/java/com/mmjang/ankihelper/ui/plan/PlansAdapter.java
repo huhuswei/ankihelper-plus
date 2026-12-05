@@ -18,6 +18,7 @@ import com.mmjang.ankihelper.MyApplication;
 import com.mmjang.ankihelper.R;
 import com.mmjang.ankihelper.data.Settings;
 import com.mmjang.ankihelper.data.database.ExternalDatabase;
+import com.mmjang.ankihelper.util.ColorThemeUtils;
 import com.mmjang.ankihelper.data.plan.OutputPlanPOJO;
 import com.mmjang.ankihelper.ui.plan.helper.ItemTouchHelperAdapter;
 import com.mmjang.ankihelper.ui.plan.helper.ItemTouchHelperViewHolder;
@@ -85,25 +86,19 @@ public class PlansAdapter extends RecyclerView.Adapter<PlansAdapter.ViewHolder> 
                     @Override
                     public void onClick(View v) {
 
-                        new AlertDialog.Builder(mActivity)
+                        ColorThemeUtils.applyThemeToDialog(new AlertDialog.Builder(mActivity)
                                 .setTitle(R.string.confirm_deletion)
                                 //.setMessage("Do you really want to whatever?")
                                 .setIcon(android.R.drawable.ic_dialog_alert)
                                 .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                                     public void onClick(DialogInterface dialog, int whichButton) {
-//                                        int pos = holder.getAdapterPosition();
                                         int pos = holder.getBindingAdapterPosition();
-                                        //mPlansList.get(pos).delete();
-                                        Settings settings = Settings.getInstance(MyApplication.getContext());
-                                        if(!settings.getTangoDictChckerMap(mPlansList.get(pos).getPlanName()).isEmpty()) {
-                                            settings.removeMdictCheckerMap(mPlansList.get(pos).getPlanName());
-                                        }
                                         ExternalDatabase.getInstance().deletePlanByName(mPlansList.get(pos).getPlanName());
                                         mPlansList.remove(pos);
                                         notifyItemRemoved(pos);
                                     }
                                 })
-                                .setNegativeButton(android.R.string.no, null).show();
+                                .setNegativeButton(android.R.string.no, null).show());
                     }
                 }
         );

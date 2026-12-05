@@ -7,6 +7,7 @@ import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import com.mmjang.ankihelper.MyApplication
 import com.mmjang.ankihelper.data.Settings
+import com.mmjang.ankihelper.ui.floating.assist.core.NodeTreeReader
 import com.mmjang.ankihelper.util.Constant
 
 /**
@@ -51,7 +52,7 @@ class HierarchyView(context: Context, attrs: AttributeSet?) : View(context, attr
         selectedNode?.let {
             if(counter > hoveringTime) {
                 strokePaint.color = Color.YELLOW
-            } else if (AssistUtil.isWechatMsgNode(it)) {
+            } else if (NodeTreeReader.isWechatMsgNode(it)) {
                 strokePaint.color = Color.GREEN
             } else {
                 strokePaint.color = Color.RED

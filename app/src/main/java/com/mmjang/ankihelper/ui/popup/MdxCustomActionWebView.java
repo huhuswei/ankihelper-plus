@@ -59,6 +59,21 @@ public class MdxCustomActionWebView  extends WebView {
 //        mCustomMenuList.add(getResources().getString(R.string.str_add_rich_text));
 //        if(settings.get(Settings.WEBVIEW_CONTEXT_MENU_ADD_PLAIN, true))
 //            mCustomMenuList.add(getResources().getString(R.string.str_add_plain_text));
+
+        // 兜底：万一 JS 注入未运行导致某链接仍被识别为 SRC_ANCHOR_TYPE，
+        // 用 JS 选中文本而非弹出系统链接菜单。
+        setOnLongClickListener(v -> {
+            HitTestResult result = getHitTestResult();
+            if (result.getType() == HitTestResult.SRC_ANCHOR_TYPE ||
+                result.getType() == HitTestResult.SRC_IMAGE_ANCHOR_TYPE) {
+                String href = result.getExtra();
+                if (!TextUtils.isEmpty(href)) {
+                    selectLinkFallback(href);
+                }
+                return true;
+            }
+            return false;
+        });
     }
 
 
@@ -140,6 +155,10 @@ public class MdxCustomActionWebView  extends WebView {
                     return callback.onActionItemClicked(mode, item);
                 }
                 String title = item.getTitle().toString();
+                if (title.equals(getResources().getString(R.string.str_read_aloud))) {
+                    getSelectedPlainData(title);
+                    return true;
+                }
                 if (mCustomMenuList != null && mCustomMenuList.contains(title)) {
                     try {
 //                            if(title.equals(getResources().getString(R.string.str_add_rich_text))) {
@@ -195,11 +214,15 @@ public class MdxCustomActionWebView  extends WebView {
             //查找"复制"选项的信息
             for (int i = 0; i < menu.size(); i++) {
                 MenuItem menuItem = menu.getItem(i);
-//                if ("复制".equals(menuItem.getTitle())) {
                 if (menuItem.getTitle().equals(getResources().getString(android.R.string.copy))) {
                     groupId = menuItem.getGroupId();
                 }
             }
+            //添加"朗读"到开头（自定义菜单的首位）
+            Intent readAloudIntent = new Intent();
+            readAloudIntent.setComponent(new ComponentName(getContext().getPackageName(), ""));
+            String readAloud = getResources().getString(R.string.str_read_aloud);
+            menu.add(groupId, 0, 0, readAloud).setIntent(readAloudIntent);
             //添加自定义选项
             int size = mCustomMenuList.size();
             for (int i = 0; i < size; i++) {
@@ -224,7 +247,9 @@ public class MdxCustomActionWebView  extends WebView {
      */
     private boolean isMenuStay(MenuItem menuItem) {
         CharSequence title = menuItem == null ? "" : menuItem.getTitle();
-        return (mStayMenuList != null && mStayMenuList.contains(title)) || (mCustomMenuList != null && mCustomMenuList.contains(title));
+        return (mStayMenuList != null && mStayMenuList.contains(title)) ||
+               (mCustomMenuList != null && mCustomMenuList.contains(title)) ||
+               title.equals(getResources().getString(R.string.str_read_aloud));
     }
 
     private boolean isMenuStayingMenuList(MenuItem menuItem) {
@@ -311,6 +336,31 @@ public class MdxCustomActionWebView  extends WebView {
      */
     public void setActionSelectListener(ActionSelectListener actionSelectListener) {
         this.mActionSelectListener = actionSelectListener;
+    }
+
+    /**
+     * 兜底：当 JS 注入未执行导致链接仍被识别为 SRC_ANCHOR_TYPE 时，
+     * 选中链接文本（虽然 ActionMode 不会弹出，但至少能看到选中高亮）。
+     */
+    private void selectLinkFallback(String href) {
+        if (TextUtils.isEmpty(href)) return;
+        String safeHref = href.replace("\\", "\\\\").replace("\"", "\\\"");
+        // 尝试匹配原始 href 和 data-href（兼容 JS 已部分执行的情况）
+        String js = "(function(){" +
+            "var sel=window.getSelection();" +
+            "sel.removeAllRanges();" +
+            "var els=document.querySelectorAll('[href=\"" + safeHref + "\"],[data-href=\"" + safeHref + "\"]');" +
+            "if(els.length>0){" +
+            "var range=document.createRange();" +
+            "range.selectNodeContents(els[0]);" +
+            "sel.addRange(range);" +
+            "}" +
+            "})();";
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            evaluateJavascript(js, null);
+        } else {
+            loadUrl("javascript:" + js);
+        }
     }
 
     /**

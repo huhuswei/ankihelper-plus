@@ -92,6 +92,40 @@
                     android:layout_height="match_parent">
 
                     <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_floating_half_hide"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_margin="10dp"
+                        android:paddingLeft="16dp"
+                        android:text="@string/switch_floating_half_hide"
+                        android:textColor="@color/primary_text"
+                        android:textSize="16sp" />
+
+                </com.balysv.materialripple.MaterialRippleLayout>
+
+                <com.balysv.materialripple.MaterialRippleLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_floating_edge_rebound"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_margin="10dp"
+                        android:paddingLeft="16dp"
+                        android:text="@string/switch_floating_edge_rebound"
+                        android:textColor="@color/primary_text"
+                        android:textSize="16sp" />
+
+                </com.balysv.materialripple.MaterialRippleLayout>
+
+                <com.balysv.materialripple.MaterialRippleLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/switch_floating_snip_search_switch"
                         android:maxLines="2"
                         android:minLines="2"
@@ -222,6 +256,36 @@
                             android:tooltipText="@string/tv_floating_size"
                             android:visibility="visible" />
                     </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_margin="10dp"
+                        android:paddingLeft="16dp"
+                        android:text="@string/tv_floating_half_hide_percent"
+                        android:textColor="@color/primary_text"
+                        android:textSize="16sp" />
+
+                    <SeekBar
+                        android:id="@+id/sb_floating_half_hide_percent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="20dp"
+                        android:layout_marginRight="10dp"
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp"
+                        android:paddingBottom="10dp"
+                        android:min="0"
+                        android:max="90"
+                        android:tooltipText="@string/tv_floating_half_hide_percent"
+                        android:visibility="visible" />
                 </LinearLayout>
             </LinearLayout>
 

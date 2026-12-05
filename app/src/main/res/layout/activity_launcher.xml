@@ -124,6 +124,26 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp">
 
+                <androidx.appcompat.widget.SwitchCompat
+                    android:duplicateParentState="false"
+                    android:id="@+id/switch_exclude_from_recents"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:layout_gravity="center_vertical"
+                    android:text="@string/exclude_from_recents"
+                    android:textColor="@color/primary_text"
+                    android:textSize="16sp" />
+
+            </com.balysv.materialripple.MaterialRippleLayout>
+
+            <View style="@style/Divider" />
+
+            <com.balysv.materialripple.MaterialRippleLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp">
+
                 <TextView
                     android:id="@+id/btn_color_theme"
                     android:layout_width="match_parent"
@@ -132,6 +152,25 @@
                     android:paddingRight="16dp"
                     android:layout_gravity="center_vertical"
                     android:text="@string/str_color_theme_q"
+                    android:textColor="@color/primary_text"
+                    android:textSize="16sp" />
+
+            </com.balysv.materialripple.MaterialRippleLayout>
+
+            <View style="@style/Divider" />
+
+            <com.balysv.materialripple.MaterialRippleLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp">
+
+                <TextView
+                    android:id="@+id/btn_toast_position"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:layout_gravity="center_vertical"
+                    android:text="@string/select_toast_position"
                     android:textColor="@color/primary_text"
                     android:textSize="16sp" />
 
@@ -157,25 +196,6 @@
 
             </com.balysv.materialripple.MaterialRippleLayout>
 
-            <View style="@style/Divider" />
-
-            <com.balysv.materialripple.MaterialRippleLayout
-                android:layout_width="match_parent"
-                android:layout_height="48dp">
-
-                <TextView
-                    android:id="@+id/btn_toast_position"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:layout_gravity="center_vertical"
-                    android:text="@string/select_toast_position"
-                    android:textColor="@color/primary_text"
-                    android:textSize="16sp" />
-
-            </com.balysv.materialripple.MaterialRippleLayout>
-
         </LinearLayout>
 
     </androidx.cardview.widget.CardView>
@@ -194,6 +214,44 @@
             android:layout_height="match_parent"
             android:background="@drawable/gradient_popup_background"
             android:orientation="vertical">
+
+            <com.balysv.materialripple.MaterialRippleLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp">
+
+                <TextView
+                    android:id="@+id/btn_bili_learn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:layout_gravity="center_vertical"
+                    android:text="@string/str_bili_learn_entry"
+                    android:textColor="@color/primary_text"
+                    android:textSize="16sp" />
+
+            </com.balysv.materialripple.MaterialRippleLayout>
+
+            <View style="@style/Divider" />
+
+            <com.balysv.materialripple.MaterialRippleLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp">
+
+                <TextView
+                    android:id="@+id/btn_open_history_review"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:layout_gravity="center_vertical"
+                    android:text="@string/str_open_history_review"
+                    android:textColor="@color/primary_text"
+                    android:textSize="16sp" />
+
+            </com.balysv.materialripple.MaterialRippleLayout>
+
+            <View style="@style/Divider" />
 
             <com.balysv.materialripple.MaterialRippleLayout
                 android:layout_width="match_parent"
@@ -238,19 +296,57 @@
                 android:layout_height="48dp">
 
                 <TextView
+                    android:id="@+id/btn_set_ai_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:layout_gravity="center_vertical"
+                    android:text="@string/tv_ai_settings_entry"
+                    android:textColor="@color/primary_text"
+                    android:textSize="16sp" />
+
+            </com.balysv.materialripple.MaterialRippleLayout>
+
+            <View style="@style/Divider" />
+
+            <com.balysv.materialripple.MaterialRippleLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp">
+
+                <TextView
+                    android:id="@+id/btn_video_dict"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:layout_gravity="center_vertical"
+                    android:text="@string/str_video_dict"
+                    android:textColor="@color/primary_text"
+                    android:textSize="16sp" />
+
+            </com.balysv.materialripple.MaterialRippleLayout>
+
+            <View style="@style/Divider" />
+
+            <com.balysv.materialripple.MaterialRippleLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp">
+
+                <TextView
                     android:id="@+id/btn_set_tango"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingLeft="16dp"
                     android:paddingRight="16dp"
                     android:layout_gravity="center_vertical"
-                    android:text="@string/title_tango_str"
+                    android:text="@string/title_mmdx_str"
                     android:textColor="@color/primary_text"
                     android:textSize="16sp" />
 
             </com.balysv.materialripple.MaterialRippleLayout>
 
-<!--            <View style="@style/Divider" />-->
+            <View style="@style/Divider" />
 
             <com.balysv.materialripple.MaterialRippleLayout
                 android:layout_width="match_parent"
@@ -389,12 +485,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
                 <TextView
-                    android:id="@+id/btn_clear_cache"
+                    android:id="@+id/btn_backup_restore"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="16dp"
                     android:layout_gravity="center_vertical"
-                    android:text="@string/str_clear_cache"
+                    android:text="@string/str_backup_restore"
                     android:textColor="@color/primary_text"
                     android:textSize="16sp" />
 

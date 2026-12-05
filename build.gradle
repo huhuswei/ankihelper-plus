@@ -1,45 +1,46 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {
-//    ext.KOTLIN_VERSION='1.3.50'
-    ext.KOTLIN_VERSION= '1.7.10'
+    // AGP 9 内置 Kotlin 支持（自带 KGP 2.2.10）。Compose 编译器插件版本必须与 KGP 一致，
+    // 因此这里显式把 KGP 与 compose-compiler-gradle-plugin 放在 buildscript classpath 上
+    // （官方做法：用更高版本 KGP 时于顶级 buildscript 声明 classpath）。
+    //
+    // 注意：Compose 编译器插件**不能**在 settings.gradle 的 plugins{} 中声明（即使是 apply false）：
+    // 那会让 Gradle 以 settings 作用域的类加载器解析 KGP，覆盖 AGP 内置的 KotlinBaseApiPlugin，
+    // 导致 NoClassDefFoundError: com.android.build.gradle.api.BaseVariant。
+    ext.KGP_VERSION = '2.4.21'
 
     repositories {
-        maven { url 'https://maven.aliyun.com/nexus/content/groups/public' }
-        maven { url 'https://maven.aliyun.com/repository/releases' }
-        maven { url 'https://maven.aliyun.com/repository/public' }
-        maven { url 'https://maven.aliyun.com/repository/jcenter' }
-        maven { url 'https://maven.aliyun.com/repository/google' }
-        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
-        maven { url "https://www.jitpack.io" }
+        maven { url = 'https://maven.aliyun.com/nexus/content/groups/public' }
+        maven { url = 'https://maven.aliyun.com/repository/releases' }
+        maven { url = 'https://maven.aliyun.com/repository/public' }
+        maven { url = 'https://maven.aliyun.com/repository/jcenter' }
+        maven { url = 'https://maven.aliyun.com/repository/google' }
+        maven { url = 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven { url = "https://www.jitpack.io" }
         google()
         mavenCentral()
         gradlePluginPortal()
-        jcenter()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.7.2'
-        // NOTE: Do not place your application dependencies here; they belong
-        // in the individual module build.gradle files
-        classpath 'com.jfrog.bintray.gradle:gradle-bintray-plugin:1.7.3'
-        classpath 'com.github.dcendents:android-maven-gradle-plugin:2.0'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$KOTLIN_VERSION"
+        classpath 'com.android.tools.build:gradle:9.5.3'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$KGP_VERSION"
+        classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:$KGP_VERSION"
     }
 }
 
 allprojects {
     repositories {
-        maven { url 'https://maven.aliyun.com/nexus/content/groups/public' }
-        maven { url 'https://maven.aliyun.com/repository/releases' }
-        maven { url 'https://maven.aliyun.com/repository/public' }
-        maven { url 'https://maven.aliyun.com/repository/jcenter' }
-        maven { url 'https://maven.aliyun.com/repository/google' }
-        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
-        maven { url "https://www.jitpack.io" }
+        maven { url = 'https://maven.aliyun.com/nexus/content/groups/public' }
+        maven { url = 'https://maven.aliyun.com/repository/releases' }
+        maven { url = 'https://maven.aliyun.com/repository/public' }
+        maven { url = 'https://maven.aliyun.com/repository/jcenter' }
+        maven { url = 'https://maven.aliyun.com/repository/google' }
+        maven { url = 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven { url = "https://www.jitpack.io" }
         google()
         mavenCentral()
         gradlePluginPortal()
-        jcenter()
     }
 }
 
@@ -48,8 +49,8 @@ ext {
     R2_STREAMER_KOTLIN_VERSION = '1.0.3-5'
     R2_SHARED_KOTLIN_VERSION = '1.0.3-2'
 
-    VERSION_NAME = "0.26.2"
-    VERSION_CODE = 262
+    VERSION_NAME = "1.2.2"
+    VERSION_CODE = 1022
     ANDROID_MIN_SDK = 26
     ANDROID_COMPILE_SDK_VERSION = 33
     ANDROID_TARGET_SDK_VERSION = 28
@@ -67,8 +68,10 @@ task clean(type: Delete) {
     delete rootProject.buildDir
 }
 
-subprojects{
-    project.evaluationDependsOn(":app")
+subprojects {
+    // AGP 9：project.evaluationDependsOn(":app") 会强制在 :app 自身求值之前就去求值 :app 的构建脚本，
+    // 导致 AGP/Kotlin 插件在错误时机初始化；且该 API 与配置缓存不兼容，故移除。
+    // project.evaluationDependsOn(":app")
 
     project.configurations.all {
 
@@ -81,5 +84,3 @@ subprojects{
         }
     }
 }
-
-

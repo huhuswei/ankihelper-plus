@@ -44,6 +44,132 @@
     <color name="btn_down_pink">#4DE39090</color>
     <color name="btn_down_blue">#4D5387ED</color>
 
+    <color name="colorPrimaryRed">#D9534F</color>
+    <color name="colorPrimaryDarkRed">#C0392B</color>
+    <color name="colorAccentRed">#E67E73</color>
+    <color name="textColorRed">#fff</color>
+    <color name="popup_background_red">#9AE8C6C4</color>
+    <color name="footer_background_red">#E8C6C4</color>
+    <color name="footer_pressed_red">#B3403C</color>
+    <color name="btn_down_red">#4DD9534F</color>
+
+    <color name="colorPrimaryOrange">#E67E22</color>
+    <color name="colorPrimaryDarkOrange">#D35400</color>
+    <color name="colorAccentOrange">#ED8F3C</color>
+    <color name="textColorOrange">#fff</color>
+    <color name="popup_background_orange">#9AE8D5BC</color>
+    <color name="footer_background_orange">#E8D5BC</color>
+    <color name="footer_pressed_orange">#C96815</color>
+    <color name="btn_down_orange">#4DE67E22</color>
+
+    <color name="colorPrimaryTeal">#00897B</color>
+    <color name="colorPrimaryDarkTeal">#00796B</color>
+    <color name="colorAccentTeal">#26A69A</color>
+    <color name="textColorTeal">#fff</color>
+    <color name="popup_background_teal">#9AB7D8D3</color>
+    <color name="footer_background_teal">#B7D8D3</color>
+    <color name="footer_pressed_teal">#00695C</color>
+    <color name="btn_down_teal">#4D00897B</color>
+
+    <color name="colorPrimaryIndigo">#3F51B5</color>
+    <color name="colorPrimaryDarkIndigo">#303F9F</color>
+    <color name="colorAccentIndigo">#5C6BC0</color>
+    <color name="textColorIndigo">#fff</color>
+    <color name="popup_background_indigo">#9AC5CAE9</color>
+    <color name="footer_background_indigo">#C5CAE9</color>
+    <color name="footer_pressed_indigo">#3949AB</color>
+    <color name="btn_down_indigo">#4D3F51B5</color>
+
+    <color name="colorPrimaryPurple">#7E57C2</color>
+    <color name="colorPrimaryDarkPurple">#6A48B0</color>
+    <color name="colorAccentPurple">#9575CD</color>
+    <color name="textColorPurple">#fff</color>
+    <color name="popup_background_purple">#9AD1C4E9</color>
+    <color name="footer_background_purple">#D1C4E9</color>
+    <color name="footer_pressed_purple">#5E35B1</color>
+    <color name="btn_down_purple">#4D7E57C2</color>
+
+    <color name="colorPrimaryCyan">#00BCD4</color>
+    <color name="colorPrimaryDarkCyan">#0097A7</color>
+    <color name="colorAccentCyan">#26C6DA</color>
+    <color name="textColorCyan">#fff</color>
+    <color name="popup_background_cyan">#9AB2EBF2</color>
+    <color name="footer_background_cyan">#B2EBF2</color>
+    <color name="footer_pressed_cyan">#00838F</color>
+    <color name="btn_down_cyan">#4D00BCD4</color>
+
+    <color name="colorPrimaryLightBlue">#03A9F4</color>
+    <color name="colorPrimaryDarkLightBlue">#0288D1</color>
+    <color name="colorAccentLightBlue">#4FC3F7</color>
+    <color name="textColorLightBlue">#fff</color>
+    <color name="popup_background_lightblue">#9AB3E5FC</color>
+    <color name="footer_background_lightblue">#B3E5FC</color>
+    <color name="footer_pressed_lightblue">#0277BD</color>
+    <color name="btn_down_lightblue">#4D03A9F4</color>
+
+    <color name="colorPrimaryAmber">#FFC107</color>
+    <color name="colorPrimaryDarkAmber">#FFA000</color>
+    <color name="colorAccentAmber">#FFCA28</color>
+    <color name="textColorAmber">#fff</color>
+    <color name="popup_background_amber">#9AFFECB3</color>
+    <color name="footer_background_amber">#FFECB3</color>
+    <color name="footer_pressed_amber">#FF8F00</color>
+    <color name="btn_down_amber">#4DFFC107</color>
+
+    <color name="colorPrimaryLime">#CDDC39</color>
+    <color name="colorPrimaryDarkLime">#C0CA33</color>
+    <color name="colorAccentLime">#D4E157</color>
+    <color name="textColorLime">#fff</color>
+    <color name="popup_background_lime">#9AF0F4C3</color>
+    <color name="footer_background_lime">#F0F4C3</color>
+    <color name="footer_pressed_lime">#AFB42B</color>
+    <color name="btn_down_lime">#4DCDDC39</color>
+
+    <color name="colorPrimaryDeepOrange">#FF5722</color>
+    <color name="colorPrimaryDarkDeepOrange">#E64A19</color>
+    <color name="colorAccentDeepOrange">#FF7043</color>
+    <color name="textColorDeepOrange">#fff</color>
+    <color name="popup_background_deeporange">#9AFFCCBC</color>
+    <color name="footer_background_deeporange">#FFCCBC</color>
+    <color name="footer_pressed_deeporange">#D84315</color>
+    <color name="btn_down_deeporange">#4DFF5722</color>
+
+    <color name="colorPrimaryBrown">#795548</color>
+    <color name="colorPrimaryDarkBrown">#6D4C41</color>
+    <color name="colorAccentBrown">#8D6E63</color>
+    <color name="textColorBrown">#fff</color>
+    <color name="popup_background_brown">#9AD7CCC8</color>
+    <color name="footer_background_brown">#D7CCC8</color>
+    <color name="footer_pressed_brown">#5D4037</color>
+    <color name="btn_down_brown">#4D795548</color>
+
+    <color name="colorPrimaryBlueGrey">#607D8B</color>
+    <color name="colorPrimaryDarkBlueGrey">#546E7A</color>
+    <color name="colorAccentBlueGrey">#78909C</color>
+    <color name="textColorBlueGrey">#fff</color>
+    <color name="popup_background_bluegrey">#9ACFD8DC</color>
+    <color name="footer_background_bluegrey">#CFD8DC</color>
+    <color name="footer_pressed_bluegrey">#455A64</color>
+    <color name="btn_down_bluegrey">#4D607D8B</color>
+
+    <color name="colorPrimaryLightGreen">#8BC34A</color>
+    <color name="colorPrimaryDarkLightGreen">#689F38</color>
+    <color name="colorAccentLightGreen">#AED581</color>
+    <color name="textColorLightGreen">#fff</color>
+    <color name="popup_background_lightgreen">#9AF1F8E9</color>
+    <color name="footer_background_lightgreen">#F1F8E9</color>
+    <color name="footer_pressed_lightgreen">#558B2F</color>
+    <color name="btn_down_lightgreen">#4D8BC34A</color>
+
+    <color name="colorPrimaryInk">#000000</color>
+    <color name="colorPrimaryDarkInk">#000000</color>
+    <color name="colorAccentInk">#000000</color>
+    <color name="textColorInk">#fff</color>
+    <color name="popup_background_ink">#FFFFFFFF</color>
+    <color name="footer_background_ink">#FFFFFF</color>
+    <color name="footer_pressed_ink">#000000</color>
+    <color name="btn_down_ink">#B3000000</color>
+
     <color name="bottom_panel_icon">#808080</color>
 
     <color name="shadow">#C7D7E2</color>

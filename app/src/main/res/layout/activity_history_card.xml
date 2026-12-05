@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.mmjang.ankihelper.ui.history.SafeViewPager
+            android:id="@+id/pager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false" />
+    </FrameLayout>
+
+    <!-- 底部固定区域：默认左例句、右单词；左手模式下互换；中间为录音按钮 -->
+    <LinearLayout
+        android:id="@+id/bottom_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/history_bottom_bar_background"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btn_play_left"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="0.5dp"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:textColor="@color/secondary_text"
+            android:textSize="15sp" />
+
+        <ImageButton
+            android:id="@+id/btn_record"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginBottom="3dp"
+            android:background="@drawable/record_btn_circle"
+            android:contentDescription="@string/str_record_pronunciation"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_mic"
+            android:tint="@color/secondary_text"
+            android:padding="10dp" />
+
+        <TextView
+            android:id="@+id/btn_play_right"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="0.5dp"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:textColor="@color/secondary_text"
+            android:textSize="15sp" />
+    </LinearLayout>
+</LinearLayout>

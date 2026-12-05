@@ -36,7 +36,8 @@ public class TranslateBuilder {
                 new DeepLXTranslator().name(),
                 new CaiyunTranslator().name(),
                 new YoudaoTranslator().name(),
-                new MicrosoftTranslator().name()
+                new MicrosoftTranslator().name(),
+                new AITranslator().name()
         };
     }
 
@@ -63,6 +64,8 @@ public class TranslateBuilder {
                 return new YoudaoTranslator();
             case 5:
                 return new MicrosoftTranslator();
+            case 6:
+                return new AITranslator();
             default:
                 return null;
         }

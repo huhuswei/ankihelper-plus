@@ -3,6 +3,7 @@ package com.mmjang.ankihelper.domain;
 import android.content.Context;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.media.PlaybackParams;
 import android.net.Uri;
 import android.util.Base64;
 import android.widget.Toast;
@@ -16,8 +17,14 @@ import com.mmjang.ankihelper.data.dict.DictLanguageType;
 import com.mmjang.ankihelper.util.StringUtil;
 import com.mmjang.ankihelper.util.Trace;
 
+import java.io.File;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.PlaybackParameters;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -29,6 +36,7 @@ import java.util.List;
 
 public class PlayAudioManager {
     private static MediaPlayer mediaPlayer;
+    private static ExoPlayer exoPlayer;
     public static String YOUDAO_AUDIO = "youdao_audio";
     public static String EUDICT_AUDIO = "eudict_audio";
 //    public static String BD_AUDIO = "bd_audio";
@@ -36,10 +44,11 @@ public class PlayAudioManager {
     //销毁
     public static void killAll() {
         killMediaPlayer();
+        killExoPlayer();
 //        Log.i("PlayAudioManager", "PlayAudioManager is Destroyed");
     }
 
-    private static void playAudio(final Context context, final String url) throws Exception {
+    private static void playAudio(final Context context, final String url, float speed) throws Exception {
 
         if(url == null || url.isEmpty()) {
             Toast.makeText(context, R.string.play_no_audio, Toast.LENGTH_SHORT).show();
@@ -47,26 +56,31 @@ public class PlayAudioManager {
         }
         if (mediaPlayer == null) {
             mediaPlayer = new MediaPlayer();
-//            Log.e("mediaPlayer", "new MediaPlayer()");
-            mediaPlayer.setOnPreparedListener(
-                    new MediaPlayer.OnPreparedListener() {
-                        @Override
-                        public void onPrepared(MediaPlayer mp) {
-                            mp.start();
-                        }
-                    }
-            );
         }
         try {
             if(mediaPlayer != null) {
                 mediaPlayer.reset();
-                //mMediaPlayer.release();
             }
         }catch(IllegalStateException e){
         }
 
         mediaPlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
         mediaPlayer.setDataSource(context, Uri.parse(url));
+
+        mediaPlayer.setOnPreparedListener(
+                new MediaPlayer.OnPreparedListener() {
+                    @Override
+                    public void onPrepared(MediaPlayer mp) {
+                        mp.start();
+                        if (speed != 1.0f) {
+                            PlaybackParams params = new PlaybackParams();
+                            params.setSpeed(speed);
+                            mp.setPlaybackParams(params);
+                        }
+                    }
+                }
+        );
+
         mediaPlayer.prepareAsync();
 
         mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
@@ -107,14 +121,126 @@ public class PlayAudioManager {
                 e.printStackTrace();
             }
         }
+        killExoPlayer();
     }
 
-    public static void playPronounceSound(final Context context, String audioUrl) {
+    public static void  playPronounceSound(final Context context, String audioUrl) {
+        playPronounceSound(context, audioUrl, Settings.getInstance(MyApplication.getContext()).get(Settings.PRONOUNCE_SPEED, 1.0f));
+    }
+
+    public static void playPronounceSound(final Context context, String audioUrl, float speed) {
         try {
-            PlayAudioManager.playAudio(context, audioUrl);
+            PlayAudioManager.playAudio(context, audioUrl, speed);
         } catch (Exception e) {
             Toast.makeText(context, "获取发音失败,请检查网络设置或单词拼写。", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    public static void playWavFileExo(Context context, String filePath, float speed) {
+        playWavFileExo(context, filePath, speed, null);
+    }
+
+    /** 播放 wav 音频；speed 为播放速度，onEnd 在播放结束后回调（可为 null）。 */
+    public static void playWavFileExo(Context context, String filePath, float speed, Runnable onEnd) {
+        playWavFileExo(context, filePath, speed, 0f, onEnd);
+    }
+
+    /** 带起始进度的播放：播放器就绪后自动跳转到 startProgress（0~1）。 */
+    public static void playWavFileExo(Context context, String filePath, float speed,
+                                      float startProgress, Runnable onEnd) {
+        if (filePath == null || filePath.isEmpty()) return;
+
+        killExoPlayer();
+
+        File file = new File(filePath);
+        if (!file.exists()) return;
+
+        ExoPlayer player = new ExoPlayer.Builder(context).build();
+        exoPlayer = player;
+
+        player.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)));
+        player.setPlaybackParameters(new PlaybackParameters(speed));
+        final boolean[] seekApplied = {false};
+        player.addListener(new Player.Listener() {
+            @Override
+            public void onPlaybackStateChanged(int playbackState) {
+                if (playbackState == Player.STATE_READY && !seekApplied[0]
+                        && startProgress > 0f) {
+                    long duration = player.getDuration();
+                    if (duration > 0) {
+                        player.seekTo((long) (Math.max(0f, Math.min(1f, startProgress)) * duration));
+                        seekApplied[0] = true;
+                    }
+                }
+                if (playbackState == Player.STATE_ENDED) {
+                    try {
+                        player.stop();
+                        player.release();
+                    } catch (Exception ignored) {
+                    }
+                    if (exoPlayer == player) {
+                        exoPlayer = null;
+                    }
+                    file.delete();
+                    if (onEnd != null) {
+                        onEnd.run();
+                    }
+                }
+            }
+        });
+        player.prepare();
+        player.play();
+    }
+
+    private static void killExoPlayer() {
+        if (exoPlayer != null) {
+            try {
+                exoPlayer.stop();
+                exoPlayer.release();
+            } catch (Exception ignored) {
+            }
+            exoPlayer = null;
+        }
+    }
+
+    /** 当前播放进度 0~1；未在播放或无时长返回 -1（用于波形指针）。 */
+    public static float getPlaybackProgress() {
+        if (exoPlayer != null) {
+            try {
+                long duration = exoPlayer.getDuration();
+                if (duration > 0) {
+                    return (float) exoPlayer.getCurrentPosition() / duration;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return -1f;
+    }
+
+    /** 跳转到指定进度（0~1），用于波形点击定位跳跃播放。 */
+    public static void seekTo(float progress) {
+        if (exoPlayer != null) {
+            try {
+                long duration = exoPlayer.getDuration();
+                if (duration > 0) {
+                    float p = Math.max(0f, Math.min(1f, progress));
+                    exoPlayer.seekTo((long) (p * duration));
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** 是否正在播放中（READY/BUFFERING）。 */
+    public static boolean isPlaying() {
+        if (exoPlayer != null) {
+            try {
+                int state = exoPlayer.getPlaybackState();
+                return state == Player.STATE_READY || state == Player.STATE_BUFFERING;
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
     }
 //    public static void playPronounceSound(final Context context, String word, String audioUrl) {
 //        try {

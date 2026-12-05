@@ -32,8 +32,10 @@ public class AboutActivity extends AppCompatActivity {
 //        ImageButton alipay20 = (ImageButton) findViewById(R.id.alipay20);
         ImageButton alipayany = (ImageButton) findViewById(R.id.alipayany);
         TextView supportMessage = (TextView) findViewById(R.id.support_message);
+        TextView supportMessageHHSW = (TextView) findViewById(R.id.support_message_hhsw);
         TextView alipayanyMidsummer = (TextView) findViewById(R.id.alipayany_midsummer);
         supportMessage.setMovementMethod(LinkMovementMethod.getInstance());
+        supportMessageHHSW.setMovementMethod(LinkMovementMethod.getInstance());
 
 //        setAlipayListener(alipay10, "HTTPS://QR.ALIPAY.COM/FKX00121JPEUHZAMZ3LCB7");
 //        setAlipayListener(alipay20, "HTTPS://QR.ALIPAY.COM/FKX07815DLYKHMJO06FT9D");

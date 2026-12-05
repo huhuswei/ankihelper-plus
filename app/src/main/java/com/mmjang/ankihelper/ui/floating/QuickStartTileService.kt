@@ -11,7 +11,7 @@ import android.service.quicksettings.TileService
 import com.mmjang.ankihelper.MyApplication
 import com.mmjang.ankihelper.R
 import com.mmjang.ankihelper.data.Settings
-import com.mmjang.ankihelper.ui.floating.assist.AssistFloatWindow
+import com.mmjang.ankihelper.ui.floating.assist.core.FloatingFeature
 import com.mmjang.ankihelper.util.Constant
 import com.mmjang.ankihelper.util.ToastUtil
 import com.mmjang.ankihelper.util.Trace
@@ -147,13 +147,13 @@ class QuickStartTileService : TileService(), TileServiceLongClick {
     }
     private fun cancelNotification() {
         setting.floatBallEnable = false
-        AssistFloatWindow.instance.hide()
+        FloatingFeature.hide()
         MyApplication.getShizukuService().disabledAccessibilityService()
     }
 
     private fun startOrShowNotification() {
         setting.floatBallEnable = true
-        AssistFloatWindow.instance.show()
+        FloatingFeature.show()
         MyApplication.getShizukuService().enabledAccessibilityService()
     }
 

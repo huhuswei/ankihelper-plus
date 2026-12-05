@@ -95,10 +95,7 @@ public class CustomDictionaryActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-//        if (Settings.getInstance(this).getPinkThemeQ()) {
-//            setTheme(R.style.AppThemePink);
-//        }
-        ColorThemeUtils.setColorTheme(CustomDictionaryActivity.this, Constant.StyleBaseTheme.CustomDicTheme);
+        ColorThemeUtils.initColorTheme(this);
         super.onCreate(savedInstanceState);
         //初始化 错误日志系统
         CrashManager.getInstance(this);
@@ -450,7 +447,7 @@ public class CustomDictionaryActivity extends AppCompatActivity {
                             clearAllCustomDict();
                         }
                     }).setNegativeButton(android.R.string.no, null);
-            dlg.show();
+            ColorThemeUtils.applyThemeToDialog(dlg.show());
             // Respond to the action bar's Up/Home button
         } else if (itemId == android.R.id.home) {
             NavUtils.navigateUpFromSameTask(this);

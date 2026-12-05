@@ -1,0 +1,122 @@
+<!-- ============ 背面 ============ -->
+<!--<div class="tango">-->
+<!--    <a href="javascript:getSelectionTextAndSearch()">📙</a>-->
+<!--</div>-->
+<!--<div class="eudic">-->
+<!--    <a href="javascript:getSelectionTextAndSearchOnEudic()">📘</a>-->
+<!--</div>-->
+<!--<div class="helper">-->
+<!--    <a href="javascript:getSelectionTextAndSearchOnHelper()">📗</a>-->
+<!--</div>-->
+
+<div class="card-tools">{{#Tags}}<div class="tags"><span>{{Tags}}</span></div>{{/Tags}}{{#url}}<a class="url" href="{{url}}">🌐</a>{{/url}}</div>
+
+<div id="spellReviewArea" style="margin-bottom: 20px; display: none;">
+    {{#关键字}}
+    <div class="spell-native-review">
+        <div class="spell-review-title">📝 拼写结果</div>
+        {{type:关键字}}
+    </div>
+    {{/关键字}}
+</div>
+
+<xs>
+    {{#摘取例句加粗}}{{摘取例句加粗}}{{/摘取例句加粗}}
+    {{#例句}}{{例句}}{{/例句}}
+    <animate class="slide">
+        {{#释义}}
+        <div class="md-source" style="display:none">{{释义}}</div>
+        <div class="md-target"></div>
+        {{/释义}}
+    </animate>
+</xs>
+
+<div class="huaci">
+    <a id="button1" href="void">新建</a>
+    <a id="button2" href="void">覆盖</a>
+    <a id="button3" href="void">追加</a>
+    <a id="button4" href="void">例句</a>
+</div>
+
+<div class="huaci-spacer" aria-hidden="true"></div>
+<div style="display:none">
+    {{#自动发音}}{{自动发音}}{{/自动发音}}
+</div>
+
+<script>
+    function getNoteID() { return parseInt('{{Note ID}}', 10) || 0; }
+
+    function callAnkihelper(source_id, button_id, plan_name, update_action) {
+        // 保持你原有的函数不变
+        if (arguments.length == 3) { update_action = ""; }
+        var source = document.querySelector(source_id);
+        var button = document.querySelector(button_id);
+        var noteid = getNoteID();
+        var encoded = btoa(unescape(encodeURIComponent(source.textContent)));
+
+        var url_component = "intent:#Intent;action=android.intent.action.SEND;" +
+            "category=android.intent.category.DEFAULT;" +
+            "type=text/plain;component=com.mmjang.ankihelper/com.mmjang.ankihelper.ui.popup.PopupActivity;";
+        var url_text = "";
+        var url_base64 = "S.com.mmjang.ankihelper.base64=1;";
+        var url_note_id = "";
+        var url_plan_name = "S.com.mmjang.ankihelper.plan_name=" + plan_name + ";";
+        var url_update_action = "";
+        var url_end = "end;";
+
+        switch (update_action) {
+            case "append":
+                url_text = "S.android.intent.extra.TEXT=" +
+                    btoa(unescape(encodeURIComponent(source.textContent))) + ";";
+                url_note_id = "S.com.mmjang.ankihelper.note_id=" + noteid + ";";
+                break;
+            case "replace":
+                url_text = "S.android.intent.extra.TEXT=" + btoa(unescape(encodeURIComponent(source.innerHTML))) + ";";
+                url_note_id = "S.com.mmjang.ankihelper.note_id=" + noteid + ";";
+                url_update_action = "S.com.mmjang.ankihelper.note_update_action=replace;";
+                break;
+            default:
+                url_text = "S.android.intent.extra.TEXT=" +
+                    btoa(unescape(encodeURIComponent(source.textContent))) + ";";
+        }
+        var url = url_component + url_text + url_base64 + url_note_id + url_plan_name + url_update_action + url_end;
+        button.href = url;
+        console.log(url);
+    }
+
+    callAnkihelper("#sentence-picked", "#button1", "S_必应牛津双解")
+    callAnkihelper("#sentence-picked", "#button2", "S_必应牛津双解", "replace")
+    callAnkihelper("#sentence-picked", "#button3", "", "append")
+    callAnkihelper("#sentence-picked", "#button4", "S_欧路原声例句", "append")
+
+    // 就这么简单
+    var cardId = '{{Note ID}}';
+    var spellReviewArea = document.getElementById('spellReviewArea');
+    if (spellReviewArea && localStorage.getItem('mode_' + cardId) === 'spell') {
+        spellReviewArea.style.display = 'block';
+    }
+</script>
+
+<script>
+    (function() {
+        var mbox = document.querySelector('.mbox');
+        if (!mbox) return;
+
+        var audio = mbox.querySelector('audio');
+        var slider = mbox.querySelector('.rate');
+        var STORAGE_KEY = 'anki_playbackRate';
+
+        if (audio && slider) {
+            var savedRate = localStorage.getItem(STORAGE_KEY);
+            var rate = savedRate ? parseFloat(savedRate) : 1.0;
+            slider.value = rate;
+            audio.playbackRate = rate;
+
+            slider.oninput = function() {
+                var newRate = parseFloat(slider.value);
+                audio.playbackRate = newRate;
+                localStorage.setItem(STORAGE_KEY, newRate);
+            };
+        }
+    })();
+</script>

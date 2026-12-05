@@ -21,12 +21,15 @@ import com.mmjang.ankihelper.data.database.ExternalDatabase;
 import com.mmjang.ankihelper.data.dict.DictionaryRegister;
 import com.mmjang.ankihelper.data.dict.IDictionary;
 import com.mmjang.ankihelper.data.dict.Mdict;
+import com.mmjang.ankihelper.data.dict.MultiMdx;
+import com.mmjang.ankihelper.util.AnkiCardMedia;
 import com.mmjang.ankihelper.util.BuildConfig;
 import com.mmjang.ankihelper.util.Constant;
 import com.mmjang.ankihelper.util.ToastUtil;
 import com.mmjang.ankihelper.util.Trace;
 import com.mmjang.ankihelper.util.Utils;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -41,7 +44,7 @@ import java.util.Map;
  */
 
 public class DefaultPlan {
-    private static final String DEFAULT_DECK_NAME = "Anki 划词助手+ 默认牌组";
+    public static final String DEFAULT_DECK_NAME = "Anki 划词助手+ 默认牌组";
     private final String CODING = "UTF-8";
     private final ContentResolver mResolver;
 
@@ -83,17 +86,26 @@ public class DefaultPlan {
         init();
     }
 
+    private String readAsset(String path) throws IOException {
+        try (InputStream inputStream = mContext.getAssets().open(path);
+             ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int length;
+            while ((length = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, length);
+            }
+            return outputStream.toString(CODING);
+        }
+    }
+
     private void init() {
         try {
+            // 模板中引用的 JS 需要先落到 AnkiDroid collection.media，否则卡片会尝试联网加载
+            AnkiCardMedia.ensureInstalled(mContext);
             initDefaultDeckId();
             String[] files = mContext.getAssets().list("models");
             for (String modelName : files) {
-                InputStream inputStream = mContext.getAssets().open("models" + "/" + modelName + "/" + "template.html");
-                int size = inputStream.available();
-                byte[] buffer = new byte[size];
-                inputStream.read(buffer);
-                inputStream.close();
-                String text = new String(buffer, CODING);
+                String text = readAsset("models/" + modelName + "/template.html");
                 CardModel model = CardModel.buildCardModel(modelName, text);
                 if(model != null) {
                     Long modelId  = mAnkidroid.findModelIdByName(model.getName(), model.getFields().length);
@@ -111,12 +123,7 @@ public class DefaultPlan {
                     }
                     modelList.add(model);
                     //read plan
-                    inputStream = mContext.getAssets().open("models" + "/" + modelName + "/" + "plan.txt");
-                    size = inputStream.available();
-                    buffer = new byte[size];
-                    inputStream.read(buffer);
-                    inputStream.close();
-                    text = new String(buffer, CODING);
+                    text = readAsset("models/" + modelName + "/plan.txt");
                     //default
                     String[] plans = getDefaultPlanNameArr(text);
                     //custom
@@ -170,8 +177,8 @@ public class DefaultPlan {
                 String planName = items[0].trim();
 
                 //--debug
-                if (!BuildConfig.isDebug && planName.contains("Wordbean"))
-                    continue;
+//                if (!BuildConfig.isDebug && planName.contains("Wordbean"))
+//                    continue;
                 //--!
 
                 boolean existed = false;
@@ -196,27 +203,32 @@ public class DefaultPlan {
             }
             count += lines.length;
             //add custom plan
-            List<IDictionary> list = DictionaryRegister.getCustomDictionaryObjectList();
+            // Only for the standard 9-field model — the AI model (4 fields)
+            // has its own plans defined in plan.txt
+            if (models.get(k).getFields().length == 9) {
+                List<IDictionary> list = DictionaryRegister.getCustomDictionaryObjectList();
             String[] elements = new String[]{
                     Constant.DICT_FIELD_EMPTY + TAB + Constant.DICT_FIELD_EMPTY,
                     Constant.DICT_FIELD_SENTENCE_PICKED_BOLD + JOINT + Constant.DICT_FIELD_TRANSLATION + JOINT + Constant.DICT_FIELD_SENTENCE_PICKED_DAV_OFFLINE_LINK + TAB + Constant.DICT_FIELD_EMPTY,
                     Constant.DICT_FIELD_EMPTY + TAB + Constant.DICT_FIELD_EMPTY,
                     Constant.DICT_FIELD_KEYWORD + JOINT + Constant.DICT_FIELD_KEY_DAV_OFFLINE_LINK + JOINT + Constant.DICT_FIELD_DEFINITION + TAB + Constant.DICT_FIELD_KEYWORD + JOINT + Constant.DICT_FIELD_KEY_DAV_OFFLINE_LINK + JOINT + Constant.DICT_FIELD_DEFINITION,
+                    Constant.DICT_FIELD_KEYWORD  + TAB + Constant.DICT_FIELD_KEYWORD,
                     Constant.DICT_FIELD_KEY_DAV_OFFLINE_SOUNDTAG + TAB + Constant.DICT_FIELD_EMPTY,
                     Constant.DICT_FIELD_SENTENCE_PICKED_DAV_OFFLINE_SOUNDTAG + TAB + Constant.DICT_FIELD_KEY_DAV_OFFLINE_SOUNDTAG,
                     Constant.DICT_FIELD_URL + TAB + Constant.DICT_FIELD_EMPTY,
-                    Constant.DICT_FIELD_EMPTY + TAB + Constant.DICT_FIELD_EMPTY,
+                    Constant.DICT_FIELD_EMPTY + TAB + Constant.DICT_FIELD_EMPTY
             };
 
             String[] mdxElements = new String[]{
                     Constant.DICT_FIELD_EMPTY + TAB + Constant.DICT_FIELD_EMPTY,
                     Constant.DICT_FIELD_SENTENCE_PICKED_BOLD + JOINT + Constant.DICT_FIELD_TRANSLATION + JOINT + Constant.DICT_FIELD_SENTENCE_PICKED_DAV_OFFLINE_LINK + TAB + Constant.DICT_FIELD_EMPTY,
                     Constant.DICT_FIELD_EMPTY + TAB + Constant.DICT_FIELD_EMPTY,
-                    Constant.DICT_FIELD_KEY_DAV_OFFLINE_LINK + JOINT + Constant.DICT_FIELD_KEYWORD + JOINT + Constant.DICT_FIELD_SENSE + JOINT + Constant.MDX_ADD_TAG + Constant.DICT_FIELD_DEFINITION + TAB + Constant.DICT_FIELD_KEY_DAV_OFFLINE_LINK + JOINT + Constant.DICT_FIELD_KEYWORD + JOINT + Constant.DICT_FIELD_SENSE + JOINT + Constant.MDX_ADD_TAG + Constant.DICT_FIELD_DEFINITION,
+                    Constant.DICT_FIELD_EMPTY + JOINT + Constant.MDX_ADD_TAG + Constant.DICT_FIELD_DEFINITION + TAB + Constant.DICT_FIELD_EMPTY + JOINT + Constant.MDX_ADD_TAG + Constant.DICT_FIELD_DEFINITION,
+                    Constant.DICT_FIELD_KEYWORD  + TAB + Constant.DICT_FIELD_KEYWORD,
                     Constant.DICT_FIELD_KEY_DAV_OFFLINE_SOUNDTAG + TAB + Constant.DICT_FIELD_EMPTY,
                     Constant.DICT_FIELD_SENTENCE_PICKED_DAV_OFFLINE_SOUNDTAG + TAB + Constant.DICT_FIELD_KEY_DAV_OFFLINE_SOUNDTAG,
                     Constant.DICT_FIELD_URL + TAB + Constant.DICT_FIELD_EMPTY,
-                    Constant.DICT_FIELD_EMPTY + TAB + Constant.DICT_FIELD_EMPTY,
+                    Constant.DICT_FIELD_MDD_AUDIO + TAB + Constant.DICT_FIELD_MDD_AUDIO
             };
             String[] FILEDS = {
 //                    "Note ID",
@@ -235,6 +247,7 @@ public class DefaultPlan {
                     "摘取例句加粗",
                     "例句",
                     "释义",
+                    "关键字",
                     "自动发音",
                     "手动发音",
                     "url",
@@ -242,9 +255,11 @@ public class DefaultPlan {
             };
             LinkedHashMap<String, String> fieldMap = new LinkedHashMap<>();
             LinkedHashMap<String, String> mdxFieldMap = new LinkedHashMap<>();
+            LinkedHashMap<String, String> dynamicMultiMdxFieldMap = new LinkedHashMap<>();
             for (int j = 0; j < FILEDS.length; j++) {
                 fieldMap.put(FILEDS[j], elements[j]);
                 mdxFieldMap.put(FILEDS[j], mdxElements[j]);
+                dynamicMultiMdxFieldMap.put(FILEDS[j], mdxElements[j]);
             }
             for(int i=0; i<this.getCustomPlanNameArr().length; i++) {
                 if(!isCheckedArr.get(i+count))
@@ -267,6 +282,19 @@ public class DefaultPlan {
                     defaultPlan.setDictionaryKey(dict.getDictionaryName());
                     if (dict instanceof Mdict) {
                         defaultPlan.setFieldsMap(mdxFieldMap);
+                    } else if (dict instanceof MultiMdx) {
+//                        // build field map using the actual custom fields of this MultiMdx entity
+//                        String[] dictFields = dict.getExportElementsList();
+//                        String joinedFields = String.join(JOINT, dictFields);
+//
+//                        for (int j = 0; j < FILEDS.length; j++) {
+//                            if (FILEDS[j].equals(Constant.DICT_FIELD_DEFINITION)) {
+//                                dynamicMultiMdxFieldMap.put(FILEDS[j], joinedFields + TAB + joinedFields);
+//                            } else {
+//                                dynamicMultiMdxFieldMap.put(FILEDS[j], elements[j]);
+//                            }
+//                        }
+                        defaultPlan.setFieldsMap(dynamicMultiMdxFieldMap);
                     } else {
                         defaultPlan.setFieldsMap(fieldMap);
                     }
@@ -276,7 +304,9 @@ public class DefaultPlan {
                     planExisted += dict.getDictionaryName() + "\n";
                 }
             }
+            } // end if (standard model guard)
 
+            // Always increment to maintain checkbox indexing across models
             count += getCustomPlanNameArr().length;
         }
         if(!planExisted.equals("")) {
@@ -302,7 +332,7 @@ public class DefaultPlan {
             }
             String[] items = lines[i].split("\\|\\|\\|");
             if(items.length != 5){
-                String errorMessage = String.format("第 %f 行：%f\n格式错误，每行项目数应为5", i, lines[i]);
+                String errorMessage = String.format("第 %d 行：%s\n格式错误，每行项目数应为5", i, lines[i]);
                 Toast.makeText(mContext, errorMessage, Toast.LENGTH_SHORT).show();
 //                continue;
                 return new String[]{};
@@ -392,6 +422,8 @@ public class DefaultPlan {
 
 
     public void updateDefaultCardModel() {
+        // 更新模板前确保本地 JS 资源存在（缺文件时自动从 assets/网络补齐）
+        AnkiCardMedia.ensureInstalled(mContext);
         for(CardModel model : getModelList()) {
             if (model != null) {
                 Long modelId = mAnkidroid.findModelIdByName(model.getName(), model.getFields().length);

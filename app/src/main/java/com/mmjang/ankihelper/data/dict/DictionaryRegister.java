@@ -18,6 +18,8 @@ import java.util.List;
 public class DictionaryRegister {
     //在这里注册词典类
     private static Class[] classList = new Class[]{
+            AIDict.class,
+            Mdict.class,
             Handian.class,
             Wordbean.class,
             Ode2.class,
@@ -44,11 +46,8 @@ public class DictionaryRegister {
             Dedict.class,
             Frdict.class,
             Esdict.class,
-            Krdict.class,
+            Krdict.class
 //            SolrDictionary.class,
-            DictTango.class,
-            Mdict.class,
-//            AIDict.class
 //            EnglishDictSet.class,
 //            EnglishSentenceSet.class
     };
@@ -106,9 +105,8 @@ public class DictionaryRegister {
                             c == Wordbean.class ||
 //                            c == Mdict.class ||
                             c == Handian.class ||
-//                            c == Getyarn.class ||
-                            c == DictTango.class
-//                            c == BatchClip.class
+                            c == Getyarn.class ||
+                            c == BatchClip.class
                     ))
                         continue;
                     dictList.add(
@@ -125,6 +123,19 @@ public class DictionaryRegister {
 
             List<IDictionary> mdicts = (new MdictManager(MyApplication.getContext(), "")).getDictionaryList();
             dictList.addAll(mdicts);
+
+            // load MultiMdx configs from Settings and create instances
+            try {
+                MultiMdx multiMdx = new MultiMdx(MyApplication.getContext());
+                List<MultiMdxConfig> configs = MultiMdxConfig.readAllFromSettings();
+                for (MultiMdxConfig config : configs) {
+                    if (config.isChecked() && !config.getMemberDictIds().isEmpty()) {
+                        MultiMdx instance = new MultiMdx(MyApplication.getContext());
+                        instance.initFromConfig(config);
+                        dictList.add(instance);
+                    }
+                }
+            } catch (Exception ignored) {}
         //}
         return dictList;
     }
@@ -157,6 +168,18 @@ public class DictionaryRegister {
 
         List<IDictionary> mdicts = (new MdictManager(MyApplication.getContext(), "")).getDictionaryList();
         dictList.addAll(mdicts);
+
+        // load MultiMdx configs and create instances
+        try {
+            List<MultiMdxConfig> configs = MultiMdxConfig.readAllFromSettings();
+            for (MultiMdxConfig config : configs) {
+                if (config.isChecked() && !config.getMemberDictIds().isEmpty()) {
+                    MultiMdx instance = new MultiMdx(MyApplication.getContext());
+                    instance.initFromConfig(config);
+                    dictList.add(instance);
+                }
+            }
+        } catch (Exception ignored) {}
         //}
         return dictList;
     }

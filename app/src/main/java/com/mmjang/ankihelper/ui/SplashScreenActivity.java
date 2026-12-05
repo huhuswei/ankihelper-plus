@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.LinearLayout;
 import android.widget.Toast;
@@ -40,13 +41,12 @@ public class SplashScreenActivity extends AppCompatActivity {
     Settings settings;
 
     private LinearLayout llSplash;
-//    private ImageView ivLogo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         settings = Settings.getInstance(MyApplication.getContext());
-        DarkModeUtils.initDarkMode(SplashScreenActivity.this);
         ColorThemeUtils.initColorTheme(SplashScreenActivity.this);
+        DarkModeUtils.initDarkMode(SplashScreenActivity.this);
         super.onCreate(savedInstanceState);
 
         UserService userService = MyApplication.getShizukuService();
@@ -56,15 +56,17 @@ public class SplashScreenActivity extends AppCompatActivity {
         ScreenUtils.hideStatusBar(SplashScreenActivity.this);
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_splash_screen);
-//        ivLogo = findViewById(R.id.imageViewLogo);
-//        ivLogo.setImageResource(R.drawable.sea_turtle);
-//        ivLogo.setMaxWidth(600);
-//        ivLogo.setMaxHeight(600);
 
         llSplash = (LinearLayout) findViewById(R.id.ll_splash);
         if (getResources().getConfiguration().orientation != ActivityInfo.SCREEN_ORIENTATION_PORTRAIT) {
             llSplash.setOrientation(LinearLayout.HORIZONTAL);
         }
+
+        int screenHeight = getResources().getDisplayMetrics().heightPixels;
+        int targetHeight = (int) (screenHeight * 0.618);
+        ViewGroup.LayoutParams params = llSplash.getLayoutParams();
+        params.height = targetHeight;
+        llSplash.setLayoutParams(params);
 
         Handler handler = new Handler();
         handler.postDelayed(new Runnable() {
@@ -127,14 +129,14 @@ public class SplashScreenActivity extends AppCompatActivity {
                 initStoragePermission();
             } else {
                 //Toast.makeText(this, R.string.permission_denied, Toast.LENGTH_LONG).show();
-                new AlertDialog.Builder(SplashScreenActivity.this)
+                ColorThemeUtils.applyThemeToDialog(new AlertDialog.Builder(SplashScreenActivity.this)
                         .setMessage(R.string.permission_denied)
                         .setIcon(android.R.drawable.ic_dialog_alert)
                         .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface dialog, int whichButton) {
                                 openSettingsPage();
                             }
-                        }).show();
+                        }).show());
             }
         }
 
@@ -144,7 +146,6 @@ public class SplashScreenActivity extends AppCompatActivity {
             } else {
                 Toast.makeText(this, "storage permission denied, go to the settings and grant it manually!", Toast.LENGTH_SHORT).show();
             }
-//            askIfAddDefaultPlan();
         }
     }
 
@@ -158,12 +159,6 @@ public class SplashScreenActivity extends AppCompatActivity {
         if (!f2.exists()) {
             f2.mkdir();
         }
-
-//        // copy tesseract folder from assets to Constant.EXTERNAL_STORAGE_DIRECTORY
-//        File tessFolder = StorageUtils.getIndividualTesseractDirectory();
-//        if (!tessFolder.exists()) {
-//            StorageUtils.copyFileFromAssetsToAnkihelper(MyApplication.getContext(), Constant.EXTERNAL_STORAGE_TESSERACT_SUBDIRECTORY);
-//        }
 
         if (!settings.getOldDataMigrated() && MigrationUtil.needMigration()) {
             Toast.makeText(this, "正在迁移旧版数据请稍等...", Toast.LENGTH_LONG).show();

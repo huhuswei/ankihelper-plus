@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.mmjang.ankihelper.MyApplication;
 import com.mmjang.ankihelper.R;
 import com.mmjang.ankihelper.data.dict.DictLanguageType;
+import com.mmjang.ankihelper.util.ColorThemeUtils;
 import com.mmjang.ankihelper.data.dict.mdict.MdictInformation;
 import com.mmjang.ankihelper.ui.mdict.helper.ItemTouchHelperAdapter;
 import com.mmjang.ankihelper.ui.mdict.helper.ItemTouchHelperViewHolder;
@@ -102,7 +103,7 @@ public class MdictAdapter extends RecyclerView.Adapter<MdictAdapter.ViewHolder> 
                     @Override
                     public void onClick(View v) {
 
-                        new AlertDialog.Builder(mActivity)
+                        ColorThemeUtils.applyThemeToDialog(new AlertDialog.Builder(mActivity)
                                 .setTitle(R.string.confirm_deletion)
                                 //.setMessage("Do you really want to whatever?")
                                 .setIcon(android.R.drawable.ic_dialog_alert)
@@ -116,7 +117,7 @@ public class MdictAdapter extends RecyclerView.Adapter<MdictAdapter.ViewHolder> 
                                         notifyItemRemoved(pos);
                                     }
                                 })
-                                .setNegativeButton(android.R.string.no, null).show();
+                                .setNegativeButton(android.R.string.no, null).show());
                     }
                 }
         );

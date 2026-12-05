@@ -228,8 +228,7 @@ public class  BU{//byteUtils
 	}
 
 	public static byte[] fileToByteArr(File f) {
-		try {
-			FileInputStream fin = new FileInputStream(f);
+		try (FileInputStream fin = new FileInputStream(f)) {
 			byte[] data = new byte[(int) f.length()];
 			fin.read(data);
 			return data;
@@ -240,11 +239,9 @@ public class  BU{//byteUtils
 	}
 
 	public static String fileToString(File f) {
-		try {
-			FileInputStream fin = new FileInputStream(f);
+		try (FileInputStream fin = new FileInputStream(f)) {
 			byte[] data = new byte[(int) f.length()];
 			fin.read(data);
-			fin.close();
 			return new String(data, "utf8");
 		} catch (IOException e) {
 			e.printStackTrace();
@@ -254,8 +251,7 @@ public class  BU{//byteUtils
 
 
 	public static String fileToString(String path, byte[] buffer, ReusableByteOutputStream bo, Charset charset) {
-		try {
-			FileInputStream fin = new FileInputStream(path);
+		try (FileInputStream fin = new FileInputStream(path)) {
 			bo.reset();
 			int len;
 			while((len = fin.read(buffer))>0)

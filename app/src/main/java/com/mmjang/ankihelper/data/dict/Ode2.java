@@ -127,6 +127,101 @@ public class Ode2 extends SQLiteAssetHelper implements IDictionary {
     }
 
     /**
+     * 离线查询单词音标（仅查本地 dict/forms 表，不触发任何网络请求）。
+     *
+     * @return IPA 串（如 "/kəˈrekt/"），未命中返回 null
+     */
+    public String getPhonetics(String key) {
+        if (key == null || key.isEmpty()) {
+            return null;
+        }
+        String k = keyCleanup(key);
+        String ph = queryPhonetics(k);
+        if (ph != null) {
+            return ph;
+        }
+        String[] forms = getForms(k);
+        for (String f : forms) {
+            if (f == null || f.isEmpty()) {
+                continue;
+            }
+            ph = queryPhonetics(f);
+            if (ph != null) {
+                return ph;
+            }
+        }
+        return null;
+    }
+
+    private String queryPhonetics(String q) {
+        if (q == null || q.isEmpty()) {
+            return null;
+        }
+        Cursor cursor = db.query(TABLE_DICT,
+                new String[]{FIELD_PHONETICS},
+                FIELD_HWD + "=? COLLATE NOCASE", new String[]{q}, null, null, null);
+        try {
+            while (cursor.moveToNext()) {
+                String ph = cursor.getString(0);
+                if (ph != null && !ph.trim().isEmpty()) {
+                    return extractFirstPronunciation(ph);
+                }
+            }
+        } finally {
+            cursor.close();
+        }
+        return null;
+    }
+
+    /**
+     * 从词典音标字段提取第一个读音的纯音标串（如 "kəˈrekt"）。
+     * ODE 格式为 "/.../\xa0\xa0"，强/弱读用逗号分隔（如 "强ðiː, 弱ðɪ, ðə, ð"），
+     * 这里取第一个读音并去掉"强/弱"前缀。
+     */
+    private static String extractFirstPronunciation(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String s = raw.replace("英", "").replace("美", "")
+                .replace("\r", " ").replace("\u00A0", " ").trim();
+        int bracketStart = s.indexOf('[');
+        int slashStart = s.indexOf('/');
+        int start;
+        char open;
+        char close;
+        if (bracketStart >= 0 && (slashStart < 0 || bracketStart < slashStart)) {
+            start = bracketStart;
+            open = '[';
+            close = ']';
+        } else if (slashStart >= 0) {
+            start = slashStart;
+            open = '/';
+            close = '/';
+        } else {
+            return cleanPronunciation(s);
+        }
+        int end = s.indexOf(close, start + 1);
+        if (end <= start) {
+            return cleanPronunciation(s);
+        }
+        return cleanPronunciation(s.substring(start + 1, end));
+    }
+
+    /** 清理音标串：取逗号分隔的第一个读音，去掉强/弱读中文前缀。 */
+    private static String cleanPronunciation(String pron) {
+        if (pron == null) {
+            return null;
+        }
+        String s = pron.trim();
+        int comma = s.indexOf(',');
+        if (comma > 0) {
+            s = s.substring(0, comma);
+        }
+        s = s.replace("强", "").replace("弱", "").trim();
+        return s.isEmpty() ? null : s;
+    }
+
+    /**
      * @param context this
      * @param layout  support_simple_spinner_dropdown_item
      * @return

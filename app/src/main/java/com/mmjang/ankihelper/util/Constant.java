@@ -1,6 +1,9 @@
 package com.mmjang.ankihelper.util;
 
 import com.mmjang.ankihelper.R;
+import com.mmjang.ankihelper.data.dict.IDictionary;
+import com.mmjang.ankihelper.data.dict.Mdict;
+import com.mmjang.ankihelper.data.dict.MultiMdx;
 import com.mmjang.ankihelper.widget.button.MLLabel;
 
 import java.util.Arrays;
@@ -14,8 +17,21 @@ import java.util.Set;
 
 public class Constant {
 
-    public static String[] getSharedExportElements() {
-        return SHARED_EXPORT_ELEMENTS;
+    public static String[] getSharedExportElements(IDictionary iDictionary) {
+//        if (iDictionary instanceof Mdict
+//                || iDictionary instanceof MultiMdx) {
+//            return SHARED_EXPORT_ELEMENTS_MDX;
+//        }else {
+//            return SHARED_EXPORT_ELEMENTS;
+//        }
+        if (iDictionary instanceof  Mdict
+                ||iDictionary instanceof MultiMdx) {
+            String[] result = Arrays.copyOf(SHARED_EXPORT_ELEMENTS, SHARED_EXPORT_ELEMENTS.length + 1);
+            result[SHARED_EXPORT_ELEMENTS.length] = Constant.DICT_FIELD_MDD_AUDIO;
+            return result;
+        } else {
+            return SHARED_EXPORT_ELEMENTS;
+        }
     }
 
     public static final String[] TANGO_DEFAULT_FIELDS = new String[]{
@@ -65,11 +81,11 @@ public class Constant {
     public static final String DICT_FIELD_SENTENCE = "例句";
     public static final String DICT_FIELD_ORIGIN = "origin";
     public static final String DICT_FIELD_IMG = "🖼💾[img]";
+    public static final String DICT_FIELD_MDD_AUDIO = "MDD🔊";
 
     public static final String DICT_FIELD_CLOZE_CONTENT = "挖空内容";
     public static final String DICT_FIELD_CLOZE_TRANSLATION = "翻译挖空内容";
-    public static final String DICT_FIELD_JS = "js";
-    public static final String DICT_FIELD_CSS = "css";
+
 //    public static final String DICT_FIELD_COMPLEX_ONLINE = "复合项（在线音频）";
 //    public static final String DICT_FIELD_COMPLEX_OFFLINE = "复合项（本地音频）";
 //    public static final String DICT_FIELD_COMPLEX_MUTE = "复合项（无音频）";
@@ -187,7 +203,21 @@ public class Constant {
     public enum ThemeColor {
         THEME_COLOR_GREEN(R.string.color_theme_green),
         THEME_COLOR_BLUE(R.string.color_theme_blue),
-        THEME_COLOR_PINK(R.string.color_theme_pink);
+        THEME_COLOR_PINK(R.string.color_theme_pink),
+        THEME_COLOR_RED(R.string.color_theme_red),
+        THEME_COLOR_ORANGE(R.string.color_theme_orange),
+        THEME_COLOR_TEAL(R.string.color_theme_teal),
+        THEME_COLOR_INDIGO(R.string.color_theme_indigo),
+        THEME_COLOR_PURPLE(R.string.color_theme_purple),
+        THEME_COLOR_CYAN(R.string.color_theme_cyan),
+        THEME_COLOR_LIGHT_BLUE(R.string.color_theme_light_blue),
+        THEME_COLOR_AMBER(R.string.color_theme_amber),
+        THEME_COLOR_LIME(R.string.color_theme_lime),
+        THEME_COLOR_DEEP_ORANGE(R.string.color_theme_deep_orange),
+        THEME_COLOR_BROWN(R.string.color_theme_brown),
+        THEME_COLOR_BLUE_GREY(R.string.color_theme_blue_grey),
+        THEME_COLOR_LIGHT_GREEN(R.string.color_theme_light_green),
+        THEME_COLOR_INK(R.string.color_theme_ink);
 
         private int nameId;
         ThemeColor(int nameId) {
@@ -200,7 +230,7 @@ public class Constant {
     }
 
     public enum StyleBaseTheme{
-        AppTheme, Transparent, BigBangTheme, ScreenCaptureTheme, CustomDicTheme, AndroidFilePickerTheme;
+        AppTheme, AppThemeNoActionBar, Transparent, BigBangTheme, ScreenCaptureTheme, CustomDicTheme, AndroidFilePickerTheme;
     }
 
     //HtmlTagArr
@@ -232,6 +262,7 @@ public class Constant {
     };
 
     public static final String INTENT_ANKIHELPER_TARGET_WORD = "com.mmjang.ankihelper.target_word";
+    public static final String INTENT_ANKIHELPER_FROM_HISTORY = "com.mmjang.ankihelper.from_history";
     public static final String INTENT_ANKIHELPER_TARGET_URL = "com.mmjang.ankihelper.url";
     public static final String INTENT_ANKIHELPER_NOTE_ID = "com.mmjang.ankihelper.note_id";
     public static final String INTENT_ANKIHELPER_UPDATE_ACTION = "com.mmjang.ankihelper.note_update_action";//replace;append;

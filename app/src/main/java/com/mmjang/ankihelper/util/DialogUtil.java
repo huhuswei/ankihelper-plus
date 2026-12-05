@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -70,6 +71,7 @@ public class DialogUtil {
                 .create();
         dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_SYSTEM_ALERT);
         dialog.show();
+        ColorThemeUtils.applyThemeToDialog(dialog);
     }
 
     /**
@@ -157,7 +159,7 @@ public class DialogUtil {
                         }
                     }
                 });
-        multiChoiceDialog.show();
+        ColorThemeUtils.applyThemeToDialog(multiChoiceDialog.show());
     }
 
     /**
@@ -192,7 +194,7 @@ public class DialogUtil {
                         settings.setMlKitOcrCheckedIndex(which);
                     }
                 });
-        multiChoiceDialog.show();
+        ColorThemeUtils.applyThemeToDialog(multiChoiceDialog.show());
     }
 
     /**
@@ -222,7 +224,7 @@ public class DialogUtil {
                         settings.setTranslatorCheckedIndex(which);
                     }
                 });
-        multiChoiceDialog.show();
+        ColorThemeUtils.applyThemeToDialog(multiChoiceDialog.show());
     }
 
     /**
@@ -256,7 +258,7 @@ public class DialogUtil {
                         settings.put(Settings.CAPTURE_RESULT_EDIT_MODE, which);
                     }
                 });
-        multiChoiceDialog.show();
+        ColorThemeUtils.applyThemeToDialog(multiChoiceDialog.show());
     }
 
     /**
@@ -290,7 +292,7 @@ public class DialogUtil {
                         settings.put(Settings.NOTE_MODE, which);
                     }
                 });
-        multiChoiceDialog.show();
+        ColorThemeUtils.applyThemeToDialog(multiChoiceDialog.show());
     }
 
     /**
@@ -358,7 +360,18 @@ public class DialogUtil {
                             ToastUtil.show(R.string.toast_keep_at_least_one_deck);
                     }
                 });
-        return multiChoiceDialog.show();
+        AlertDialog dialog = multiChoiceDialog.show();
+        ColorThemeUtils.applyThemeToDialog(dialog);
+        // 限制列表高度为 8 项，并增加底部间距
+        ListView listView = dialog.getListView();
+        int itemHeight = (int) (dialog.getContext().getResources().getDisplayMetrics().density * 48);
+        int listHeight = Math.min(itemHeight * 8, itemHeight * dataNameArr.length);
+        int bottomMargin = (int) (dialog.getContext().getResources().getDisplayMetrics().density * 16);
+        android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT, listHeight);
+        params.bottomMargin = bottomMargin;
+        listView.setLayoutParams(params);
+        return dialog;
     }
 
 
@@ -425,7 +438,18 @@ public class DialogUtil {
                             ToastUtil.show(R.string.toast_keep_at_least_one_plan);
                     }
                 });
-        return multiChoiceDialog.show();
+        AlertDialog dialog = multiChoiceDialog.show();
+        ColorThemeUtils.applyThemeToDialog(dialog);
+        // 限制列表高度为 8 项，并增加底部间距
+        ListView listView = dialog.getListView();
+        int itemHeight = (int) (dialog.getContext().getResources().getDisplayMetrics().density * 48);
+        int listHeight = Math.min(itemHeight * 8, itemHeight * dataNameArr.length);
+        int bottomMargin = (int) (dialog.getContext().getResources().getDisplayMetrics().density * 16);
+        android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT, listHeight);
+        params.bottomMargin = bottomMargin;
+        listView.setLayoutParams(params);
+        return dialog;
     }
 //    public static void addDefaultPlanDialog(Context activityContext) {
 //        Settings settings = Settings.getInstance(activityContext);
@@ -510,7 +534,7 @@ public class DialogUtil {
 //                    public void onClick(DialogInterface dialog, int which, boolean isChecked) {
 //                    }
 //                });
-//        multiChoiceDialog.show();
+//        ColorThemeUtils.applyThemeToDialog(multiChoiceDialog.show());
 //    }
 
 //    public static AlertDialog tessDatadownloadDialog(Context activityContext, ApiResponse apiResponse) {

@@ -11,9 +11,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
-import com.lzf.easyfloat.permission.rom.MiuiUtils;
-import com.lzf.easyfloat.permission.rom.RomUtils;
-
 /**
  * @ProjectName: ankihelper
  * @Package: com.mmjang.ankihelper.util
@@ -47,12 +44,7 @@ public class ScreenUtils {
      */
     public static void hideStatusBar(Activity activity) {
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R) {
-            if (RomUtils.INSTANCE.checkIsMiuiRom() && MiuiUtils.getMiuiVersion() != -1) {
-                activity.getWindow().getDecorView().setSystemUiVisibility(
-                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
-                                View.SYSTEM_UI_FLAG_LOW_PROFILE |
-                                View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
-            } else if (RomUtils.INSTANCE.checkIsHuaweiRom()) {
+            if (Build.MANUFACTURER.contains("HUAWEI")) {
                 activity.getWindow().getDecorView().setSystemUiVisibility(
                         View.SYSTEM_UI_FLAG_FULLSCREEN |
                                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE);

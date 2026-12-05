@@ -4,7 +4,9 @@ package com.mmjang.ankihelper.ui.popup;
 import android.content.DialogInterface;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -13,6 +15,13 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import com.mmjang.ankihelper.MyApplication;
 import com.mmjang.ankihelper.R;
@@ -27,7 +36,6 @@ import com.mmjang.ankihelper.util.Trace;
 import com.mmjang.ankihelper.util.Utils;
 
 import java.io.IOException;
-import java.util.List;
 
 
 /**
@@ -63,11 +71,8 @@ public class PopupSettingActivity extends AppCompatActivity {
     private SwitchCompat switchSymbol;
     private SwitchCompat switchMergeBoldTags;
     private SwitchCompat switchAutoSearch;
-    private SwitchCompat switchScrollBottom;
-    private SwitchCompat switchSearch;
-    private SwitchCompat switchNote;
-    private SwitchCompat switchTag;
-    private SwitchCompat switchCopy;
+    private RecyclerView toolbarButtonsRecycler;
+    private ToolbarButtonAdapter toolbarButtonAdapter;
 
     int number = 0;
 //    int alpha = 100;
@@ -103,13 +108,9 @@ public class PopupSettingActivity extends AppCompatActivity {
         switchSymbol = (SwitchCompat) findViewById(R.id.switch_select_symbol);
         switchMergeBoldTags = (SwitchCompat) findViewById(R.id.switch_merge_bold_tags);
         switchAutoSearch = (SwitchCompat) findViewById(R.id.switch_auto_search);
-        switchScrollBottom = (SwitchCompat) findViewById(R.id.switch_scroll_bottom);
-        switchSearch = (SwitchCompat) findViewById(R.id.switch_search);
-        switchNote = (SwitchCompat) findViewById(R.id.switch_note);
-        switchTag = (SwitchCompat) findViewById(R.id.switch_tag);
-        switchCopy = (SwitchCompat) findViewById(R.id.switch_copy);
+        toolbarButtonsRecycler = (RecyclerView) findViewById(R.id.toolbar_buttons_recycler);
 
-        STR_SET_SIZE = this.getResources().getString(R.string.tv_popup_font_size);
+        STR_SET_SIZE = this.getResources().getString(R.string.tv_font_size);
 
 
         initAnkiApi();
@@ -132,11 +133,7 @@ public class PopupSettingActivity extends AppCompatActivity {
         switchSymbol.setChecked(settings.getPopupSwitchSymbolSelection());
         switchMergeBoldTags.setChecked(settings.get(Settings.POPUP_SWITCH_MERGE_BOLD_TAGS, false));
         switchAutoSearch.setChecked(settings.get(Settings.POPUP_SWITCH_AUTO_SEARCH, true));
-        switchScrollBottom.setChecked(settings.get(Settings.POPUP_SWITCH_SCROLL_BOTTOM, false));
-        switchSearch.setChecked(settings.getPopupToolbarSearchEnable());
-        switchNote.setChecked(settings.getPopupToolbarNoteEnable());
-        switchTag.setChecked(settings.getPopupToolbarTagEnable());
-        switchCopy.setChecked(settings.get(Settings.POPUP_SWITCH_COPY, false));
+        initToolbarButtonsRecycler();
 
         textViewSeekBar.setTextSize(number);
         seekBarFontSize.setProgress(number);
@@ -271,51 +268,6 @@ public class PopupSettingActivity extends AppCompatActivity {
                     }
                 }
         );
-        switchScrollBottom.setOnCheckedChangeListener(
-                new CompoundButton.OnCheckedChangeListener() {
-                    @Override
-                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                        settings.put(Settings.POPUP_SWITCH_SCROLL_BOTTOM, isChecked);
-                    }
-                }
-        );
-
-        switchSearch.setOnCheckedChangeListener(
-                new CompoundButton.OnCheckedChangeListener() {
-                    @Override
-                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                        settings.setPopupToolbarSearchEnable(isChecked);
-                    }
-
-                }
-        );
-
-        switchNote.setOnCheckedChangeListener(
-                new CompoundButton.OnCheckedChangeListener() {
-                    @Override
-                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                        settings.setPopupToolbarNoteEnable(isChecked);
-                    }
-                }
-        );
-
-        switchTag.setOnCheckedChangeListener(
-                new CompoundButton.OnCheckedChangeListener() {
-                    @Override
-                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                        settings.setPopupToolbarTagEnable(isChecked);
-                    }
-                }
-        );
-
-        switchCopy.setOnCheckedChangeListener(
-                new CompoundButton.OnCheckedChangeListener() {
-                    @Override
-                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                        settings.put(Settings.POPUP_SWITCH_COPY, isChecked);
-                    }
-                }
-        );
 
         textViewClearCache.setOnClickListener(
                 new View.OnClickListener() {
@@ -386,6 +338,175 @@ public class PopupSettingActivity extends AppCompatActivity {
                     PopupSettingActivity.this.finish();
                 }
             });
+        }
+    }
+
+    private void initToolbarButtonsRecycler() {
+        List<String> order = settings.getToolbarButtonOrder();
+        List<ToolbarButtonItem> items = new ArrayList<>();
+        for (String id : order) {
+            items.add(new ToolbarButtonItem(id, getButtonLabel(id), hasButtonSwitch(id), getButtonEnabled(id)));
+        }
+
+        toolbarButtonAdapter = new ToolbarButtonAdapter(items);
+        toolbarButtonsRecycler.setLayoutManager(new LinearLayoutManager(this) {
+            @Override
+            public boolean canScrollVertically() {
+                return false;
+            }
+            @Override
+            public void onMeasure(RecyclerView.Recycler recycler, RecyclerView.State state, int widthSpec, int heightSpec) {
+                super.onMeasure(recycler, state, widthSpec,
+                        View.MeasureSpec.makeMeasureSpec(Integer.MAX_VALUE >> 2, View.MeasureSpec.AT_MOST));
+            }
+        });
+        toolbarButtonsRecycler.setAdapter(toolbarButtonAdapter);
+        toolbarButtonsRecycler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                toolbarButtonsRecycler.smoothScrollToPosition(toolbarButtonAdapter.getItemCount() - 1);
+            }
+        }, 100); // 延迟 100 毫秒
+
+        ItemTouchHelper itemTouchHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+            @Override
+            public boolean onMove(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, RecyclerView.ViewHolder target) {
+                int from = viewHolder.getAdapterPosition();
+                int to = target.getAdapterPosition();
+                toolbarButtonAdapter.onItemMove(from, to);
+                return true;
+            }
+
+            @Override
+            public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {}
+
+            @Override
+            public boolean isLongPressDragEnabled() { return true; }
+
+            @Override
+            public void onSelectedChanged(RecyclerView.ViewHolder viewHolder, int actionState) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_IDLE) {
+                    List<String> newOrder = new ArrayList<>();
+                    for (ToolbarButtonItem item : toolbarButtonAdapter.getItems()) {
+                        newOrder.add(item.getId());
+                    }
+                    settings.setToolbarButtonOrder(newOrder);
+                }
+                super.onSelectedChanged(viewHolder, actionState);
+            }
+        });
+        itemTouchHelper.attachToRecyclerView(toolbarButtonsRecycler);
+    }
+
+    private String getButtonLabel(String id) {
+        switch (id) {
+            case "footer_scroll_top": return getString(R.string.toolbar_scroll_top);
+            case "footer_scroll_bottom": return getString(R.string.switch_popup_add_scroll_bottom);
+            case "footer_translate": return getString(R.string.toolbar_translate);
+            case "footer_rotate_left": return getString(R.string.toolbar_rotate_left);
+            case "footer_rotate_right": return getString(R.string.toolbar_rotate_right);
+            case "footer_search": return getString(R.string.switch_popup_add_search);
+            case "footer_note": return getString(R.string.switch_popup_add_note);
+            case "footer_tag": return getString(R.string.switch_popup_add_tag);
+            case "send_aianki": return getString(R.string.toolbar_ai_annotate);
+            case "footer_copy": return getString(R.string.switch_popup_add_copy);
+            case "footer_share": return getString(R.string.toolbar_share);
+        }
+        return id;
+    }
+
+    private boolean hasButtonSwitch(String id) {
+        return id.equals("footer_scroll_bottom") ||
+               id.equals("footer_search") ||
+               id.equals("footer_note") ||
+               id.equals("footer_tag") ||
+               id.equals("footer_copy") ||
+               id.equals("footer_rotate_left") ||
+               id.equals("footer_rotate_right") ||
+               id.equals("send_aianki") ||
+               id.equals("footer_share");
+    }
+
+    private boolean getButtonEnabled(String id) {
+        switch (id) {
+            case "footer_scroll_bottom": return settings.get(Settings.POPUP_SWITCH_SCROLL_BOTTOM, false);
+            case "footer_search": return settings.getPopupToolbarSearchEnable();
+            case "footer_note": return settings.getPopupToolbarNoteEnable();
+            case "footer_tag": return settings.getPopupToolbarTagEnable();
+            case "footer_copy": return settings.get(Settings.POPUP_SWITCH_COPY, false);
+            case "footer_rotate_left": return settings.getPopupToolbarRotateLeftEnable();
+            case "footer_rotate_right": return settings.getPopupToolbarRotateRightEnable();
+            case "send_aianki": return settings.getPopupToolbarAIAnnotateEnable();
+            case "footer_share": return settings.getPopupToolbarShareEnable();
+        }
+        return true;
+    }
+
+    private void updateButtonSetting(String id, boolean enabled) {
+        switch (id) {
+            case "footer_scroll_bottom": settings.put(Settings.POPUP_SWITCH_SCROLL_BOTTOM, enabled); break;
+            case "footer_search": settings.setPopupToolbarSearchEnable(enabled); break;
+            case "footer_note": settings.setPopupToolbarNoteEnable(enabled); break;
+            case "footer_tag": settings.setPopupToolbarTagEnable(enabled); break;
+            case "footer_copy": settings.put(Settings.POPUP_SWITCH_COPY, enabled); break;
+            case "footer_rotate_left": settings.setPopupToolbarRotateLeftEnable(enabled); break;
+            case "footer_rotate_right": settings.setPopupToolbarRotateRightEnable(enabled); break;
+            case "send_aianki": settings.setPopupToolbarAIAnnotateEnable(enabled); break;
+            case "footer_share": settings.setPopupToolbarShareEnable(enabled); break;
+        }
+    }
+
+    private class ToolbarButtonAdapter extends RecyclerView.Adapter<ToolbarButtonAdapter.ViewHolder> {
+        private List<ToolbarButtonItem> items;
+
+        ToolbarButtonAdapter(List<ToolbarButtonItem> items) {
+            this.items = items;
+        }
+
+        List<ToolbarButtonItem> getItems() { return items; }
+
+        void onItemMove(int fromPosition, int toPosition) {
+            Collections.swap(items, fromPosition, toPosition);
+            notifyItemMoved(fromPosition, toPosition);
+        }
+
+        @Override
+        public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.toolbar_settings_item, parent, false);
+            return new ViewHolder(v);
+        }
+
+        @Override
+        public void onBindViewHolder(ViewHolder holder, int position) {
+            ToolbarButtonItem item = items.get(position);
+            holder.label.setText(item.getLabel());
+            if (item.hasSwitch()) {
+                holder.buttonSwitch.setVisibility(View.VISIBLE);
+                holder.buttonSwitch.setOnCheckedChangeListener(null);
+                holder.buttonSwitch.setChecked(item.isEnabled());
+                holder.buttonSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                    item.setEnabled(isChecked);
+                    updateButtonSetting(item.getId(), isChecked);
+                });
+            } else {
+                holder.buttonSwitch.setVisibility(View.GONE);
+                holder.buttonSwitch.setOnCheckedChangeListener(null);
+            }
+        }
+
+        @Override
+        public int getItemCount() { return items.size(); }
+
+        class ViewHolder extends RecyclerView.ViewHolder {
+            TextView label;
+            SwitchCompat buttonSwitch;
+
+            ViewHolder(View v) {
+                super(v);
+                label = v.findViewById(R.id.button_label);
+                buttonSwitch = v.findViewById(R.id.button_switch);
+            }
         }
     }
 

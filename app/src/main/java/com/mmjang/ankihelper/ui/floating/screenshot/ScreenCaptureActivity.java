@@ -23,7 +23,8 @@ import com.mmjang.ankihelper.MyApplication;
 import com.mmjang.ankihelper.R;
 import com.mmjang.ankihelper.data.Settings;
 import com.mmjang.ankihelper.domain.FinishActivityManager;
-import com.mmjang.ankihelper.ui.floating.assist.AssistFloatWindow;
+import com.mmjang.ankihelper.ui.floating.assist.core.FloatingFeature;
+import com.mmjang.ankihelper.ui.floating.assist.core.ScreenshotPermissionStore;
 import com.mmjang.ankihelper.util.ColorThemeUtils;
 import com.mmjang.ankihelper.util.Constant;
 import com.mmjang.ankihelper.util.CrashManager;
@@ -62,7 +63,7 @@ public class ScreenCaptureActivity extends AppCompatActivity {
         //初始化 错误日志系统
         CrashManager.getInstance(this);
 
-        AssistFloatWindow.Companion.getInstance().hide();
+        FloatingFeature.hide();
 
         initWindow();
         mMediaProjectionManager = (MediaProjectionManager) getApplication().getSystemService(Context.MEDIA_PROJECTION_SERVICE);
@@ -220,10 +221,10 @@ public class ScreenCaptureActivity extends AppCompatActivity {
             @Override
             public void run() {
 //                try {
-                    if(AssistFloatWindow.Companion.getScreenshotPermission() == null)
+                    if(ScreenshotPermissionStore.INSTANCE.getIntent() == null)
                         startActivityForResult(mMediaProjectionManager.createScreenCaptureIntent(), Constant.REQUEST_MEDIA_PROJECTION);
                     else {
-                        intent = (Intent) AssistFloatWindow.Companion.getScreenshotPermission().clone();
+                        intent = (Intent) ScreenshotPermissionStore.INSTANCE.getIntent().clone();
                         startScreenCapture(intent, Activity.RESULT_OK);
                     }
 //                } catch (Exception e) {
@@ -238,13 +239,13 @@ public class ScreenCaptureActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         if (Settings.getInstance(MyApplication.getContext()).getFloatBallEnable())
-            AssistFloatWindow.Companion.getInstance().show();
+            FloatingFeature.show();
         super.onPause();
     }
 
     @Override
     protected void onResume() {
-        AssistFloatWindow.Companion.getInstance().hide();
+        FloatingFeature.hide();
         hideStatusBar();
         super.onResume();
     }
@@ -263,7 +264,7 @@ public class ScreenCaptureActivity extends AppCompatActivity {
         if (screenCaptureService!=null)
             screenCaptureService.onDestroy();
         if (Settings.getInstance(MyApplication.getContext()).getFloatBallEnable())
-            AssistFloatWindow.Companion.getInstance().show();
+            FloatingFeature.show();
         super.onDestroy();
     }
 
@@ -285,7 +286,7 @@ public class ScreenCaptureActivity extends AppCompatActivity {
             if (resultCode != Activity.RESULT_OK) {
                 finish();
             } else if (data != null && resultCode != 0) {
-                AssistFloatWindow.Companion.setScreenshotPermission((Intent) data.clone());
+                ScreenshotPermissionStore.INSTANCE.setIntent((Intent) data.clone());
                 Trace.i(TAG, "user agree the application to capture screen");
 //                result = resultCode;
 //                intent = (Intent) data.clone();
@@ -296,12 +297,12 @@ public class ScreenCaptureActivity extends AppCompatActivity {
     }
 
     protected static void setScreenshotPermission(final Intent permissionIntent) {
-        AssistFloatWindow.Companion.setScreenshotPermission(permissionIntent);
+        ScreenshotPermissionStore.INSTANCE.setIntent(permissionIntent);
     }
 
     protected void getScreenshotPermission() {
 //        try {
-            if(AssistFloatWindow.Companion.getScreenshotPermission() == null) {
+            if(ScreenshotPermissionStore.INSTANCE.getIntent() == null) {
 //                startActivityForResult(mMediaProjectionManager.createScreenCaptureIntent(), Constant.REQUEST_MEDIA_PROJECTION);
                 requestScreenshotPermission();
             }

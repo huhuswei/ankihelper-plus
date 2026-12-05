@@ -9,11 +9,12 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
-import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Paint;
 import android.graphics.Point;
+import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
@@ -24,6 +25,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
+import android.os.SystemClock;
 import android.os.Vibrator;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
@@ -37,6 +39,7 @@ import android.text.TextWatcher;
 import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
+import android.util.SparseBooleanArray;
 import android.view.ActionMode;
 import android.view.Display;
 import android.view.Gravity;
@@ -47,12 +50,16 @@ import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -66,9 +73,12 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.ScrollView;
+import androidx.core.widget.NestedScrollView;
+import android.widget.SeekBar;
 import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -85,6 +95,11 @@ import com.mmjang.ankihelper.MyApplication;
 import com.mmjang.ankihelper.R;
 import com.mmjang.ankihelper.anki.AnkiDroidHelper;
 import com.mmjang.ankihelper.data.Settings;
+import com.mmjang.ankihelper.data.ai.AIServiceManager;
+import com.mmjang.ankihelper.data.ai.AIServerConfig;
+import com.mmjang.ankihelper.data.ai.AiDefinitionAnnotator;
+import com.mmjang.ankihelper.data.ai.LLMBackend;
+import com.mmjang.ankihelper.data.ai.PromptConfig;
 import com.mmjang.ankihelper.data.database.ExternalDatabase;
 import com.mmjang.ankihelper.data.dict.BatchClip;
 import com.mmjang.ankihelper.data.dict.BingOxford;
@@ -94,7 +109,6 @@ import com.mmjang.ankihelper.data.dict.CollinsEnEn;
 import com.mmjang.ankihelper.data.dict.CustomDictionary;
 import com.mmjang.ankihelper.data.dict.Definition;
 import com.mmjang.ankihelper.data.dict.DictLanguageType;
-import com.mmjang.ankihelper.data.dict.DictTango;
 import com.mmjang.ankihelper.data.dict.DictionaryDotCom;
 import com.mmjang.ankihelper.data.dict.DictionaryRegister;
 import com.mmjang.ankihelper.data.dict.Dub91Sentence;
@@ -104,8 +118,13 @@ import com.mmjang.ankihelper.data.dict.Getyarn;
 import com.mmjang.ankihelper.data.dict.Handian;
 import com.mmjang.ankihelper.data.dict.IDictionary;
 import com.mmjang.ankihelper.data.dict.IdiomDict;
+import com.mmjang.ankihelper.data.dict.AIDict;
 import com.mmjang.ankihelper.data.dict.Mdict;
+import com.mmjang.ankihelper.data.dict.MultiMdx;
 import com.mmjang.ankihelper.data.dict.Mnemonic;
+import com.mmjang.ankihelper.data.dict.MultiMdxConfig;
+import com.mmjang.ankihelper.data.dict.mdict.MdictInformation;
+import com.mmjang.ankihelper.data.dict.mdict.MdictManager;
 import com.mmjang.ankihelper.data.dict.Ode2;
 import com.mmjang.ankihelper.data.dict.RenRenCiDianSentence;
 import com.mmjang.ankihelper.data.dict.UrbanAutoCompleteAdapter;
@@ -120,12 +139,11 @@ import com.mmjang.ankihelper.domain.PlayAudioManager;
 import com.mmjang.ankihelper.domain.PronounceManager;
 import com.mmjang.ankihelper.ui.plan.ComplexElement;
 import com.mmjang.ankihelper.ui.share.SharePopupWindow;
-import com.mmjang.ankihelper.ui.tango.OutputLocatorPOJO;
 import com.mmjang.ankihelper.ui.translation.TranslateBuilder;
 import com.mmjang.ankihelper.util.ActivityUtil;
 import com.mmjang.ankihelper.util.DarkModeUtils;
+import com.mmjang.ankihelper.util.FBReaderJumpIntentUtil;
 import com.mmjang.ankihelper.util.FileUtils;
-import com.mmjang.ankihelper.util.SystemUtils;
 import com.mmjang.ankihelper.widget.BigBangLayout;
 import com.mmjang.ankihelper.widget.BigBangLayoutWrapper;
 import com.mmjang.ankihelper.widget.MathxView;
@@ -174,22 +192,28 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.net.URI;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import me.everything.android.ui.overscroll.OverScrollDecoratorHelper;
-import okhttp3.OkHttpClient;
 
 import static com.mmjang.ankihelper.util.FieldUtil.getBlankSentence;
 import static com.mmjang.ankihelper.util.FieldUtil.getBoldSentence;
@@ -210,8 +234,14 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
     Settings settings;
     String mTextToProcess;
     String mPlanNameFromIntent;
-    String mCurrentKeyWord;
+    String mCurrentKeyWord="";
+    String mLastSearchedWord = "";
+    // 通过「查询历史」打开时，不重复记录历史
+    boolean mFromHistory = false;
+    String mHistoryViewWord = "";
     String mNoteEditedByUser = "";
+    String originInentStr = "";
+    String originKey = "";
     Set<String> mTagEditedByUser = new HashSet<>();
     //posiblle pre set target word
     String mTargetWord;
@@ -234,11 +264,14 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
     //views
     AutoCompleteTextView acTextView;
     Button btnSearch;
-    ImageButton btnSetTangoDict;
+    ImageButton btnSetMMdxDict;
+    ImageButton btnSetAIDict;
     ImageButton btnPronounce;
     Spinner planSpinner;
     Spinner pronounceLanguageSpinner;
     private int pickedSentencePronouceLanguageIndex;
+    // MultiMdx 成员 Mdict 实例缓存（用于 WebView 资源加载）
+    private Map<Integer, com.cy.mdict.Mdict> mMultiMdxMemberCache = null;
     private AnkiDroidHelper mAnkiDroid;
     private Map<Long, String> deckList;
     private long currentDeckId;
@@ -254,7 +287,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
     ImageButton mBtnFooterScrollTop;
     ImageButton mBtnFooterScrollBottom;
     ImageButton mBtnFooterShare;
-    ImageButton mBtnFooterSendAIAnki;
+    ImageButton mBtnFooterAIAnnotate;
     ImageButton mBtnFooterSearch;
     ImageButton mBtnFooterCopy;
     ProgressBar progressBar;
@@ -269,10 +302,82 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
     //fab
     //FloatingActionButton mFab;
-    ScrollView scrollView;
+    NestedScrollView scrollView;
+    View spinnerBar;
+    int spinnerBarNaturalTop = -1;
     //plan b
     LinearLayout viewDefinitionList;
     List<Definition> mDefinitionList;
+
+    // WebView lazy loading
+    private static final int WEBVIEW_BUFFER_CARDS = 2;
+    private SparseBooleanArray mWebViewLoaded;
+    private boolean mWebViewScrollSetupDone;
+    private int mImmediateLoadLimit = 4; // 根据内容动态调整 1~4
+
+    // 缓存 cacheDir 避免每次在 UI 线程调用 StorageUtils.getIndividualCacheDirectory
+    private String mCacheDir;
+
+    // MDD 资源缓存: foundKey → byte[], 避免反复查 MDD
+    private final ConcurrentHashMap<String, byte[]> mMddCache = new ConcurrentHashMap<>();
+    private final HashSet<String> mMddNotFound = new HashSet<>(); // 已知不存在的 key
+    // MDD 音频文件名收集器，用于 MDD🔊 导出字段
+    private final LinkedHashSet<String> mMddAudioCollector = new LinkedHashSet<>();
+
+    /**
+     * Read all bytes from an InputStream.
+     */
+    private byte[] readAllBytes(InputStream is) throws IOException {
+        try (is) {
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream(Math.max(8192, is.available()));
+            byte[] buf = new byte[8192];
+            int len;
+            while ((len = is.read(buf)) != -1) {
+                buffer.write(buf, 0, len);
+            }
+            return buffer.toByteArray();
+        }
+    }
+
+    /**
+     * 构建 MDD 缓存 key（作用域到 mdict 实例），避免不同词典间 key 冲突。
+     */
+    private static String mddCacheKey(com.cy.mdict.Mdict mdict, String key) {
+        return Integer.toHexString(System.identityHashCode(mdict)) + "|" + key;
+    }
+
+    /**
+     * 从 MDD 获取资源，优先走缓存。小文件（≤256KB）缓存字节，每次返回新 stream。
+     */
+    private InputStream getCachedMddResource(com.cy.mdict.Mdict mdict, String key) {
+        if (key == null) return null;
+        String ck = mddCacheKey(mdict, key);
+        if (mMddNotFound.contains(ck)) return null;
+
+        byte[] cached = mMddCache.get(ck);
+        if (cached != null) {
+            return new ByteArrayInputStream(cached);
+        }
+
+        InputStream is = mdict.getResourceByKey(key);
+        if (is == null) {
+            mMddNotFound.add(ck);
+            return null;
+        }
+
+        try {
+            byte[] bytes = readAllBytes(is);
+            if (bytes.length <= 256 * 1024) { // ≤256KB 才缓存
+                mMddCache.put(ck, bytes);
+            }
+            return new ByteArrayInputStream(bytes);
+        } catch (IOException e) {
+            return null;
+        } finally {
+            try { is.close(); } catch (Exception ignored) {}
+        }
+    }
+
 
     //media
 //    MediaPlayer mAudioMediaPlayer;
@@ -282,12 +387,38 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
     TextToSpeech mTts;
 
     HashMap<String, String> recordsMap;
+    final ConcurrentHashMap<String, String> ttsPlaybackMap = new ConcurrentHashMap<>();
     int mTtsStatus = TextToSpeech.STOPPED;
     boolean toLoadTTS = false;
 
     boolean hasPlusItemBeenClicked = false;
     //save thread running.
     Thread mPreThread;
+    private volatile int mSearchGeneration = 0;  // incremented each asyncSearch to cancel stale streams
+    private final List<MdxCustomActionWebView> mActiveWebViews = new ArrayList<>();  // tracked for proper cleanup
+    private Thread[] mCurrentAiStreamThread = new Thread[1];  // current AI lookup stream thread
+    private boolean mStreamUserScrolled = false;              // user manually scrolled during AI stream
+    private AiStreamSession mAiStreamSession;                 // 当前 AI 词典查询会话（含卡死看门狗）
+    private Runnable mAiStreamWatchdog;                       // 当前会话的看门狗任务
+
+    // ==================== AI 标注（非 AI 词典的语境释义高亮） ====================
+    /** 底部 AI 标注按钮是否处于高亮（开启）状态。 */
+    private boolean mAiAnnotationEnabled = false;
+    /** 每次查词/切换开关都会递增，用来丢弃过期的标注结果。 */
+    private volatile int mAiAnnotationGeneration = 0;
+    /** 本次标注请求是否已经结束（成功或失败）。 */
+    private boolean mAiAnnotationDone = false;
+    /** 标注失败时的提示；null 表示成功。 */
+    private String mAiAnnotationError = null;
+    /** 卡片位置 → 匹配到的释义项。 */
+    private final Map<Integer, List<AiDefinitionAnnotator.Match>> mAiAnnotationMatches = new HashMap<>();
+    /** 本次请求中实际包含候选释义项的卡片位置。 */
+    private final Set<Integer> mAiAnnotationIncludedCards = new HashSet<>();
+    /** 已把高亮结果写入 WebView 的卡片位置，避免重复执行。 */
+    private final Set<Integer> mAiAnnotationAppliedCards = new HashSet<>();
+    private Thread mAiAnnotationThread;
+    /** MDX 词典内容可能由页面脚本延迟渲染，未定位到元素时最多重试次数。 */
+    private static final int AI_ANNOTATION_MAX_RETRY = 5;
 
     //cacheAudio
     HttpProxyCacheServer mProxy;
@@ -315,6 +446,10 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
     //view tag
     private static final int TAG_NOTE_ID_LONG = 5;
 
+    //streaming lookup
+    private static final int PROCESS_SINGLE_DEFINITION = 10;
+    private static final int PROCESS_STREAM_COMPLETE = 11;
+
     private static final String MODE_CREATE = "create";
     private static final String MODE_APPEND = "append";
     private static final String MODE_REPLACE = "replace";
@@ -330,7 +465,48 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                     mDefinitionList = (List<Definition>) msg.obj;
                     if(!PopupActivity.this.isDestroyed()) {
                         processDefinitionList(mDefinitionList);
-//                        scrollTo(acTextView);
+                    }
+                    break;
+                case PROCESS_SINGLE_DEFINITION:
+                    if(!PopupActivity.this.isDestroyed()) {
+                        Definition def = (Definition) msg.obj;
+                        mDefinitionList.add(def);
+                        int pos = mDefinitionList.size() - 1;
+                        viewDefinitionList.addView(getCardFromDefinition(def, pos));
+                        // 根据第一条内容长度决定立即加载个数
+//                        if (pos == 0) {
+//                            int len = def.getDisplayHtml() != null ? def.getDisplayHtml().length() : 0;
+//                            if (len >= 16000) {
+//                                mImmediateLoadLimit = 1;
+//                            } else if (len >= 8000) {
+//                                mImmediateLoadLimit = 2;
+//                            } else {
+//                                mImmediateLoadLimit = 4;
+//                            }
+//                        }
+                        // 初始可见区域的卡片立即加载 WebView
+                        if (pos < mImmediateLoadLimit) {
+                            View card = viewDefinitionList.getChildAt(pos);
+                            if (card != null && !mWebViewLoaded.get(pos)) {
+                                loadWebViewForCard(card, pos);
+                                mWebViewLoaded.put(pos, true);
+                            }
+                        }
+                    }
+                    break;
+                case PROCESS_STREAM_COMPLETE:
+                    Trace.i("StreamScroll", "PROCESS_STREAM_COMPLETE arg1=" + msg.arg1 + " mStreamUserScrolled=" + mStreamUserScrolled);
+                    showSearchButton();
+                    if(mDefinitionList.isEmpty()) {
+                        viewDefinitionList.setMinimumHeight(viewDefinitionList.getMinimumHeight());
+                    }
+                    loadVisibleWebViews();
+                    backfillHistoryDefinition();
+                    requestAiAnnotationForAllCards();
+                    // Only scroll to card top if the user wasn't reading the stream content
+                    // (arg1=1 means user had manually scrolled, skip auto-scroll)
+                    if (msg.arg1 != 1) {
+                        scrollView.scrollTo(bigBangLayout.getScrollX(), bigBangLayout.getHeight()-ScreenUtils.getAvailableScreenHeight(PopupActivity.this)/2);
                     }
                     break;
                 case ASYNC_SEARCH_FAILED:
@@ -347,6 +523,14 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                     mEditTextTranslation.setText((result));
                     showTranslateDone();
                     showTranslationCardView(true);
+                    // 保存例句翻译到历史记录（回填该单词最新一条查词记录）
+                    if (!mFromHistory && !TextUtils.isEmpty(mLastSearchedWord) && !TextUtils.isEmpty(result)) {
+                        HistoryUtil.updateWordLookupTranslation(mLastSearchedWord, result);
+                    }
+                    // 保存例句翻译到共享缓存，历史卡片（同例句）可通过例句匹配显示
+                    if (!TextUtils.isEmpty(mTextToProcess) && !TextUtils.isEmpty(result)) {
+                        ExternalDatabase.getInstance().saveSentenceTranslation(mTextToProcess, result);
+                    }
                     break;
                 default:
                     showTranslateNormal();
@@ -369,14 +553,42 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         //初始化 错误日志系统
         CrashManager.getInstance(this);
         ankiDroidIsOk = ActivityUtil.checkAndStartAnkiDroid(PopupActivity.this);
+        mCacheDir = StorageUtils.getIndividualCacheDirectory(getApplicationContext()).getAbsolutePath();
         setStatusBarColor();
         setContentView(R.layout.activity_popup);
         initAnkiApi();
 //        getActionBar().hide();
         //set animation
         overridePendingTransition(R.anim.slide_in, R.anim.slide_out);
-        scrollView = (ScrollView) findViewById(R.id.scrollView);
-        OverScrollDecoratorHelper.setUpOverScroll(scrollView);
+        scrollView = (NestedScrollView) findViewById(R.id.scrollView);
+        spinnerBar = findViewById(R.id.spinner_bar);
+        scrollView.setOnScrollChangeListener((NestedScrollView v, int scrollX, int scrollY, int oldScrollX, int oldScrollY) -> {
+            loadVisibleWebViews();
+
+            if (spinnerBarNaturalTop < 0) return;
+            if (scrollY >= spinnerBarNaturalTop) {
+                float translation = scrollY - spinnerBarNaturalTop;
+                spinnerBar.setTranslationY(translation);
+                spinnerBar.setZ(10f);
+                if (spinnerBar.getBackground() == null) {
+                    spinnerBar.setBackgroundResource(R.drawable.gradient_popup_background);
+                }
+            } else {
+                spinnerBar.setTranslationY(0);
+                spinnerBar.setZ(0f);
+                if (spinnerBar.getBackground() != null) {
+                    spinnerBar.setBackground(null);
+                }
+            }
+        });
+        scrollView.post(() -> {
+            spinnerBarNaturalTop = spinnerBar.getTop();
+            View v = spinnerBar;
+            while (v.getParent() != scrollView) {
+                v = (View) v.getParent();
+                spinnerBarNaturalTop += v.getTop();
+            }
+        });
         //
         assignViews();
         initBigBangLayout();
@@ -384,6 +596,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //        populatePlanSpinner();
         setEventListener();
         initVisible();
+        reorderToolbar();
         initFetch();
 
         if (settings.getMoniteClipboardQ()) {
@@ -413,9 +626,35 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
 
         if(!hasInit) {
-            handleIntent();
-            processTextFromFxService();
+            if (savedInstanceState != null && savedInstanceState.containsKey("savedText")) {
+                mTextToProcess = savedInstanceState.getString("savedText", "");
+                if (mUpdateAction == null) {
+                    mUpdateAction = MODE_CREATE;
+                }
+                if (!TextUtils.isEmpty(mTextToProcess)) {
+                    populateWordSelectBox();
+                    bigBangLayout.post(() -> {
+                        setTargetWord();
+                        if (Utils.containsTranslationField(currentOutputPlan, mUpdateAction) && settings.getPopupToolbarAutomaticTranslationEnable()) {
+                            asyncTranslate(mTextToProcess);
+                        }
+                    });
+                }
+            } else {
+                handleIntent();
+                processTextFromFxService();
+            }
+            //没有内容时隐藏空白BigBang
+            if (TextUtils.isEmpty(mTextToProcess)) {
+                bigBangLayoutWrapper.setVisibility(View.GONE);
+                mEditTextTranslation.setVisibility(View.GONE);
+            }
             hasInit = true;
+            //复位标志位，防止 onWindowFocusChanged 重复触发重新读取剪贴板
+            isFromFxService = false;
+            isFromClipboardByWatcherService = false;
+            isFromClipboardByFloating = false;
+            isFromClipboard = false;
         }
         populatePlanSpinner();
         ToastUtil.show(Constant.NoteMode.values()[settings.get(Settings.NOTE_MODE, 0)].getNameResId(),
@@ -426,6 +665,8 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
     @Override
     protected void onResume() {
         super.onResume();
+        // 标记弹窗在前台，划词助手在弹窗内不弹自定义 Toast
+        MyApplication.popupInForeground = true;
 
         Intent intent = getIntent();
         if (intent == null) {
@@ -441,10 +682,19 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                     process.equals(Constant.USE_FX_SERVICE_CB_FLAG)
                             || isAction
                 )) {
+            // 已有内容时，悬浮按钮不产生任何影响
+            if(!TextUtils.isEmpty(mTextToProcess)) {
+                return;
+            }
+            String preResumeText = mTextToProcess;
             handleIntent();
             processTextFromFxService();
+            if (TextUtils.isEmpty(mTextToProcess) && !TextUtils.isEmpty(preResumeText)) {
+                mTextToProcess = preResumeText;
+                mEditTextTranslation.setVisibility(View.VISIBLE);
+                bigBangLayoutWrapper.setVisibility(View.VISIBLE);
+            }
         }
-//            getIntent().putExtra(Constant.INTENT_ANKIHELPER_ACTION, false);
 //        }
 //        processTextFromFxService();
     }
@@ -483,7 +733,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
     //ed
 
     private void setTargetWord() {
-        setTargetWord(true);
+        setTargetWord(settings.get(Settings.POPUP_SWITCH_AUTO_SEARCH, false));
     }
     private void setTargetWord(boolean isAutomaticSearch) {
 
@@ -555,7 +805,8 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         acTextView = (AutoCompleteTextView) findViewById(R.id.edit_text_hwd);
         btnSearch = (Button) findViewById(settings.getLeftHandModeQ() ? R.id.btn_search_left : R.id.btn_search);
         progressBar = (ProgressBar) findViewById(settings.getLeftHandModeQ() ? R.id.progress_bar_left : R.id.progress_bar);
-        btnSetTangoDict = (ImageButton) findViewById(R.id.btn_set_tango_dict);
+        btnSetMMdxDict = (ImageButton) findViewById(R.id.btn_set_mmdx_dict);
+        btnSetAIDict = (ImageButton) findViewById(R.id.btn_set_aidict);
         btnPronounce = ((ImageButton) findViewById(R.id.btn_pronounce));
         planSpinner = (Spinner) findViewById(R.id.plan_spinner);
         deckSpinner = (Spinner) findViewById(R.id.deck_spinner);
@@ -570,6 +821,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         mCardViewTranslation = (CardView) findViewById(R.id.cardview_translation);
         mBtnTranslation = (ImageButton) findViewById(R.id.footer_translate);
         mEditTextTranslation = (EditText) findViewById(R.id.edittext_translation);
+        mEditTextTranslation.setTextSize(settings.getPopupFontSize());
         mSurfaceView = (SurfaceView) findViewById(R.id.sv_surface);
         //mFab = (FloatingActionButton) findViewById(R.id.fab);
         mBtnFooterRotateLeft = (ImageButton) findViewById(R.id.footer_rotate_left);
@@ -577,7 +829,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         mBtnFooterScrollTop = (ImageButton) findViewById(R.id.footer_scroll_top);
         mBtnFooterScrollBottom = (ImageButton) findViewById(R.id.footer_scroll_bottom);
         mBtnFooterShare = (ImageButton) findViewById(R.id.footer_share);
-        mBtnFooterSendAIAnki = (ImageButton) findViewById(R.id.send_aianki);
+        mBtnFooterAIAnnotate = (ImageButton) findViewById(R.id.send_aianki);
         mBtnFooterSearch = (ImageButton) findViewById(R.id.footer_search);
         mBtnFooterCopy = (ImageButton) findViewById(R.id.footer_copy);
         mMediaProgress = findViewById(R.id.audio_progress);
@@ -617,15 +869,67 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
             visible = View.GONE;
         mBtnFooterCopy.setVisibility(visible);
 
+        if(settings.getPopupToolbarRotateLeftEnable())
+            visible = View.VISIBLE;
+        else
+            visible = View.GONE;
+        mBtnFooterRotateLeft.setVisibility(visible);
+
+        if(settings.getPopupToolbarRotateRightEnable())
+            visible = View.VISIBLE;
+        else
+            visible = View.GONE;
+        mBtnFooterRotateRight.setVisibility(visible);
+
+        if(settings.getPopupToolbarShareEnable())
+            visible = View.VISIBLE;
+        else
+            visible = View.GONE;
+        mBtnFooterShare.setVisibility(visible);
+
 //        if(settings.getLeftHandModeQ() || !settings.get(Settings.POPUP_SWITCH_AUTO_SEARCH, true))
         btnSearch.setVisibility(View.VISIBLE);
 
-        if(!SystemUtils.isAppInstalled(getApplicationContext(), Constant.AIANKI_PACKAGE_NAME)) {
-            mBtnFooterSendAIAnki.setVisibility(View.GONE);
-        }
+        if(settings.getPopupToolbarAIAnnotateEnable())
+            visible = View.VISIBLE;
+        else
+            visible = View.GONE;
+        mBtnFooterAIAnnotate.setVisibility(visible);
 
+        // 「AI 标注」按钮状态持久化；按钮被弹窗设置隐藏时不自动执行标注。
+        mAiAnnotationEnabled = settings.getPopupAiAnnotationEnable()
+                && settings.getPopupToolbarAIAnnotateEnable();
+        updateAiAnnotationButtonState();
 
     }
+
+    private void reorderToolbar() {
+        LinearLayout toolbar = findViewById(R.id.toolbar_layout);
+        List<String> order = Settings.getInstance(MyApplication.getContext()).getToolbarButtonOrder();
+        if (order == null || order.isEmpty()) return;
+
+        Map<String, View> viewMap = new HashMap<>();
+        for (int i = 0; i < toolbar.getChildCount(); i++) {
+            View child = toolbar.getChildAt(i);
+            if (child.getId() != View.NO_ID) {
+                viewMap.put(getResources().getResourceEntryName(child.getId()), child);
+            }
+        }
+
+        toolbar.removeAllViews();
+
+        for (String id : order) {
+            View v = viewMap.remove(id);
+            if (v != null) {
+                toolbar.addView(v);
+            }
+        }
+
+        for (View v : viewMap.values()) {
+            toolbar.addView(v);
+        }
+    }
+
     private void loadData() {
         dictionaryList = DictionaryRegister.getDictionaryObjectList();
         outputPlanList = planListSelected();//ExternalDatabase.getInstance().getAllPlan();
@@ -817,34 +1121,24 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
             }
         }
 
-        if(currentDictionary instanceof DictTango) {
-            btnSetTangoDict.setVisibility(View.VISIBLE);
-            HashMap<String, Boolean> tangoDictCheckerMap;
-//            Trace.e("checkMap", String.valueOf(settings.getMdictChckerMap(currentOutputPlan.getPlanName()).size()));
-            if(settings.getTangoDictChckerMap(currentOutputPlan.getPlanName()).isEmpty()) {
-                tangoDictCheckerMap = new HashMap<>();
-                for(OutputLocatorPOJO locator : OutputLocatorPOJO.readOutputLocatorPOJOListFromSettings()) {
-//                    tangoDictCheckerMap.put(locator.getDictName(), locator.isChecked());
-                    tangoDictCheckerMap.put(locator.getDictName(), false);
-                }
-                settings.setTangoDictCheckerMap(currentOutputPlan.getPlanName(), tangoDictCheckerMap);
-            } else {
-                tangoDictCheckerMap = settings.getTangoDictChckerMap(currentOutputPlan.getPlanName());
-                List<OutputLocatorPOJO> locatorList = new ArrayList<>();
-                OutputLocatorPOJO.readOutputLocatorPOJOListFromSettings().stream().map(a->a.isChecked()?locatorList.add(a):null).collect(Collectors.toList());
-                for(OutputLocatorPOJO locator : locatorList) {
-                    if(tangoDictCheckerMap.containsKey(locator.getDictName())) {
-                        if(locator.isChecked())
-                            locator.setChecked(tangoDictCheckerMap.get(locator.getDictName()).booleanValue());
-                    } else {
-                        tangoDictCheckerMap.put(locator.getDictName(), false);
-                        settings.setTangoDictCheckerMap(currentOutputPlan.getPlanName(), tangoDictCheckerMap);
-                    }
-                }
+        if(currentDictionary instanceof MultiMdx) {
+            btnSetMMdxDict.setVisibility(View.VISIBLE);
+            // memberDictIds 已通过 MultiMdxConfig.initFromConfig() 加载，无需额外初始化
+            MultiMdx multiMdx = (MultiMdx) currentDictionary;
+            clearMultiMdxMemberCache();
+            // 将 config 中的 memberDictIds 同步到运行时 mMemberDictIds
+            MultiMdxConfig config = multiMdx.getMConfig();
+            if (config != null && !config.getMemberDictIds().isEmpty()) {
+                multiMdx.setMemberDictIds(new ArrayList<>(config.getMemberDictIds()));
             }
-
+            multiMdx.setSpinnerLang(0);
         } else {
-            btnSetTangoDict.setVisibility(View.GONE);
+            btnSetMMdxDict.setVisibility(View.GONE);
+        }
+        if(currentDictionary instanceof AIDict) {
+            btnSetAIDict.setVisibility(View.VISIBLE);
+        } else {
+            btnSetAIDict.setVisibility(View.GONE);
         }
         String[] languages = PronounceManager.getAvailablePronounceLanguage(currentDictionary, toLoadTTS);
         ArrayAdapter<String> languagesSpinnerAdapter = new ArrayAdapter<String>(
@@ -863,6 +1157,375 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
             pickedSentencePronouceLanguageIndex = PronounceManager.getSoundInforIndexByList(type) != -1 ? PronounceManager.getSoundInforIndexByList(type) : 0;
             settings.setRestorePronounceSpinnerIndex(Settings.ACTION_LONGCLICK, pickedSentencePronouceLanguageIndex, type, currentDictionary.isExistAudioUrl(), toLoadTTS);
         }
+        // 根据句子文本语种覆盖句子发音索引（与搜索词语种可能不同）
+        autoDetectSentencePronounceIndex();
+    }
+
+    // ==================== AI Dict Settings Dialog ====================
+
+    private void showAIDictSettingsDialog() {
+        final AIServiceManager aiManager = AIServiceManager.getInstance();
+        final List<AIServerConfig> allConfigs = aiManager.getAllConfigs();
+
+        if (allConfigs == null || allConfigs.isEmpty()) {
+            ToastUtil.show(R.string.toast_ai_config_incomplete);
+            return;
+        }
+
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_ai_settings, null);
+        Spinner spinnerServer = view.findViewById(R.id.spinner_ai_server);
+        Spinner spinnerModel = view.findViewById(R.id.spinner_ai_model);
+
+        // 准备服务器列表
+        final String[] serverNames = new String[allConfigs.size()];
+        for (int i = 0; i < allConfigs.size(); i++) {
+            serverNames[i] = allConfigs.get(i).getDisplayName();
+        }
+        ArrayAdapter<String> serverAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, serverNames);
+        serverAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerServer.setAdapter(serverAdapter);
+
+        // 定位当前服务器
+        AIServerConfig currentConfig = aiManager.getCurrentConfig();
+        int currentServerIndex = 0;
+        String currentId = currentConfig != null ? currentConfig.getId() : "";
+        for (int i = 0; i < allConfigs.size(); i++) {
+            if (allConfigs.get(i).getId().equals(currentId)) {
+                currentServerIndex = i;
+                break;
+            }
+        }
+
+        // 填充模型下拉
+        final Runnable updateModelSpinner = new Runnable() {
+            @Override
+            public void run() {
+                int pos = spinnerServer.getSelectedItemPosition();
+                if (pos < 0 || pos >= allConfigs.size()) return;
+                AIServerConfig config = allConfigs.get(pos);
+                List<String> models = config.getModels();
+                if (models == null) models = new ArrayList<>();
+
+                String currentModel = config.getModel();
+
+                ArrayAdapter<String> modelAdapter = new ArrayAdapter<>(PopupActivity.this,
+                        android.R.layout.simple_spinner_item, models);
+                modelAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                spinnerModel.setAdapter(modelAdapter);
+
+                if (currentModel != null && !currentModel.isEmpty()) {
+                    for (int i = 0; i < models.size(); i++) {
+                        if (models.get(i).equals(currentModel)) {
+                            spinnerModel.setSelection(i);
+                            break;
+                        }
+                    }
+                }
+            }
+        };
+
+        // 标记初始化中，避免初始 setSelection 触发保存
+        final boolean[] isInitializing = {true};
+
+        // 服务器切换时立即保存，并更新模型下拉
+        spinnerServer.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+                if (!isInitializing[0]) {
+                    aiManager.saveCurrentConfig(allConfigs.get(position));
+                }
+                updateModelSpinner.run();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        // 模型切换时立即保存
+        spinnerModel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+                if (!isInitializing[0]) {
+                    int serverPos = spinnerServer.getSelectedItemPosition();
+                    if (serverPos >= 0 && serverPos < allConfigs.size()) {
+                        AIServerConfig config = allConfigs.get(serverPos);
+                        String model = spinnerModel.getSelectedItem() != null
+                                ? spinnerModel.getSelectedItem().toString() : null;
+                        if (model != null && !model.isEmpty()) {
+                            config.setModel(model);
+                        }
+                        aiManager.saveCurrentConfig(config);
+                    }
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        // ===== 提示词下拉 =====
+        Spinner spinnerPrompt = view.findViewById(R.id.spinner_ai_prompt);
+        final List<PromptConfig> lookupPrompts = settings.getAiLookupPrompts();
+        final String[] promptNames = new String[lookupPrompts.size()];
+        for (int i = 0; i < lookupPrompts.size(); i++) {
+            promptNames[i] = lookupPrompts.get(i).getDisplayName();
+        }
+        ArrayAdapter<String> promptAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, promptNames);
+        promptAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerPrompt.setAdapter(promptAdapter);
+
+        // 定位当前提示词
+        String currentPromptId = settings.getAiCurrentLookupPromptId();
+        int currentPromptIndex = 0;
+        for (int i = 0; i < lookupPrompts.size(); i++) {
+            if (lookupPrompts.get(i).getId().equals(currentPromptId)) {
+                currentPromptIndex = i;
+                break;
+            }
+        }
+
+        // 提示词切换时保存
+        spinnerPrompt.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+                if (!isInitializing[0]) {
+                    PromptConfig selected = lookupPrompts.get(position);
+                    settings.setAiCurrentLookupPromptId(selected.getId());
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        // ===== 增强提示词下拉 =====
+        Spinner spinnerEnhancePrompt = view.findViewById(R.id.spinner_ai_enhance_prompt);
+        final List<PromptConfig> enhancePrompts = settings.getAiEnhancePrompts();
+        final String[] enhancePromptNames = new String[enhancePrompts.size()];
+        for (int i = 0; i < enhancePrompts.size(); i++) {
+            enhancePromptNames[i] = enhancePrompts.get(i).getDisplayName();
+        }
+        ArrayAdapter<String> enhancePromptAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, enhancePromptNames);
+        enhancePromptAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerEnhancePrompt.setAdapter(enhancePromptAdapter);
+
+        // 定位当前增强提示词
+        String currentEnhancePromptId = settings.getAiCurrentEnhancePromptId();
+        int currentEnhancePromptIndex = 0;
+        for (int i = 0; i < enhancePrompts.size(); i++) {
+            if (enhancePrompts.get(i).getId().equals(currentEnhancePromptId)) {
+                currentEnhancePromptIndex = i;
+                break;
+            }
+        }
+
+        // 增强提示词切换时保存
+        spinnerEnhancePrompt.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+                if (!isInitializing[0]) {
+                    PromptConfig selected = enhancePrompts.get(position);
+                    settings.setAiCurrentEnhancePromptId(selected.getId());
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        // 设置初始位置（会触发 onItemSelected）
+        spinnerServer.setSelection(currentServerIndex);
+        spinnerPrompt.setSelection(currentPromptIndex);
+        spinnerEnhancePrompt.setSelection(currentEnhancePromptIndex);
+        isInitializing[0] = false;
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setView(view);
+        builder.setTitle(R.string.tv_ai_server_config);
+        ColorThemeUtils.applyThemeToDialog(builder.show());
+    }
+
+    private void showMultiMdxDictSelector() {
+        final MdictManager mm = new MdictManager(MyApplication.getContext(), "");
+        final List<MdictInformation> allMdicts = mm.getDictInfoList();
+        final MultiMdx multiMdx = (MultiMdx) currentDictionary;
+        final List<Integer> savedMemberIds = multiMdx.getMemberDictIds();
+
+        // 从 MultiMdxConfig 构建初始勾选状态
+        final HashMap<String, Boolean> checkerMap = new HashMap<>();
+        for (MdictInformation info : allMdicts) {
+            checkerMap.put(String.valueOf(info.getId()),
+                    savedMemberIds.contains(info.getId()));
+        }
+
+        int filterLang = multiMdx.getLanguageType();
+
+        String[] langNames = DictLanguageType.getLanguageNameList();
+        final String[] filterNames = new String[langNames.length + 1];
+        final int[] filterValues = new int[langNames.length + 1];
+        filterNames[0] = "全部语言";
+        filterValues[0] = 0;
+        for (int i = 0; i < langNames.length; i++) {
+            filterNames[i + 1] = langNames[i];
+            filterValues[i + 1] = 1 << i;
+        }
+
+        int initialFilterPos = 0;
+        for (int i = 0; i < filterValues.length; i++) {
+            if (filterValues[i] == filterLang) {
+                initialFilterPos = i;
+                break;
+            }
+        }
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(PopupActivity.this);
+        builder.setTitle("选择MDX词典");
+
+        LinearLayout layout = new LinearLayout(PopupActivity.this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(40, 20, 40, 20);
+
+        final Spinner langSpinner = new Spinner(PopupActivity.this);
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(PopupActivity.this,
+                android.R.layout.simple_spinner_item, filterNames);
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        langSpinner.setAdapter(spinnerAdapter);
+        langSpinner.setSelection(initialFilterPos);
+
+        TextView langLabel = new TextView(PopupActivity.this);
+        langLabel.setText("语言筛选:");
+        langLabel.setTextSize(16);
+        langLabel.setPadding(0, 0, 0, 10);
+
+        layout.addView(langLabel);
+        layout.addView(langSpinner);
+
+        final ScrollView scrollView = new ScrollView(PopupActivity.this);
+        final LinearLayout checkboxLayout = new LinearLayout(PopupActivity.this);
+        checkboxLayout.setOrientation(LinearLayout.VERTICAL);
+
+        final AdapterView.OnItemSelectedListener spinnerListener = new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                checkboxLayout.removeAllViews();
+                int selectedLangValue = filterValues[position];
+                for (MdictInformation info : allMdicts) {
+                    if (selectedLangValue != 0 && (info.getDictLang() & selectedLangValue) == 0) {
+                        continue;
+                    }
+                    final int dictId = info.getId();
+                    CheckBox cb = new CheckBox(PopupActivity.this);
+                    String dictName = info.getDictName().substring(
+                            info.getDictName().lastIndexOf(File.separatorChar) + 1);
+                    String langFlag = "";
+                    int langIdx = info.getDictLangNameIndex();
+                    if (langIdx >= 0 && langIdx < langNames.length) {
+                        langFlag = "[" + langNames[langIdx] + "] ";
+                    }
+                    cb.setText(langFlag + dictName);
+                    String dictIdStr = String.valueOf(dictId);
+                    cb.setChecked(checkerMap.containsKey(dictIdStr) && checkerMap.get(dictIdStr));
+                    cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                        @Override
+                        public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                            checkerMap.put(String.valueOf(dictId), isChecked);
+                        }
+                    });
+                    checkboxLayout.addView(cb);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        };
+
+        spinnerListener.onItemSelected(null, null, langSpinner.getSelectedItemPosition(), 0);
+        langSpinner.setOnItemSelectedListener(spinnerListener);
+
+        scrollView.addView(checkboxLayout);
+        layout.addView(scrollView);
+
+        builder.setView(layout);
+        builder.setPositiveButton("确定", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                List<Integer> checkedIds = new ArrayList<>();
+                for (MdictInformation info : allMdicts) {
+                    if (checkerMap.containsKey(String.valueOf(info.getId()))
+                            && checkerMap.get(String.valueOf(info.getId()))) {
+                        checkedIds.add(info.getId());
+                    }
+                }
+                clearMultiMdxMemberCache();
+                multiMdx.setMemberDictIds(checkedIds);
+                multiMdx.setSpinnerLang(filterValues[langSpinner.getSelectedItemPosition()]);
+
+                // 保存到 MultiMdxConfig
+                MultiMdxConfig config = multiMdx.getMConfig();
+                if (config != null) {
+                    config.setMemberDictIds(new ArrayList<>(checkedIds));
+                    config.save();
+                }
+                populateLanguageSpinner();
+            }
+        });
+        builder.setNegativeButton("取消", null);
+        ColorThemeUtils.applyThemeToDialog(builder.show());
+    }
+
+    private void clearMultiMdxMemberCache() {
+        mMultiMdxMemberCache = null;
+    }
+
+    private com.cy.mdict.Mdict getCachedMdictInstance(int dictId) {
+        if (!(currentDictionary instanceof MultiMdx)) return null;
+
+        // 优先使用 MultiMdx 查询时缓存的实例（与 Mdict 同一实例模式）
+        com.cy.mdict.Mdict fromMultiMdx = ((MultiMdx) currentDictionary).getMemberMdictInstance(dictId);
+        if (fromMultiMdx != null) return fromMultiMdx;
+
+        if (mMultiMdxMemberCache == null) {
+            mMultiMdxMemberCache = new HashMap<>();
+        }
+        com.cy.mdict.Mdict instance = mMultiMdxMemberCache.get(dictId);
+        if (instance != null) return instance;
+
+        MdictInformation info = ExternalDatabase.getInstance().getMdictInfoById(dictId);
+        if (info == null) return null;
+        String dictPath = info.getDictName();
+        File file = new File(dictPath);
+        if (!file.exists()) return null;
+        try {
+            instance = new com.cy.mdict.Mdict(dictPath, info.getDictCss(), info.getDictJs());
+            mMultiMdxMemberCache.put(dictId, instance);
+            return instance;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private InputStream lookupMultiMdxResourceByKey(String resourceKey) {
+        if (!(currentDictionary instanceof MultiMdx)) return null;
+        MultiMdx multiMdx = (MultiMdx) currentDictionary;
+        String[] keyVariants = {
+            resourceKey,
+            "\\" + resourceKey,
+            "/" + resourceKey,
+            resourceKey.replace("/", "\\"),
+            "\\" + resourceKey.replace("/", "\\")
+        };
+        for (int id : multiMdx.getMemberDictIds()) {
+            com.cy.mdict.Mdict mdictInstance = getCachedMdictInstance(id);
+            if (mdictInstance == null) continue;
+            for (String key : keyVariants) {
+                InputStream is = getCachedMddResource(mdictInstance, key);
+                if (is != null) return is;
+            }
+        }
+        return null;
     }
 
     //
@@ -1151,6 +1814,8 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         pronounceLanguageSpinner.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
+                // 打开对话框前根据句子语种自动定位句子发音
+                autoDetectSentencePronounceIndex();
                 int checkedIndex = pickedSentencePronouceLanguageIndex;
                 String[] languages = PronounceManager.getAvailablePronounceLanguage(currentDictionary, toLoadTTS);
                 boolean[] isCheckedArr = new boolean[languages.length];
@@ -1162,24 +1827,87 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                         isCheckedArr[i] = false;
                 }
 
-                androidx.appcompat.app.AlertDialog.Builder multiChoiceDialog = new androidx.appcompat.app.AlertDialog.Builder(PopupActivity.this);
+                // 创建自定义布局
+                LinearLayout customLayout = new LinearLayout(PopupActivity.this);
+                customLayout.setOrientation(LinearLayout.VERTICAL);
+                customLayout.setPadding(40, 20, 40, 60);
+
+                // 添加语言选择列表
+                ListView listView = new ListView(PopupActivity.this);
+                final ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                        PopupActivity.this,
+                        android.R.layout.simple_list_item_single_choice,
+                        languages
+                );
+                listView.setAdapter(adapter);
+                listView.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+                // 确保列表项整行可点击，子控件不抢占焦点，避免点击只勾选不触发 item 点击
+                listView.setItemsCanFocus(false);
+                listView.setItemChecked(checkedIndex, true);
+                // 限制列表高度，确保速度控件始终可见
+                int itemHeight = (int) (getResources().getDisplayMetrics().density * 48);
+                int maxListHeight = itemHeight * 5;
+                int totalHeight = itemHeight * languages.length;
+                listView.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        Math.min(totalHeight, maxListHeight)));
+
+                // 添加调速文本标签
+                TextView speedLabel = new TextView(PopupActivity.this);
+                speedLabel.setPadding(0, 20, 0, 10);
+                speedLabel.setTextSize(16);
+
+                // 创建 SeekBar (范围对应 0.3f 到 2.0f)
+                SeekBar speedSeekBar = new SeekBar(PopupActivity.this);
+                speedSeekBar.setMax(170);
+                float currentSpeed = settings.get(Settings.PRONOUNCE_SPEED, 1.0f); // 需要你自己实现这个方法
+                speedLabel.setText(String.format("播放速度: %.1fx", currentSpeed));
+                int currentProgress = Math.round((currentSpeed - 0.3f) * 100);
+                speedSeekBar.setProgress(currentProgress);
+
+                // SeekBar 监听器
+                speedSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                    @Override
+                    public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                        float speed = 0.3f + (progress / 100.0f);
+                        // 保存速度值
+                        settings.put(Settings.PRONOUNCE_SPEED, speed); // 需要你自己实现这个方法
+                        speedLabel.setText(String.format("播放速度: %.1fx", speed));
+                    }
+
+                    @Override
+                    public void onStartTrackingTouch(SeekBar seekBar) {
+                    }
+
+                    @Override
+                    public void onStopTrackingTouch(SeekBar seekBar) {
+                    }
+                });
+
+                customLayout.addView(listView);
+                customLayout.addView(speedLabel);
+                customLayout.addView(speedSeekBar);
+
+                androidx.appcompat.app.AlertDialog.Builder multiChoiceDialog =
+                        new androidx.appcompat.app.AlertDialog.Builder(PopupActivity.this);
                 multiChoiceDialog
-                        .setTitle(R.string.tv_choose_language_pronounce_picked_sentence);
-//                                .setPositiveButton(R.string.dialog_ok, (dialog, which) -> {
-//
-//                                });
+                        .setTitle(R.string.tv_choose_language_pronounce_picked_sentence)
+                        .setView(customLayout);
 
-                multiChoiceDialog.setSingleChoiceItems(languages, checkedIndex,
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                int type = getTypeCurrentDictionary();
-                                settings.setRestorePronounceSpinnerIndex(Settings.ACTION_LONGCLICK, which, type, currentDictionary.isExistAudioUrl(), toLoadTTS);
-                                pickedSentencePronouceLanguageIndex = which;
-                            }
-                        });
-                multiChoiceDialog.show();
+                // 设置列表项点击事件：只切换勾选并保存索引，不自动关闭对话框，方便用户对比多个语音
+                listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                    @Override
+                    public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                        int type = getTypeCurrentDictionary();
+                        settings.setRestorePronounceSpinnerIndex(
+                                Settings.ACTION_LONGCLICK, position, type,
+                                currentDictionary.isExistAudioUrl(), toLoadTTS
+                        );
+                        pickedSentencePronouceLanguageIndex = position;
+                    }
+                });
 
+                ColorThemeUtils.applyThemeToDialog(multiChoiceDialog.show());
                 return false;
             }
         });
@@ -1206,7 +1934,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                             }
                             asyncSearch(word);
                             Utils.hideSoftKeyboard(PopupActivity.this);
-//                            scrollView.fullScroll(ScrollView.FOCUS_UP);
+//                            scrollView.fullScroll(View.FOCUS_UP);
                         }
                     }
                 }
@@ -1215,46 +1943,32 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         btnSearch.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
-                if(!TextUtils.isEmpty(mTextToProcess))
+                String selectedText = FieldUtil.getSelectedText(bigBangLayout.getLines());
+                if (!selectedText.isEmpty()) {
+                    mTextToProcess = selectedText;
+                    populateWordSelectBox();
+                } else {
                     setupEditSentenceDialog();
+                }
                 return true;
             }
         });
 
-        btnSetTangoDict.setOnClickListener(new View.OnClickListener() {
+        btnSetMMdxDict.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                    List<OutputLocatorPOJO> locatorList = new ArrayList<>();
-                    OutputLocatorPOJO.readOutputLocatorPOJOListFromSettings().stream().map(a->a.isChecked()?locatorList.add(a):null).collect(Collectors.toList());
-                    HashMap<String, Boolean> mdictCheckerMap = settings.getTangoDictChckerMap(currentOutputPlan.getPlanName());
-                    AlertDialog.Builder multiChoiceDialog = new AlertDialog.Builder(PopupActivity.this);
-                    multiChoiceDialog.setTitle("选择词典");
+                if(currentDictionary instanceof MultiMdx) {
+                    showMultiMdxDictSelector();
+                }
+            }
+        });
 
-                    String[] dictNameArr = new String[locatorList.size()];
-                    boolean[] isCheckedArr = new boolean[locatorList.size()];
-
-                    for(int i=0; i<locatorList.size(); i++) {
-                        dictNameArr[i] = String.format("%s %s", locatorList.get(i).getlangName(), locatorList.get(i).getDictName());
-                        boolean isChecked = mdictCheckerMap.get(locatorList.get(i).getDictName()).booleanValue();
-                        locatorList.get(i).setChecked(isChecked);
-                        isCheckedArr[i] = isChecked;
-                    }
-
-                    multiChoiceDialog.setMultiChoiceItems(
-                            dictNameArr,
-                            isCheckedArr,
-                            new DialogInterface.OnMultiChoiceClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialog, int which, boolean isChecked) {
-                                    OutputLocatorPOJO locator = locatorList.get(which);
-                                    locator.setChecked(isChecked);
-
-                                    mdictCheckerMap.replace(locator.getDictName(), Boolean.valueOf(isChecked));
-                                    settings.setTangoDictCheckerMap(currentOutputPlan.getPlanName(), mdictCheckerMap);
-                                    populateLanguageSpinner();
-                                }
-                            });
-                    multiChoiceDialog.show();
+        btnSetAIDict.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(currentDictionary instanceof AIDict) {
+                    showAIDictSettingsDialog();
+                }
             }
         });
 
@@ -1270,7 +1984,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
                 mMediaProgress.setVisibility(View.VISIBLE);
                 if (infor.getSoundSourceType() == PronounceManager.SOUND_SOURCE_TTS)
-                    playTts(word);
+                    playTts(word, lastPronounceLanguageIndex);
                 else {
                     String finalAudioUrl = PlayAudioManager.getSoundUrlOnline(PopupActivity.this, word, currentDictionary.getAudioUrl());
                     String cacheAudioUrl = getCacheAudioUrl(finalAudioUrl);
@@ -1291,6 +2005,8 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
             @Override
             public boolean onLongClick(View v) {
 
+                // 朗读前根据句子语种自动切换发音
+                autoDetectSentencePronounceIndex();
                 String text = StringUtil.stripHtml(mTextToProcess);
                 int lastPronounceLanguageIndex = pickedSentencePronouceLanguageIndex;
                 PronounceManager.SoundInformation infor = PronounceManager.getDictInformationByIndex(lastPronounceLanguageIndex);
@@ -1425,7 +2141,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                                 planSpinner.setSelection(0);
                             }
                             //vibarate(Constant.VIBRATE_DURATION);
-                            //scrollView.fullScroll(ScrollView.FOCUS_UP);
+                            //scrollView.fullScroll(View.FOCUS_UP);
                         } else {
                             ToastUtil.show( R.string.str_only_one_plan_cant_switch);
                         }
@@ -1446,7 +2162,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                                 planSpinner.setSelection(mPlanSize - 1);
                             }
                             //    vibarate(Constant.VIBRATE_DURATION);
-                            //scrollView.fullScroll(ScrollView.FOCUS_UP);
+                            //scrollView.fullScroll(View.FOCUS_UP);
                         } else {
                             ToastUtil.show( R.string.str_only_one_plan_cant_switch);
                         }
@@ -1462,7 +2178,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                         if (!word.isEmpty()) {
                             asyncSearch(word);
                             Utils.hideSoftKeyboard(PopupActivity.this);
-//                            scrollView.fullScroll(ScrollView.FOCUS_DOWN);
+//                            scrollView.fullScroll(View.FOCUS_DOWN);
                         }
                     }
                 }
@@ -1526,7 +2242,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                     @Override
                     public void onClick(View view) {
                         if (scrollView.getScrollY() > 10) {
-                            scrollView.fullScroll(ScrollView.FOCUS_UP);
+                            scrollView.fullScroll(View.FOCUS_UP);
                         }
                     }
                 }
@@ -1536,75 +2252,18 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
-                        scrollView.fullScroll(ScrollView.FOCUS_DOWN);
+                        scrollView.fullScroll(View.FOCUS_DOWN);
                     }
                 }
         );
 
-        mBtnFooterSendAIAnki.setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-//                        scrollView.fullScroll(ScrollView.FOCUS_DOWN);
-                        String text = acTextView.getText().toString().trim();
-                        Trace.i("acTextView", text);
-                        if(text != null && !text.isEmpty()) {
-                            long[] vibList = new long[1];
-                            vibList[0] = 10L;
-                            PackageManager manager = getPackageManager();
-                            Intent intent = manager.getLaunchIntentForPackage(Constant.AIANKI_PACKAGE_NAME);
-                            intent.setAction(Intent.ACTION_SEND);
-                            intent.setType("text/plain");
-                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                            intent.putExtra(Intent.EXTRA_TEXT, text);
-//                            PendingIntent pendingIntent = PendingIntent.getActivity(getApplicationContext(), 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
-                            startActivity(intent);
-//                            try{
-//                                pendingIntent.send();
-//                            } catch (PendingIntent.CanceledException e) {
-//                                e.printStackTrace();
-//                            }
-                        }
-                    }
-                }
-        );
-
-        mBtnFooterSendAIAnki.setOnLongClickListener(
-                new View.OnLongClickListener() {
-                    @Override
-                    public boolean onLongClick(View view) {
-//                        scrollView.fullScroll(ScrollView.FOCUS_DOWN);
-                        String text = getBoldSentence(bigBangLayout.getLines()); //mTextToProcess;
-                        Trace.i("acTextView", text);
-                        if(text != null && !text.isEmpty()) {
-                            long[] vibList = new long[1];
-                            vibList[0] = 10L;
-                            PackageManager manager = getPackageManager();
-                            Intent intent = manager.getLaunchIntentForPackage(Constant.AIANKI_PACKAGE_NAME);
-                            intent.setAction(Intent.ACTION_SEND);
-                            intent.setType("text/plain");
-                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                            intent.putExtra(Intent.EXTRA_TEXT, text);
-//                            PendingIntent pendingIntent = PendingIntent.getActivity(getApplicationContext(), 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
-                            startActivity(intent);
-//                            try{
-//                                pendingIntent.send();
-//                            } catch (PendingIntent.CanceledException e) {
-//                                e.printStackTrace();
-//                            }
-                        }
-                        return true;
-                    }
-                }
-        );
+        mBtnFooterAIAnnotate.setOnClickListener(view -> toggleAiAnnotation());
 
         mBtnFooterShare.setOnClickListener(
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
-//                        scrollView.fullScroll(ScrollView.FOCUS_DOWN);
+//                        scrollView.fullScroll(View.FOCUS_DOWN);
                         String text = acTextView.getText().toString().trim();
                         Trace.i("acTextView", text);
                         if(text != null && !text.isEmpty()) {
@@ -1624,7 +2283,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                 new View.OnLongClickListener() {
                     @Override
                     public boolean onLongClick(View view) {
-//                        scrollView.fullScroll(ScrollView.FOCUS_DOWN);
+//                        scrollView.fullScroll(View.FOCUS_DOWN);
                         String text = mTextToProcess;
                         Trace.i("acTextView", text);
                         if(text != null && !text.isEmpty()) {
@@ -1679,7 +2338,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //                        public void run() {
 //                            View childView = scrollView.getChildAt(0);
 //                            if(scrollView.getScrollY() > 10) {
-//                                scrollView.fullScroll(ScrollView.FOCUS_UP);
+//                                scrollView.fullScroll(View.FOCUS_UP);
 //                            }
 //                        }
 //                    }
@@ -1689,20 +2348,500 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
     }
 
+    private void loadVisibleWebViews() {
+        if (mWebViewLoaded == null || viewDefinitionList.getChildCount() == 0) return;
+
+        // Find first and last card actually visible on screen
+        int firstVisible = viewDefinitionList.getChildCount();
+        int lastVisible = -1;
+        Rect r = new Rect();
+        for (int i = 0; i < viewDefinitionList.getChildCount(); i++) {
+            if (viewDefinitionList.getChildAt(i).getGlobalVisibleRect(r)) {
+                firstVisible = Math.min(firstVisible, i);
+                lastVisible = i;
+            }
+        }
+
+        if (lastVisible < 0) {
+            // Nothing visible, load first few cards anyway
+            int count = Math.min(viewDefinitionList.getChildCount(), WEBVIEW_BUFFER_CARDS);
+            for (int i = 0; i < count; i++) {
+                if (!mWebViewLoaded.get(i)) {
+                    loadWebViewForCard(viewDefinitionList.getChildAt(i), i);
+                    mWebViewLoaded.put(i, true);
+                }
+            }
+            return;
+        }
+
+        // Load visible cards + buffer zone cards (by index)
+        int loadStart = Math.max(0, firstVisible - WEBVIEW_BUFFER_CARDS);
+        int loadEnd = Math.min(viewDefinitionList.getChildCount() - 1, lastVisible + WEBVIEW_BUFFER_CARDS);
+        for (int i = loadStart; i <= loadEnd; i++) {
+            if (!mWebViewLoaded.get(i)) {
+                loadWebViewForCard(viewDefinitionList.getChildAt(i), i);
+                mWebViewLoaded.put(i, true);
+            }
+        }
+    }
+
+    private void loadWebViewForCard(View card, int position) {
+        if (position < 0 || position >= mDefinitionList.size()) return;
+        MdxCustomActionWebView wv = card.findViewById(R.id.webview_definition);
+        if (wv == null) return;
+        Definition def = mDefinitionList.get(position);
+        String html;
+        if (currentDictionary instanceof AIDict) {
+            // Always render markdown with marked.js
+            html = AIServiceManager.getInstance().wrapMarkdownForWebView(def.getDisplayHtml(),
+                    DarkModeUtils.isDarkMode(MyApplication.getContext()),
+                    ColorThemeUtils.getActivePrimaryColor(this));
+        } else {
+            String content = def.getDisplayHtml();
+            if (TextUtils.isEmpty(content)) {
+                content = def.getExportElement(Constant.DICT_FIELD_DEFINITION);
+                if (!TextUtils.isEmpty(content)) {
+                    content = Html.escapeHtml(content).replace("\n", "<br/>");
+                }
+            }
+            if (TextUtils.isEmpty(content)) {
+                content = def.getExportElement(Constant.DICT_FIELD_KEYWORD);
+                if (!TextUtils.isEmpty(content)) {
+                    content = Html.escapeHtml(content);
+                }
+            }
+            html = Utils.wrapDefinitionHtml(content,
+                    DarkModeUtils.isDarkMode(MyApplication.getContext()));
+        }
+        // 字号跟随「弹窗设置」：setInitialScale 受 viewport meta / 首次加载等限制，
+        // 实测对 MDX/AI 词典内容都不生效，改用 textZoom（只缩放文字，不受 viewport 影响）
+        wv.getSettings().setTextZoom(getDefinitionTextZoomPercent());
+        wv.loadDataWithBaseURL("file://" + mCacheDir + "/", html, "text/html", "UTF-8", null);
+    }
+
+    /** 弹窗字号（sp，默认 14）映射为 WebView 文字缩放百分比，默认字号即 100%。 */
+    private int getDefinitionTextZoomPercent() {
+        int fontSize = settings.getPopupFontSize();
+        return Math.max(50, Math.min(400, fontSize * 100 / 14));
+    }
+
+    // ==================== AI 标注 ====================
+
+    /** AI 词典已经提供语境释义；MDX 词典按需求不再使用 AI 标注。 */
+    private boolean isAiAnnotationUnsupportedDictionary() {
+        return currentDictionary instanceof AIDict
+                || currentDictionary instanceof Mdict
+                || currentDictionary instanceof MultiMdx;
+    }
+
+    /** 根据当前词典和开关状态刷新底部 AI 标注按钮的高亮样式。 */
+    private void updateAiAnnotationButtonState() {
+        if (mBtnFooterAIAnnotate == null) {
+            return;
+        }
+        boolean unsupported = isAiAnnotationUnsupportedDictionary();
+        if (unsupported) {
+            mBtnFooterAIAnnotate.clearColorFilter();
+            mBtnFooterAIAnnotate.setAlpha(0.35f);
+        } else if (mAiAnnotationEnabled) {
+            mBtnFooterAIAnnotate.setColorFilter(ColorThemeUtils.getActivePrimaryColor(this));
+            mBtnFooterAIAnnotate.setAlpha(1f);
+        } else {
+            mBtnFooterAIAnnotate.clearColorFilter();
+            mBtnFooterAIAnnotate.setAlpha(0.55f);
+        }
+    }
+
+    /** 点击底部「AI 标注」按钮：在开/关之间切换。 */
+    private void toggleAiAnnotation() {
+        if (currentDictionary instanceof AIDict) {
+            ToastUtil.show(R.string.ai_annotation_ai_dict);
+            return;
+        }
+        if (currentDictionary instanceof Mdict || currentDictionary instanceof MultiMdx) {
+            ToastUtil.show(R.string.ai_annotation_mdx_unsupported);
+            return;
+        }
+        if (!mAiAnnotationEnabled) {
+            if (!AIServiceManager.getInstance().isReady()) {
+                ToastUtil.show(R.string.ai_annotation_not_ready);
+                return;
+            }
+            mAiAnnotationEnabled = true;
+            settings.setPopupAiAnnotationEnable(true);
+            updateAiAnnotationButtonState();
+            ToastUtil.show(R.string.ai_annotation_on);
+            requestAiAnnotationForAllCards();
+        } else {
+            mAiAnnotationEnabled = false;
+            settings.setPopupAiAnnotationEnable(false);
+            updateAiAnnotationButtonState();
+            clearAiAnnotations();
+            ToastUtil.show(R.string.ai_annotation_off);
+        }
+    }
+
+    /** 清空一次标注请求的所有临时状态，并让仍在执行的旧请求失效。 */
+    private void resetAiAnnotationState() {
+        mAiAnnotationGeneration++;
+        mAiAnnotationDone = false;
+        mAiAnnotationError = null;
+        mAiAnnotationMatches.clear();
+        mAiAnnotationIncludedCards.clear();
+        mAiAnnotationAppliedCards.clear();
+        Thread thread = mAiAnnotationThread;
+        if (thread != null && thread.isAlive()) {
+            thread.interrupt();
+        }
+        mAiAnnotationThread = null;
+    }
+
+    /**
+     * 对当前所有非 AI 词典释义卡片执行一次批量 AI 标注：
+     * 抽取候选释义块 → 一次模型调用 → 按卡片分发匹配结果。
+     */
+    private void requestAiAnnotationForAllCards() {
+        if (!mAiAnnotationEnabled
+                || isAiAnnotationUnsupportedDictionary()
+                || !settings.getPopupToolbarAIAnnotateEnable()) {
+            return;
+        }
+        if (mDefinitionList == null || mDefinitionList.isEmpty() || viewDefinitionList == null) {
+            return;
+        }
+
+        resetAiAnnotationState();
+        final int generation = mAiAnnotationGeneration;
+
+        if (!AIServiceManager.getInstance().isReady()) {
+            mAiAnnotationDone = true;
+            mAiAnnotationError = getString(R.string.ai_annotation_not_ready);
+            for (int i = 0; i < viewDefinitionList.getChildCount(); i++) {
+                setAiAnnotationStatus(i, mAiAnnotationError);
+            }
+            return;
+        }
+
+        // 搜索/标注过程中不显示任何 AI 标注提示，只在真正高亮成功后显示。
+        for (int i = 0; i < viewDefinitionList.getChildCount(); i++) {
+            setAiAnnotationStatus(i, "");
+        }
+
+        final List<Definition> definitions = new ArrayList<>(mDefinitionList);
+        final String dictionaryName = currentDictionary != null
+                ? currentDictionary.getDictionaryName() : "";
+        final String word = mLastSearchedWord;
+        final String context = mTextToProcess;
+
+        Thread thread = new Thread(() -> {
+            List<AiDefinitionAnnotator.CardCandidates> cards =
+                    AiDefinitionAnnotator.collect(definitions, dictionaryName);
+            if (cards.isEmpty()) {
+                runOnUiThread(() -> finishAiAnnotationWithoutCandidates(generation));
+                return;
+            }
+            String itemsText = AiDefinitionAnnotator.buildItemsText(cards);
+            if (TextUtils.isEmpty(itemsText)) {
+                runOnUiThread(() -> finishAiAnnotationWithoutCandidates(generation));
+                return;
+            }
+            String response = AIServiceManager.getInstance()
+                    .annotateDictionaryItems(word, context, itemsText);
+            if (response == null || response.trim().isEmpty()) {
+                runOnUiThread(() -> finishAiAnnotationWithFailure(generation));
+                return;
+            }
+            Map<Integer, List<AiDefinitionAnnotator.Match>> matches =
+                    AiDefinitionAnnotator.parseResponse(response, cards);
+            runOnUiThread(() -> finishAiAnnotation(generation, cards, matches));
+        }, "ai-definition-annotate");
+        mAiAnnotationThread = thread;
+        thread.start();
+    }
+
+    private void finishAiAnnotationWithoutCandidates(int generation) {
+        if (!isCurrentAiAnnotationRequest(generation)) {
+            return;
+        }
+        mAiAnnotationDone = true;
+        mAiAnnotationError = null;
+        mAiAnnotationMatches.clear();
+        mAiAnnotationIncludedCards.clear();
+        mAiAnnotationAppliedCards.clear();
+        // 没有可标注的释义项时保持界面干净，不显示任何 AI 标注提示。
+        for (int i = 0; i < viewDefinitionList.getChildCount(); i++) {
+            setAiAnnotationStatus(i, "");
+        }
+    }
+
+    private void finishAiAnnotationWithFailure(int generation) {
+        if (!isCurrentAiAnnotationRequest(generation)) {
+            return;
+        }
+        mAiAnnotationDone = true;
+        mAiAnnotationError = getString(R.string.ai_annotation_failed);
+        mAiAnnotationMatches.clear();
+        mAiAnnotationIncludedCards.clear();
+        mAiAnnotationAppliedCards.clear();
+        for (int i = 0; i < viewDefinitionList.getChildCount(); i++) {
+            setAiAnnotationStatus(i, mAiAnnotationError);
+        }
+    }
+
+    private void finishAiAnnotation(int generation,
+                                    List<AiDefinitionAnnotator.CardCandidates> cards,
+                                    Map<Integer, List<AiDefinitionAnnotator.Match>> matches) {
+        if (!isCurrentAiAnnotationRequest(generation)) {
+            return;
+        }
+        mAiAnnotationDone = true;
+        mAiAnnotationError = null;
+        mAiAnnotationMatches.clear();
+        mAiAnnotationMatches.putAll(matches);
+        mAiAnnotationIncludedCards.clear();
+        for (AiDefinitionAnnotator.CardCandidates card : cards) {
+            mAiAnnotationIncludedCards.add(card.cardIndex);
+        }
+        mAiAnnotationAppliedCards.clear();
+
+        for (int i = 0; i < viewDefinitionList.getChildCount(); i++) {
+            List<AiDefinitionAnnotator.Match> cardMatches = mAiAnnotationMatches.get(i);
+            if (!mAiAnnotationIncludedCards.contains(i)
+                    || cardMatches == null || cardMatches.isEmpty()) {
+                // 没有匹配释义的卡片不显示“AI 标注”提示。
+                setAiAnnotationStatus(i, "");
+                continue;
+            }
+            View card = viewDefinitionList.getChildAt(i);
+            MdxCustomActionWebView wv = card.findViewById(R.id.webview_definition);
+            if (wv != null && wv.getVisibility() == View.VISIBLE) {
+                applyAiAnnotationForCard(i, wv);
+            }
+        }
+    }
+
+    private boolean isCurrentAiAnnotationRequest(int generation) {
+        return !isFinishing() && !isDestroyed()
+                && mAiAnnotationEnabled
+                && generation == mAiAnnotationGeneration;
+    }
+
+    /**
+     * 把某张卡片的标注结果写入 WebView。页面可能晚于模型结果加载完成，
+     * 因此 onPageFinished 和批量结果分发都会调用这里。
+     */
+    private void applyAiAnnotationForCard(int position, MdxCustomActionWebView webView) {
+        if (!isCurrentAiAnnotationCard(position, webView)) {
+            return;
+        }
+        if (!mAiAnnotationDone) {
+            // 标注请求尚未完成：保持界面干净，不显示“AI 标注中”等过程提示。
+            return;
+        }
+        if (mAiAnnotationError != null) {
+            setAiAnnotationStatus(position, mAiAnnotationError);
+            return;
+        }
+        if (!mAiAnnotationIncludedCards.contains(position)) {
+            // 没有可标注的释义项时不显示提示。
+            setAiAnnotationStatus(position, "");
+            return;
+        }
+        if (mAiAnnotationAppliedCards.contains(position)) {
+            return;
+        }
+        List<AiDefinitionAnnotator.Match> matches = mAiAnnotationMatches.get(position);
+        if (matches == null || matches.isEmpty()) {
+            // 没有匹配释义时不显示提示。
+            setAiAnnotationStatus(position, "");
+            return;
+        }
+        mAiAnnotationAppliedCards.add(position);
+        applyAiAnnotationWithRetry(position, webView, matches, 0, mAiAnnotationGeneration);
+    }
+
+    private boolean isCurrentAiAnnotationCard(int position, MdxCustomActionWebView webView) {
+        if (!mAiAnnotationEnabled || isAiAnnotationUnsupportedDictionary()) {
+            return false;
+        }
+        if (position < 0 || viewDefinitionList == null
+                || position >= viewDefinitionList.getChildCount()) {
+            return false;
+        }
+        if (webView == null || webView.getParent() == null) {
+            return false;
+        }
+        // 旧卡片的 WebView 可能在异步回调到达前已被新搜索销毁，避免写到新卡片上。
+        View expectedCard = viewDefinitionList.getChildAt(position);
+        return expectedCard != null
+                && webView == expectedCard.findViewById(R.id.webview_definition);
+    }
+
+    /**
+     * 执行高亮 JS；MDX 词典可能用页面脚本延迟渲染内容，首次定位不到时延迟重试。
+     * 只有页面中确实找到并高亮了元素，才显示“已标注”提示。
+     */
+    private void applyAiAnnotationWithRetry(int position, MdxCustomActionWebView webView,
+                                            List<AiDefinitionAnnotator.Match> matches,
+                                            int attempt, int generation) {
+        if (!isCurrentAiAnnotationRequest(generation)
+                || !isCurrentAiAnnotationCard(position, webView)) {
+            return;
+        }
+        int accentColor = ColorThemeUtils.getActivePrimaryColor(this);
+        String script = AiDefinitionAnnotator.buildApplyScript(matches, accentColor);
+        webView.evaluateJavascript(script, value -> {
+            if (!isCurrentAiAnnotationRequest(generation)
+                    || !isCurrentAiAnnotationCard(position, webView)) {
+                return;
+            }
+            int highlighted = parseJsInt(value);
+            if (highlighted > 0) {
+                String status = getString(R.string.ai_annotation_matched, highlighted);
+                String reasons = joinAiAnnotationReasons(matches);
+                if (!TextUtils.isEmpty(reasons)) {
+                    status = status + " · " + reasons;
+                }
+                setAiAnnotationStatus(position, status);
+                return;
+            }
+            if (attempt < AI_ANNOTATION_MAX_RETRY) {
+                long delay = 250L * (1L << Math.min(attempt, 4));
+                webView.postDelayed(() -> applyAiAnnotationWithRetry(
+                        position, webView, matches, attempt + 1, generation), delay);
+            } else {
+                // 模型有匹配、但页面中找不到可见释义块时不显示提示，避免误报。
+                setAiAnnotationStatus(position, "");
+            }
+        });
+    }
+
+    private int parseJsInt(String value) {
+        if (TextUtils.isEmpty(value)) {
+            return 0;
+        }
+        String text = value.trim();
+        if (text.length() >= 2 && text.startsWith("\"") && text.endsWith("\"")) {
+            text = text.substring(1, text.length() - 1);
+        }
+        try {
+            return (int) Double.parseDouble(text);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private String joinAiAnnotationReasons(List<AiDefinitionAnnotator.Match> matches) {
+        StringBuilder builder = new StringBuilder();
+        int count = 0;
+        for (AiDefinitionAnnotator.Match match : matches) {
+            if (match == null || TextUtils.isEmpty(match.reason)) {
+                continue;
+            }
+            if (builder.length() > 0) {
+                builder.append("；");
+            }
+            String reason = match.reason.trim();
+            if (reason.length() > 40) {
+                reason = reason.substring(0, 40) + "…";
+            }
+            builder.append(reason);
+            if (++count >= 3) {
+                break;
+            }
+        }
+        return builder.toString();
+    }
+
+    private void setAiAnnotationStatus(int position, CharSequence text) {
+        if (viewDefinitionList == null
+                || position < 0 || position >= viewDefinitionList.getChildCount()) {
+            return;
+        }
+        TextView status = viewDefinitionList.getChildAt(position)
+                .findViewById(R.id.textview_ai_annotation);
+        if (status == null) {
+            return;
+        }
+        if (TextUtils.isEmpty(text)) {
+            status.setText("");
+            status.setVisibility(View.GONE);
+        } else {
+            status.setBackground(createAiAnnotationStatusBackground());
+            status.setText(text);
+            status.setVisibility(View.VISIBLE);
+        }
+    }
+
+    /** 标注提示的背景也跟随主题色，避免与主题高亮颜色不一致。 */
+    private GradientDrawable createAiAnnotationStatusBackground() {
+        int accent = ColorThemeUtils.getActivePrimaryColor(this);
+        if (accent == 0) {
+            accent = 0xFF227D51;
+        }
+        float density = getResources().getDisplayMetrics().density;
+        GradientDrawable background = new GradientDrawable();
+        background.setColor((accent & 0x00FFFFFF) | 0x26000000);
+        background.setStroke(Math.max(1, (int) density),
+                (accent & 0x00FFFFFF) | 0x66000000);
+        background.setCornerRadius(6 * density);
+        return background;
+    }
+
+    /** 关闭 AI 标注时清除所有卡片上的高亮和状态文字。 */
+    private void clearAiAnnotations() {
+        resetAiAnnotationState();
+        if (viewDefinitionList == null) {
+            return;
+        }
+        for (int i = 0; i < viewDefinitionList.getChildCount(); i++) {
+            View card = viewDefinitionList.getChildAt(i);
+            setAiAnnotationStatus(i, "");
+            MdxCustomActionWebView wv = card.findViewById(R.id.webview_definition);
+            if (wv != null) {
+                wv.evaluateJavascript(AiDefinitionAnnotator.buildClearScript(), null);
+            }
+        }
+    }
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-//        if(!hasInit) {
-        if(isFromFxService || isFromClipboardByWatcherService || isFromClipboardByFloating || isFromClipboard)
-            processTextFromFxService();
-//            hasInit = true;
-//        }
+        //只在首次初始化时处理，防止关屏再开屏后重新读取剪贴板覆盖内容
+        if(!hasInit) {
+            if(isFromFxService || isFromClipboardByWatcherService || isFromClipboardByFloating || isFromClipboard)
+                processTextFromFxService();
+        }
+        //窗口获得焦点后剪贴板才可读（Android 12+），此时直接读取并显示BigBang
+        if(hasFocus && !mClipboardRead && TextUtils.isEmpty(mTextToProcess)) {
+            mClipboardRead = true;
+            String clip = ClipboardUtils.getText(getApplicationContext());
+            if(!clip.isEmpty()) {
+                mTextToProcess = clip;
+                bigBangLayoutWrapper.setVisibility(View.VISIBLE);
+                mEditTextTranslation.setVisibility(View.VISIBLE);
+                populateWordSelectBox();
+                bigBangLayout.post(() -> {
+                    setTargetWord();
+                    if(Utils.containsTranslationField(currentOutputPlan, mUpdateAction) && settings.getPopupToolbarAutomaticTranslationEnable()) {
+                        asyncTranslate(mTextToProcess);
+                    }
+                });
+                if(settings.getClearSearchedEnable()) {
+                    ClipboardUtils.clearFirstClipboard(getApplicationContext());
+                }
+            } else {
+                bigBangLayoutWrapper.setVisibility(View.GONE);
+                mEditTextTranslation.setVisibility(View.GONE);
+            }
+        }
     }
 
     boolean isFromClipboardByWatcherService = false;
     boolean isFromClipboardByFloating = false;
     boolean isFromFxService = false;
     boolean isFromClipboard = false;
+    boolean mClipboardRead = false;
 
     private void handleIntent() {
         Intent intent = getIntent();
@@ -1713,6 +2852,13 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
         if (intent == null) {
             return;
+        }
+
+        // 通过「查询历史」打开时不再重复记录历史
+        mFromHistory = intent.getBooleanExtra(Constant.INTENT_ANKIHELPER_FROM_HISTORY, false);
+        mHistoryViewWord = intent.getStringExtra(Constant.INTENT_ANKIHELPER_TARGET_WORD);
+        if (mHistoryViewWord == null) {
+            mHistoryViewWord = "";
         }
 
         //getStringExtra() may return null
@@ -1737,6 +2883,9 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
             String noteEditedByUser = intent.getStringExtra(Constant.INTENT_ANKIHELPER_NOTE);
             if (noteEditedByUser != null) {
                 mNoteEditedByUser = noteEditedByUser;
+                originInentStr = noteEditedByUser;
+                originKey = intent.getStringExtra(Constant.INTENT_ANKIHELPER_TARGET_WORD);
+                mCurrentKeyWord = intent.getStringExtra(Constant.INTENT_ANKIHELPER_TARGET_WORD);
             }
             String updateId = intent.getStringExtra(Constant.INTENT_ANKIHELPER_NOTE_ID);
             mUpdateAction = intent.getStringExtra(Constant.INTENT_ANKIHELPER_UPDATE_ACTION);
@@ -1854,7 +3003,9 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //            clipboard.setPrimaryClip(clip);
 //        }
 
-        HistoryUtil.savePopupOpen(mTextToProcess);
+        if (!mFromHistory) {
+            HistoryUtil.savePopupOpen(mTextToProcess);
+        }
 
         bigBangLayout.post(new Runnable() {
             @Override
@@ -1891,9 +3042,14 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 ////                finish();
 //                    moveTaskToBack(true);
 
+//            if (mTextToProcess.isEmpty()) {
+//                isRefreshedBigBang = true;
+//                mEditTextTranslation.setText("");
+//                mEditTextTranslation.setVisibility(View.GONE);
+//                bigBangLayoutWrapper.setVisibility(View.GONE);
+//                return;
+//            }
             if (mTextToProcess.isEmpty()) {
-                isRefreshedBigBang = true;
-                mEditTextTranslation.setText("");
                 mEditTextTranslation.setVisibility(View.GONE);
                 bigBangLayoutWrapper.setVisibility(View.GONE);
                 return;
@@ -1965,42 +3121,758 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //            showPronounce(false);
             return;
         }
+        mLastSearchedWord = word;
         if (currentDictionary == null || currentOutputPlan == null) {
             return;
         }
+
+        // 立即根据搜索词语种定位发音 spinner，不等搜索结果回来再切换
+        changePronounceToSpinner(word);
+
+        // Set the sentence context for AI dictionary lookup (AIDict reads this via getCurrentContext)
+        AIServiceManager.getInstance().setCurrentContext(mTextToProcess);
 
         showProgressBar();
         progressBar.invalidate();
         showPronounce(true);
         if (mPreThread != null && mPreThread.getState() == Thread.State.RUNNABLE)
             mPreThread.interrupt();
-        Thread thread = new Thread(new Runnable() {
+
+        // Interrupt any stale AI stream and cancel its HTTP call.
+        // ⚠️ 只调用 interrupt() 唤不醒阻塞在 socket 读上的线程，必须 cancel 底层连接，
+        //    否则旧请求会一直占着连接，新请求也可能因为同样的原因卡住。
+        abandonAiStreamSession();
+        LLMBackend.cancelStream(mCurrentAiStreamThread[0]);
+        mCurrentAiStreamThread[0] = null;
+
+        mDefinitionList = new ArrayList<>();
+        mWebViewLoaded = new SparseBooleanArray();
+
+        // Destroy all tracked WebViews before clearing the layout.
+        // Previously, these WebViews were orphaned when removeAllViewsInLayout was called,
+        // leaving native Chromium renderer connections alive. New WebViews on reopen
+        // would try to share the corrupted renderer, causing blank screen hangs.
+        for (MdxCustomActionWebView wv : mActiveWebViews) {
+            ViewGroup p = (ViewGroup) wv.getParent();
+            if (p != null) p.removeView(wv);
+            wv.removeAllViews();
+            wv.destroy();
+        }
+        mActiveWebViews.clear();
+        viewDefinitionList.removeAllViewsInLayout();
+
+        // Bump generation to invalidate any stale stream callbacks from previous searches
+        mSearchGeneration++;
+        resetAiAnnotationState();
+
+        // Flow: streaming in onPageFinished, then background thread for the HTTP stream.
+        // wv.post + evaluateJavascript on UI thread is required (Android API constraint).
+        mStreamUserScrolled = false;
+        if (currentDictionary instanceof AIDict) {
+            performAiDictStreamingLookup(word);
+        } else {
+            Thread thread = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        currentDictionary.wordLookupStream(word,
+                            def -> {
+                                Message msg = mHandler.obtainMessage();
+                                msg.obj = def;
+                                msg.what = PROCESS_SINGLE_DEFINITION;
+                                mHandler.sendMessage(msg);
+                            },
+                            () -> mHandler.sendEmptyMessage(PROCESS_STREAM_COMPLETE)
+                        );
+                    } catch (Exception e) {
+                        String error = e.getMessage();
+                        Message message = mHandler.obtainMessage();
+                        message.obj = error;
+                        message.what = ASYNC_SEARCH_FAILED;
+                        mHandler.sendMessage(message);
+                    }
+                }
+            });
+            thread.start();
+            mPreThread = thread;
+        }
+        // 从「查询历史」打开并只查看该词时，不重复写入历史；用户另行查其他词则正常记录
+        if (!(mFromHistory && word.equals(mHistoryViewWord))) {
+            HistoryUtil.saveWordlookup(mTextToProcess, word, mNoteEditedByUser, mUrl);
+        }
+    }
+
+    /**
+     * 查词流结束后，把第一条释义的纯文本与词典名回填到历史表，
+     * 供「查询历史 · 复习测试」中的列表摘要与单词测试使用。
+     */
+    private void backfillHistoryDefinition() {
+        if (TextUtils.isEmpty(mLastSearchedWord)) {
+            return;
+        }
+        // 从历史打开且只查看该词时，不重复回填（避免影响已有记录）
+        if (mFromHistory && mLastSearchedWord.equals(mHistoryViewWord)) {
+            return;
+        }
+        try {
+            Definition def = mDefinitionList.isEmpty() ? null : mDefinitionList.get(0);
+            String definition = extractDefinitionText(def);
+            String dictionary = currentDictionary != null ? currentDictionary.getDictionaryName() : "";
+            if (!TextUtils.isEmpty(definition)) {
+                HistoryUtil.updateWordLookupDefinition(mLastSearchedWord, definition, dictionary);
+            }
+        } catch (Exception e) {
+            Trace.e("HistoryBackfill", "failed to backfill history definition", e);
+        }
+    }
+
+    /**
+     * 从某张释义卡片中提取纯文本释义：优先「释义」字段，否则去掉 HTML 标签。
+     */
+    private String extractDefinitionText(Definition def) {
+        if (def == null) {
+            return "";
+        }
+        String definition = def.getExportElement(Constant.DICT_FIELD_DEFINITION);
+        if (TextUtils.isEmpty(definition) && def.getDisplayHtml() != null) {
+            definition = htmlToTextPreservingLines(def.getDisplayHtml());
+        }
+        if (!TextUtils.isEmpty(definition)) {
+            // 保留换行（Markdown 结构依赖换行），只统一换行符并去掉首尾空白
+            definition = definition.replace("\r\n", "\n").replace('\r', '\n').trim();
+            if (definition.length() > 2000) {
+                definition = definition.substring(0, 2000) + "…";
+            }
+        }
+        return definition;
+    }
+
+    /** 从 HTML 提取纯文本时尽量保留换行（块级标签转成换行）。 */
+    private String htmlToTextPreservingLines(String html) {
+        if (html == null) {
+            return "";
+        }
+        return html
+                .replaceAll("(?is)<style\\b[^>]*>.*?</style>", "")
+                .replaceAll("(?is)<script\\b[^>]*>.*?</script>", "")
+                .replaceAll("(?i)<br\\s*/?>", "\n")
+                .replaceAll("(?i)</p>", "\n")
+                .replaceAll("(?i)</div>", "\n")
+                .replaceAll("(?i)</li>", "\n")
+                .replaceAll("(?i)</h[1-6]>", "\n")
+                .replaceAll("(?i)</tr>", "\n")
+                .replaceAll("(?i)<[^>]+>", " ")
+                .replaceAll("[ \\t]+", " ")
+                .trim();
+    }
+
+    /**
+     * Poll the WebView until appendMd is defined in the JS context,
+     * then fire the callback. Max ~5s timeout before falling through.
+     *
+     * Note: no longer used in the AI dict streaming path (the JS pre-queue
+     * in wrapMarkdownForWebView makes appendMd available from the very first
+     * &lt;script&gt; tag). Kept for other callers.
+     */
+    private void waitForWebViewReady(MdxCustomActionWebView wv, Runnable callback) {
+        callback.run();
+    }
+
+    // ==================== AI Dict Streaming Lookup ====================
+
+    /** AI 词典流式查询空闲超时：超过这么久没有任何进展就判定卡死并解锁界面。 */
+    private static final long AI_STREAM_IDLE_TIMEOUT_MS = 75_000L;
+    /** 卡死看门狗检查间隔。 */
+    private static final long AI_STREAM_WATCHDOG_INTERVAL_MS = 5_000L;
+    /** AI 词典页面加载后，等待内联脚本确认就绪的时间。 */
+    private static final long AI_PAGE_READY_PROBE_TIMEOUT_MS = 3_000L;
+
+    /**
+     * 一次 AI 词典查询（lookup，可能再接 enhance）的会话状态。
+     * 用于丢弃上一轮查询的迟到回调，并记录最后一次有进展的时间供看门狗判定卡死。
+     */
+    private static final class AiStreamSession {
+        final int generation;
+        final String word;
+        final AtomicBoolean terminal = new AtomicBoolean(false);
+        volatile long lastProgressAt = SystemClock.elapsedRealtime();
+        /** WebView 内联脚本是否已就绪；false 表示页面 JS 没跑起来，无法渲染 Markdown。 */
+        volatile boolean rendererReady = true;
+
+        AiStreamSession(int generation, String word) {
+            this.generation = generation;
+            this.word = word;
+        }
+
+        void touch() {
+            lastProgressAt = SystemClock.elapsedRealtime();
+        }
+    }
+
+    /** 作废旧会话并停掉看门狗（发起新查询时调用）。 */
+    private void abandonAiStreamSession() {
+        AiStreamSession old = mAiStreamSession;
+        if (old != null) {
+            old.terminal.set(true);
+            mAiStreamSession = null;
+        }
+        stopAiStreamWatchdog();
+    }
+
+    private void stopAiStreamWatchdog() {
+        if (mAiStreamWatchdog != null) {
+            mHandler.removeCallbacks(mAiStreamWatchdog);
+            mAiStreamWatchdog = null;
+        }
+    }
+
+    /**
+     * 会话是否仍然有效：未被新查询取代、未结束。
+     * 可在网络线程安全调用（只读取 volatile / 原子字段）。
+     */
+    private boolean isAiStreamSessionActive(AiStreamSession session) {
+        return session != null
+                && !session.terminal.get()
+                && session.generation == mSearchGeneration;
+    }
+
+    /** 记录一次进展；会话已失效时返回 false，调用方应直接丢弃这次回调。 */
+    private boolean touchAiStreamSession(AiStreamSession session) {
+        if (!isAiStreamSessionActive(session)) {
+            return false;
+        }
+        session.touch();
+        return true;
+    }
+
+    /**
+     * 启动卡死看门狗：流式请求一旦长时间没有任何进展（服务端不再发数据、网络半死、
+     * 或回调因 WebView 异常而丢失），强制取消请求、恢复界面并解锁搜索按钮，
+     * 避免弹窗永久停在"查询中…"（此前只能杀进程重启）。
+     */
+    private void startAiStreamWatchdog(AiStreamSession session, MdxCustomActionWebView wv) {
+        stopAiStreamWatchdog();
+        final Runnable[] holder = new Runnable[1];
+        holder[0] = () -> {
+            if (session != mAiStreamSession || session.generation != mSearchGeneration
+                    || session.terminal.get()) {
+                return;
+            }
+            long idleMs = SystemClock.elapsedRealtime() - session.lastProgressAt;
+            if (idleMs < AI_STREAM_IDLE_TIMEOUT_MS) {
+                mHandler.postDelayed(holder[0], AI_STREAM_WATCHDOG_INTERVAL_MS);
+                return;
+            }
+            Trace.e("AIDictStream", "Watchdog fired: idle " + idleMs + "ms, word=" + session.word);
+            if (session.terminal.compareAndSet(false, true)) {
+                LLMBackend.cancelStream(mCurrentAiStreamThread[0]);
+                mCurrentAiStreamThread[0] = null;
+                mAiStreamWatchdog = null;
+                if (!isFinishing() && !isDestroyed()) {
+                    ToastUtil.show("AI 查询超时，请重试");
+                    restoreStreamingWebView(wv);
+                    mHandler.sendMessage(mHandler.obtainMessage(
+                            PROCESS_STREAM_COMPLETE, mStreamUserScrolled ? 1 : 0, 0));
+                }
+            }
+        };
+        mAiStreamWatchdog = holder[0];
+        mHandler.postDelayed(holder[0], AI_STREAM_WATCHDOG_INTERVAL_MS);
+    }
+
+    /**
+     * 结束本次 AI 查询会话：恢复 WebView 高度、解锁搜索按钮。
+     * 重复调用安全；已被新查询取代的旧会话不会影响当前界面。
+     */
+    private void completeAiStreamSession(AiStreamSession session, MdxCustomActionWebView wv) {
+        if (session == null || !session.terminal.compareAndSet(false, true)) {
+            return;
+        }
+        if (session.generation != mSearchGeneration || isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (session == mAiStreamSession) {
+            mAiStreamSession = null;
+            stopAiStreamWatchdog();
+        }
+        restoreStreamingWebView(wv);
+        Trace.i("StreamScroll", "AI stream complete, word=" + session.word
+                + ", scrolled=" + mStreamUserScrolled);
+        mHandler.sendMessage(mHandler.obtainMessage(
+                PROCESS_STREAM_COMPLETE, mStreamUserScrolled ? 1 : 0, 0));
+    }
+
+    /**
+     * 检查 AI 词典页面内联脚本是否真正执行。
+     * marked.js 加载失败或渲染进程异常时页面会永远空白，此时标记 rendererReady=false，
+     * 流式结束后把内容以纯文本兜底显示，至少让用户看到查询结果。
+     */
+    private void probeAiDictPageReady(WebView view, AiStreamSession session) {
+        final boolean[] answered = {false};
+        final Runnable timeout = () -> {
+            if (!answered[0]) {
+                session.rendererReady = false;
+                Trace.e("AIDictStream", "Page JS probe timeout");
+            }
+        };
+        mHandler.postDelayed(timeout, AI_PAGE_READY_PROBE_TIMEOUT_MS);
+        try {
+            view.evaluateJavascript("(window.__mdReady===true)?'1':'0'", value -> {
+                answered[0] = true;
+                mHandler.removeCallbacks(timeout);
+                session.rendererReady = value != null && value.contains("1");
+                if (!session.rendererReady) {
+                    Trace.e("AIDictStream", "Page JS not ready: " + value);
+                }
+            });
+        } catch (Exception e) {
+            answered[0] = true;
+            mHandler.removeCallbacks(timeout);
+            session.rendererReady = false;
+            Trace.e("AIDictStream", "Page JS probe failed: " + e.getMessage());
+        }
+    }
+
+    private TextView aiDictFallbackTextView(MdxCustomActionWebView wv) {
+        if (wv == null) {
+            return null;
+        }
+        View cardView = (View) wv.getParent();
+        if (cardView == null) {
+            return null;
+        }
+        return cardView.findViewById(R.id.textview_definition);
+    }
+
+    /** 页面 JS 不可用时，用 TextView 显示 Markdown 原文兜底。 */
+    private void showAiDictTextFallback(MdxCustomActionWebView wv, String markdown) {
+        TextView tv = aiDictFallbackTextView(wv);
+        if (tv == null || markdown == null || markdown.trim().isEmpty()) {
+            return;
+        }
+        tv.setText(markdown.trim());
+        tv.setVisibility(View.VISIBLE);
+        wv.setVisibility(View.GONE);
+    }
+
+    /**
+     * Perform streaming AI dictionary lookup: create a placeholder card,
+     * then stream the LLM response into the WebView in real-time.
+     *
+     * The network request is gated on WebView page load completion via
+     * onPageFinished, so appendMd is guaranteed to exist in the JS context
+     * regardless of WebView engine (standard Chromium, Huawei hwbr, etc.).
+     * This avoids "appendMd is not defined" on engines that may execute
+     * evaluateJavascript before inline scripts have been parsed.
+     */
+    private void performAiDictStreamingLookup(String word) {
+        // Create placeholder Definition with keyword only (AI content fields empty)
+        String[] fieldNames = currentDictionary.getExportElementsList();
+        LinkedHashMap<String, String> exportElements = new LinkedHashMap<>();
+        for (String fn : fieldNames) {
+            if (Constant.DICT_FIELD_KEYWORD.equals(fn)) {
+                exportElements.put(fn, word);
+            } else {
+                exportElements.put(fn, "");
+            }
+        }
+        Definition placeholderDef = new Definition(exportElements, "");
+        String audioFileName = Utils.getSpecificFileName(word);
+        placeholderDef.setAudioName(audioFileName);
+
+        // Add card to list
+        mDefinitionList.add(placeholderDef);
+        final int pos = mDefinitionList.size() - 1;
+        final View cardView = getCardFromDefinition(placeholderDef, pos);
+        viewDefinitionList.addView(cardView);
+        mImmediateLoadLimit = 4;
+
+        // Get WebView reference BEFORE loading content so we can register
+        // a WebViewClient to gate streaming on page readiness.
+        final MdxCustomActionWebView wv = cardView.findViewById(R.id.webview_definition);
+        mActiveWebViews.add(wv);
+        final boolean[] streamStarted = {false};
+
+        // 每次查询一个独立会话：旧查询的迟到回调会被丢弃，看门狗保证界面最终一定解锁
+        final AiStreamSession session = new AiStreamSession(mSearchGeneration, word);
+        mAiStreamSession = session;
+        startAiStreamWatchdog(session, wv);
+
+        // Timeout fallback: if onPageFinished doesn't fire within 5 seconds,
+        // start the stream anyway. This prevents the UI from hanging forever
+        // when the WebView rendering engine is in a bad state.
+        // Use mHandler so the timeout is auto-cancelled in onDestroy().
+        final Runnable streamStartRunnable = () -> {
+            if (streamStarted[0] || !isAiStreamSessionActive(session)) {
+                return;
+            }
+            streamStarted[0] = true;
+            session.rendererReady = false; // 页面都没加载完，JS 渲染不可用
+            Trace.i("AIDictStream", "Stream started via timeout fallback");
+            LLMBackend.StreamCallback callback = createLookupStreamCallback(session, pos, wv);
+            AIServiceManager.getInstance().lookupStream(word, mTextToProcess, callback, mCurrentAiStreamThread);
+        };
+        mHandler.postDelayed(streamStartRunnable, 5000);
+
+        wv.setWebViewClient(new WebViewClient() {
             @Override
-            public void run() {
-                try {
-                    //Your code goes here
-                    List<Definition> d = currentDictionary.wordLookup(word);
-                    Message message = mHandler.obtainMessage();
-                    message.obj = d;
-                    message.what = PROCESS_DEFINITION_LIST;
-                    mHandler.sendMessage(message);
-                } catch (Exception e) {
-                    String error = e.getMessage();
-                    Message message = mHandler.obtainMessage();
-                    message.obj = error;
-                    message.what = ASYNC_SEARCH_FAILED;
-                    mHandler.sendMessage(message);
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (!isAiStreamSessionActive(session)) {
+                    return;
+                }
+                // 检查页面内联脚本是否真正跑起来（marked.js 缺失/渲染进程异常时会失败）
+                probeAiDictPageReady(view, session);
+                if (streamStarted[0]) {
+                    // 超时兜底已经提前发起请求，这里只补做渲染就绪检查
+                    return;
+                }
+                streamStarted[0] = true;
+                mHandler.removeCallbacks(streamStartRunnable);
+                LLMBackend.StreamCallback callback = createLookupStreamCallback(session, pos, wv);
+                AIServiceManager.getInstance().lookupStream(word, mTextToProcess, callback, mCurrentAiStreamThread);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request.isForMainFrame()) {
+                    session.rendererReady = false;
+                    Trace.e("AIDictStream", "Page load error: " + error.getDescription());
                 }
             }
         });
-        thread.start();
-        mPreThread = thread;
-        HistoryUtil.saveWordlookup(mTextToProcess, word);
+
+        // Load WebView with empty content (wrapMarkdownForWebView includes appendMd)
+        loadWebViewForCard(cardView, pos);
+        mWebViewLoaded.put(pos, true);
+
+        // Show WebView, hide text keyword placeholder
+        final TextView tv = cardView.findViewById(R.id.textview_definition);
+        tv.setVisibility(View.GONE);
+        wv.setVisibility(View.VISIBLE);
+        // Fix WebView height during streaming so auto-scroll can work
+        // (need a fixed viewport for window.scrollTo). Also prevent NestedScrollView
+        // from intercepting touches so the WebView can scroll internally.
+        ViewGroup.LayoutParams lp = wv.getLayoutParams();
+        lp.height = ScreenUtils.getAvailableScreenHeight(this);
+        wv.setLayoutParams(lp);
+        wv.setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                v.getParent().requestDisallowInterceptTouchEvent(true);
+            }
+            if (e.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                mStreamUserScrolled = true;
+            }
+            return false;
+        });
+
+        // Network request starts in onPageFinished above, ensuring the WebView
+        // page and its inline scripts (including appendMd) are fully parsed
+        // before any evaluateJavascript calls arrive.
+    }
+
+    /**
+     * Factory method: create the StreamCallback that renders chunks into the
+     * WebView via appendMd / finalizeMd JavaScript calls.
+     *
+     * The callback buffers incoming deltas via StringBuilder and flushes them
+     * to the WebView on the UI thread via wv.post(), naturally batching
+     * tokens that arrive between UI thread dispatches.
+     */
+    private LLMBackend.StreamCallback createLookupStreamCallback(AiStreamSession session, int pos,
+                                                                  MdxCustomActionWebView wv) {
+        final StringBuilder chunkBuf = new StringBuilder();
+        return new LLMBackend.StreamCallback() {
+            @Override
+            public void onChunk(String delta) {
+                if (delta == null || !touchAiStreamSession(session)) return;
+                synchronized (chunkBuf) {
+                    chunkBuf.append(delta);
+                }
+                wv.post(() -> {
+                    if (!isAiStreamSessionActive(session) || pos >= mDefinitionList.size()) return;
+                    String batch;
+                    synchronized (chunkBuf) {
+                        if (chunkBuf.length() == 0) return;
+                        batch = chunkBuf.toString();
+                        chunkBuf.setLength(0);
+                    }
+                    final String escaped = AIServiceManager.jsEscape(batch);
+                    wv.evaluateJavascript("appendMd(`" + escaped + "`)", null);
+                });
+            }
+
+            @Override
+            public void onComplete(String fullContent) {
+                if (!touchAiStreamSession(session)) return;
+                wv.post(() -> {
+                    if (!isAiStreamSessionActive(session)) return;
+                    if (pos >= mDefinitionList.size()) {
+                        // 卡片已被新查询替换：仍然走收尾逻辑，避免搜索按钮一直隐藏
+                        completeAiStreamSession(session, wv);
+                        return;
+                    }
+                    Definition def = mDefinitionList.get(pos);
+                    String clean = fullContent != null ? fullContent.trim() : "";
+
+                    // Flush any remaining buffered chunks before finalize
+                    String remainder;
+                    synchronized (chunkBuf) {
+                        remainder = chunkBuf.toString();
+                        chunkBuf.setLength(0);
+                    }
+                    if (!remainder.isEmpty()) {
+                        final String escaped = AIServiceManager.jsEscape(remainder);
+                        wv.evaluateJavascript("appendMd(`" + escaped + "`)", null);
+                    }
+
+                    wv.evaluateJavascript("finalizeMd()", null);
+
+                    if (clean.isEmpty()) {
+                        // 模型只输出思考过程 / 空响应：明确提示，避免用户对着空白卡片等待
+                        ToastUtil.show("AI 未返回内容，请重试或更换模型");
+                        completeAiStreamSession(session, wv);
+                        return;
+                    }
+
+                    // Find and update the AI content field (first non-keyword field)
+                    for (String fn : def.getFieldNames()) {
+                        if (!Constant.DICT_FIELD_KEYWORD.equals(fn)) {
+                            def.putExportElement(fn, clean);
+                            break;
+                        }
+                    }
+                    def.setDisplayHtml(clean);
+
+                    // 页面 JS 没跑起来时用纯文本兜底，至少让用户看到查询结果
+                    if (!session.rendererReady) {
+                        showAiDictTextFallback(wv, clean);
+                    }
+
+                    // If auto-enhance is enabled, chain enhance stream
+                    if (settings.getAiAutoEnhance()) {
+                        session.touch();
+                        startAiDictEnhanceStream(session, pos, wv, clean);
+                        return;
+                    }
+                    completeAiStreamSession(session, wv);
+                });
+            }
+
+            @Override
+            public void onError(IOException error) {
+                if (!touchAiStreamSession(session)) return;
+                wv.post(() -> {
+                    if (!isAiStreamSessionActive(session)) return;
+                    ToastUtil.show("AI 查询失败: " + (error != null ? error.getMessage() : ""));
+                    completeAiStreamSession(session, wv);
+                });
+            }
+
+            @Override
+            public void onThinking(boolean active) {
+                if (!isAiStreamSessionActive(session)) return;
+                session.touch();
+                wv.post(() -> {
+                    if (!isAiStreamSessionActive(session)) return;
+                    wv.evaluateJavascript("setThinking(" + active + ")", null);
+                });
+            }
+        };
+    }
+
+    /**
+     * Chain the enhance stream after lookup stream completes (auto-enhance mode).
+     * Reuses the same appendMd pattern so the user sees continuous output.
+     * 与 lookup 共用同一个 {@link AiStreamSession}：增强阶段卡死时同样由看门狗收尾解锁。
+     */
+    private void startAiDictEnhanceStream(AiStreamSession session, int pos,
+                                          MdxCustomActionWebView wv, String lookupContent) {
+        final String word = session.word;
+        final String separator = "\n\n---\n\n";
+        final String enhancePrefix = "📖 **AI 增强内容**\n\n";
+        final String combinedMd = lookupContent + separator + enhancePrefix;
+
+        // Reinitialize data-buf to include enhance prefix
+        final String escapedBuffer = AIServiceManager.jsEscape(combinedMd);
+        wv.evaluateJavascript(
+            "(function(){" +
+            "window._autoScroll=true;" +
+            "var e=document.getElementById('content');" +
+            "if(!e)return;" +
+            "e.setAttribute('data-buf',`" + escapedBuffer + "`);" +
+            "e.setAttribute('data-html','');" +
+            "if(typeof window.__mdParse!=='function'){return;}" +
+            "window.appendMd=function(delta){" +
+            "var el=document.getElementById('content');" +
+            "var buf=el.getAttribute('data-buf')||'';buf+=delta;el.setAttribute('data-buf',buf);" +
+            "var p=el.getAttribute('data-html')||'';" +
+            "var h=window.__mdParse(buf);" +
+            "if(h.substring(0,p.length)===p&&p){el.insertAdjacentHTML('beforeend',h.substring(p.length));}else{el.innerHTML=h;}" +
+            "el.setAttribute('data-html',h);try{wt();markLabels();}catch(err){}" +
+            "if(window._autoScroll){window.scrollTo(0,document.body.scrollHeight);}" +
+            "};" +
+            "})()", null);
+
+        // Re-set fixed height + touch interception during enhance stream so
+        // appendMd auto-scroll (window.scrollTo) works correctly. Also track
+        // user-initiated scrolling via mStreamUserScrolled.
+        ViewGroup.LayoutParams enhanceLp = wv.getLayoutParams();
+        enhanceLp.height = ScreenUtils.getAvailableScreenHeight(this);
+        wv.setLayoutParams(enhanceLp);
+        wv.setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                v.getParent().requestDisallowInterceptTouchEvent(true);
+            }
+            if (e.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                mStreamUserScrolled = true;
+            }
+            return false;
+        });
+
+        AIServiceManager.getInstance().enhanceStream(word, mTextToProcess, lookupContent,
+            new LLMBackend.StreamCallback() {
+                final StringBuilder chunkBuf = new StringBuilder();
+
+                @Override
+                public void onChunk(String delta) {
+                    if (delta == null || !touchAiStreamSession(session)) return;
+                    synchronized (chunkBuf) {
+                        chunkBuf.append(delta);
+                    }
+                    wv.post(() -> {
+                        if (!isAiStreamSessionActive(session) || pos >= mDefinitionList.size()) return;
+                        String batch;
+                        synchronized (chunkBuf) {
+                            if (chunkBuf.length() == 0) return;
+                            batch = chunkBuf.toString();
+                            chunkBuf.setLength(0);
+                        }
+                        final String escaped = AIServiceManager.jsEscape(batch);
+                        wv.evaluateJavascript("appendMd(`" + escaped + "`)", null);
+                    });
+                }
+
+                @Override
+                public void onComplete(String fullContent) {
+                    if (!touchAiStreamSession(session)) return;
+                    wv.post(() -> {
+                        if (!isAiStreamSessionActive(session)) return;
+                        if (pos >= mDefinitionList.size()) {
+                            completeAiStreamSession(session, wv);
+                            return;
+                        }
+                        String clean = fullContent != null ? fullContent.trim() : "";
+
+                        // Flush remaining buffered chunks
+                        String remainder;
+                        synchronized (chunkBuf) {
+                            remainder = chunkBuf.toString();
+                            chunkBuf.setLength(0);
+                        }
+                        if (!remainder.isEmpty()) {
+                            final String escaped = AIServiceManager.jsEscape(remainder);
+                            wv.evaluateJavascript("appendMd(`" + escaped + "`)", null);
+                        }
+
+                        wv.evaluateJavascript("finalizeMd()", null);
+                        if (clean.isEmpty()) {
+                            ToastUtil.show("AI 增强未返回内容");
+                            completeAiStreamSession(session, wv);
+                            return;
+                        }
+
+                        Definition def = mDefinitionList.get(pos);
+                        def.setAiEnhanced(true);
+                        def.setDisplayHtml(combinedMd + clean);
+
+                        // Store in the note field (e.g. "AI 笔记")
+                        for (String fn : def.getFieldNames()) {
+                            if (fn.contains("笔记") || fn.contains("note") || fn.contains("Note")) {
+                                String existing = def.getExportElement(fn);
+                                def.putExportElement(fn,
+                                    (existing != null ? existing + separator : "") + enhancePrefix + clean);
+                                break;
+                            }
+                        }
+
+                        if (!session.rendererReady) {
+                            // 用「释义 + 增强」的完整内容兜底，避免只显示增强部分
+                            showAiDictTextFallback(wv, combinedMd + clean);
+                        }
+                        completeAiStreamSession(session, wv);
+                    });
+                }
+
+                @Override
+                public void onError(IOException error) {
+                    if (!touchAiStreamSession(session)) return;
+                    wv.post(() -> {
+                        if (!isAiStreamSessionActive(session)) return;
+                        ToastUtil.show("AI 增强失败: " + (error != null ? error.getMessage() : ""));
+                        completeAiStreamSession(session, wv);
+                    });
+                }
+            }, mCurrentAiStreamThread);
+    }
+
+    /**
+     * Restore WebView to WRAP_CONTENT so the full content is visible in the
+     * NestedScrollView. If the user manually scrolled during streaming,
+     * calculate their reading position (card offset in page + WebView scroll)
+     * and restore it via OnPreDrawListener so they continue reading seamlessly.
+     * Otherwise, let PROCESS_STREAM_COMPLETE scroll to the card top.
+     */
+    private void restoreStreamingWebView(MdxCustomActionWebView wv) {
+        if (wv == null) return;
+
+        // Calculate user's reading position in the page content:
+        //   fixPosition = card's top in NestedScrollView + WebView internal scroll
+        int webViewScrollY = wv.getScrollY();
+        View card = (View) wv.getParent();
+        int cardTopInScrollView = 0;
+        View v = card;
+        while (v != null && v != scrollView) {
+            cardTopInScrollView += v.getTop();
+            v = (View) v.getParent();
+        }
+        final int fixPosition = cardTopInScrollView + webViewScrollY
+            - (spinnerBar.getHeight() > 0 ? spinnerBar.getHeight() : 0);
+
+        // Change to WRAP_CONTENT
+        ViewGroup.LayoutParams lp = wv.getLayoutParams();
+        lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+        wv.setLayoutParams(lp);
+        wv.setOnTouchListener(null);
+
+        // If user scrolled manually, restore their exact reading position
+        if (mStreamUserScrolled && fixPosition > 0) {
+            scrollView.getViewTreeObserver().addOnPreDrawListener(
+                new ViewTreeObserver.OnPreDrawListener() {
+                    @Override
+                    public boolean onPreDraw() {
+                        scrollView.setScrollY(fixPosition);
+                        scrollView.getViewTreeObserver().removeOnPreDrawListener(this);
+                        return true;
+                    }
+                }
+            );
+        }
     }
 
     private void asyncTranslate(final String text) {
         if (text == null) return;
         if (text.trim().isEmpty()) return;
+        // 优先使用例句共享缓存：同一例句翻译过一次，历史卡片/弹窗直接复用，避免重复请求
+        String cached = ExternalDatabase.getInstance().getSentenceTranslation(text);
+        if (!TextUtils.isEmpty(cached)) {
+            Message cachedMessage = mHandler.obtainMessage();
+            cachedMessage.obj = cached;
+            cachedMessage.what = TRANSLATION_DONE;
+            mHandler.sendMessage(cachedMessage);
+            return;
+        }
         showTranslateLoading();
         Thread thread = new Thread(
                 new Runnable() {
@@ -2061,6 +3933,11 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                     }
                 }
         );
+        updateAiAnnotationButtonState();
+        if (isAiAnnotationUnsupportedDictionary()) {
+            // 切换到 MDX/AI 词典时，清掉上一本词典残留的标注。
+            clearAiAnnotations();
+        }
     }
 
     //plan B
@@ -2089,9 +3966,11 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //                    }
 //                }
 //        );
+//        final OkHttpClient client = new OkHttpClient();
         final TextView textViewDefinition = (TextView) view.findViewById(R.id.textview_definition);
         final MdxCustomActionWebView webViewDefinition = (MdxCustomActionWebView) view.findViewById(R.id.webview_definition);
-        final OkHttpClient client = new OkHttpClient();;
+        textViewDefinition.setTextSize(settings.getPopupFontSize());
+
         webViewDefinition.setmCustomMenuList(Arrays.stream(currentDictionary.getExportElementsList()).collect(Collectors.toList()));
         HashMap<String, String> mdxEleSelectedMap = new HashMap<>();
         final ImageButton btnAddDefinition = (ImageButton) view.findViewById(R.id.btn_add_definition);
@@ -2099,6 +3978,8 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         final LinearLayout btnAddDefinitionLarge = (LinearLayout) view.findViewById(R.id.btn_add_definition_large);
 //        final ImageView btnPronounce = (ImageView) view.findViewById(R.id.btn_pronounce);
         final ImageView defImage = view.findViewById(R.id.def_img);
+        final TextView btnAiEnhance = view.findViewById(R.id.btn_ai_enhance);
+        final LinearLayout btnAiEnhanceLarge = view.findViewById(R.id.btn_ai_enhance_large);
 
         btnAddDefinitionLarge.setOnClickListener(
                 new View.OnClickListener() {
@@ -2124,7 +4005,46 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                 new View.OnLongClickListener() {
                     @Override
                     public boolean onLongClick(View v) {
-                        btnAddDefinition.callOnClick();
+//                        btnAddDefinition.callOnClick();
+                        FBReaderJumpIntentUtil.JumpInfo jumpInfo = FBReaderJumpIntentUtil.parseIntentString(originInentStr);
+                        FBReaderJumpIntentUtil.JumpInfo newJumpInfo = null;
+
+                        Trace.i("FBReaderUtil", "originInentStr: [" + originInentStr + "]");
+                        Trace.i("FBReaderUtil", "mTextToProcess: [" + mTextToProcess + "]");
+                        Trace.i("FBReaderUtil", "originKey: [" + originKey + "]");
+                        Trace.i("FBReaderUtil", "mTargetWord: [" + mTargetWord + "]");
+                        Trace.i("FBReaderUtil", "mCurrentKeyWord: [" + mCurrentKeyWord + "]");
+
+// 检查是否是子串
+                        Trace.i("FBReaderUtil", "contains originKey? " + mTextToProcess.contains(originKey));
+                            Trace.i("FBReaderUtil", "contains mCurrentKeyWord? " + mTextToProcess.contains(mCurrentKeyWord));
+
+// 检查 posB 信息
+                        if (jumpInfo != null) {
+                            FBReaderJumpIntentUtil.BookPosition pos = jumpInfo.getPosition();
+                            Trace.i("FBReaderUtil", "posB: " + pos);
+                            Trace.i("FBReaderUtil", "startElement=" + pos.getStartElement() +
+                                    ", endElement=" + pos.getEndElement());
+                        } else {
+                            Trace.i("FBReaderUtil", "jumpInfo is null!");
+                        }
+
+
+                            newJumpInfo = FBReaderJumpIntentUtil.createJumpInfoFromRelative(
+                                    mTextToProcess,
+                                    originKey,
+                                    jumpInfo,
+                                    mCurrentKeyWord,
+                                    Utils.formatNoteForFbreader(def.getDisplayHtml())
+                            );
+                        if (newJumpInfo != null) {
+                            FBReaderJumpIntentUtil.sendJumpIntent(PopupActivity.this, newJumpInfo);
+//                            Trace.i(String.format("jump_content\n%s", newJumpInfo.toIntentString()));
+                            ToastUtil.show(String.format("添加书签：%s", mCurrentKeyWord));
+                        } else {
+//                            ToastUtil.show(String.format("书签添加失败：%s", mCurrentKeyWord));
+                            return true;
+                        }
                         return true;
                     }
                 }
@@ -2159,12 +4079,170 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //                }
 //        );
 
-        //final Definition def = mDefinitionList.get(position);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            textViewDefinition.setText(Html.fromHtml(def.getDisplayHtml(), Html.FROM_HTML_MODE_COMPACT));
+        // AI 增强按钮
+        final boolean[] aiEnhanceInProgress = {false};
+        View.OnClickListener aiEnhanceClick = v -> {
+            if (!settings.getAiEnable()) {
+                ToastUtil.show("请先在 AI 词典设置中启用 AI");
+                return;
+            }
+            if (!AIServiceManager.getInstance().isReady()) {
+                ToastUtil.show("AI 服务未就绪，请检查配置");
+                return;
+            }
+            if (aiEnhanceInProgress[0]) return;
+            if (def.isAiEnhanced()) {
+                ToastUtil.show("已增强过");
+                return;
+            }
+            aiEnhanceInProgress[0] = true;
+
+            String aiWord = def.getExportElement(Constant.DICT_FIELD_KEYWORD);
+            if (aiWord == null || aiWord.isEmpty()) {
+                aiEnhanceInProgress[0] = false;
+                return;
+            }
+
+            btnAiEnhance.setText("···");
+            btnAiEnhance.setEnabled(false);
+
+            final String context = mTextToProcess != null ? mTextToProcess : "";
+            final String wordForEnhance = aiWord;
+            final String originalMd = def.getDisplayHtml() != null ? def.getDisplayHtml() : "";
+            final String separator = "\n\n---\n\n";
+            final String enhancePrefix = "📖 **AI 增强内容**\n\n";
+
+            // Inject appendMd into WebView, initialize data-buf for streaming
+            final String escapedBuffer = AIServiceManager.jsEscape(originalMd + separator + enhancePrefix);
+            webViewDefinition.evaluateJavascript(
+                "(function(){" +
+                "var e=document.getElementById('content');" +
+                "e.setAttribute('data-buf',`" + escapedBuffer + "`);" +
+                "e.setAttribute('data-html','');" +
+                "if(typeof window.appendMd==='undefined'){" +
+                "window.appendMd=function(delta){" +
+                "var el=document.getElementById('content');" +
+                "var buf=el.getAttribute('data-buf')||'';" +
+                "buf+=delta;el.setAttribute('data-buf',buf);" +
+                "var p=el.getAttribute('data-html')||'';" +
+                "var h=marked.parse(buf,{breaks:true,gfm:true,headerIds:false,mangle:false});" +
+                "if(h.substring(0,p.length)===p&&p){el.insertAdjacentHTML('beforeend',h.substring(p.length));}else{el.innerHTML=h;}" +
+                "el.setAttribute('data-html',h);" +
+                "};" +
+                "}" +
+                "})()", null);
+
+            textViewDefinition.setVisibility(View.GONE);
+            webViewDefinition.setVisibility(View.VISIBLE);
+            // Fix WebView height during streaming to prevent flickering
+            ViewGroup.LayoutParams lp = webViewDefinition.getLayoutParams();
+            lp.height = ScreenUtils.getAvailableScreenHeight(PopupActivity.this);
+            webViewDefinition.setLayoutParams(lp);
+            webViewDefinition.setOnTouchListener((vTouch, e) -> {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    vTouch.getParent().requestDisallowInterceptTouchEvent(true);
+                }
+                return false;
+            });
+
+            final String[] fullEnhance = {""};
+            final StringBuilder chunkBuf = new StringBuilder();
+            final Thread[] enhanceThread2 = new Thread[1];
+            AIServiceManager.getInstance().enhanceStream(wordForEnhance, context, originalMd,
+                new LLMBackend.StreamCallback() {
+                    @Override
+                    public void onChunk(String delta) {
+                        if (delta == null) return;
+                        fullEnhance[0] += delta;
+                        synchronized (chunkBuf) {
+                            chunkBuf.append(delta);
+                        }
+                        webViewDefinition.post(() -> {
+                            String batch;
+                            synchronized (chunkBuf) {
+                                if (chunkBuf.length() == 0) return;
+                                batch = chunkBuf.toString();
+                                chunkBuf.setLength(0);
+                            }
+                            final String escaped = AIServiceManager.jsEscape(batch);
+                            webViewDefinition.evaluateJavascript("appendMd(`" + escaped + "`)", null);
+                        });
+                    }
+
+                    @Override
+                    public void onComplete(String fullContent) {
+                        webViewDefinition.post(() -> {
+                            aiEnhanceInProgress[0] = false;
+                            btnAiEnhance.setText("AI");
+                            btnAiEnhance.setEnabled(true);
+
+                            // Restore WebView height after streaming
+                            ViewGroup.LayoutParams lp = webViewDefinition.getLayoutParams();
+                            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                            webViewDefinition.setLayoutParams(lp);
+                            webViewDefinition.setOnTouchListener(null);
+
+                            if (fullContent.isEmpty()) {
+                                ToastUtil.show("AI 增强失败");
+                                return;
+                            }
+
+                            String cleanContent = fullContent.trim();
+                            if (cleanContent.isEmpty()) {
+                                ToastUtil.show("AI 增强内容为空");
+                                return;
+                            }
+
+                            def.setAiEnhanced(true);
+                            String combinedMd = originalMd + separator + enhancePrefix + cleanContent;
+                            def.setDisplayHtml(combinedMd);
+
+                            // Store in note field
+                            String noteFieldKey = null;
+                            for (String fn : def.getFieldNames()) {
+                                if (fn.contains("笔记") || fn.contains("note") || fn.contains("Note")) {
+                                    noteFieldKey = fn;
+                                    break;
+                                }
+                            }
+                            if (noteFieldKey != null) {
+                                String existing = def.getExportElement(noteFieldKey);
+                                def.putExportElement(noteFieldKey,
+                                        (existing != null ? existing + separator : "") + enhancePrefix + cleanContent);
+                            }
+                            ToastUtil.show("AI 增强完成");
+                        });
+                    }
+
+                    @Override
+                    public void onError(IOException error) {
+                        webViewDefinition.post(() -> {
+                            aiEnhanceInProgress[0] = false;
+                            btnAiEnhance.setText("AI");
+                            btnAiEnhance.setEnabled(true);
+                            // Restore WebView height after streaming error
+                            ViewGroup.LayoutParams lp = webViewDefinition.getLayoutParams();
+                            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                            webViewDefinition.setLayoutParams(lp);
+                            webViewDefinition.setOnTouchListener(null);
+                            ToastUtil.show("AI 增强失败: " + error.getMessage());
+                        });
+                    }
+                }, enhanceThread2);
+        };
+        if (!(currentDictionary instanceof AIDict)) {
+            btnAiEnhance.setVisibility(View.GONE);
+            btnAiEnhanceLarge.setVisibility(View.GONE);
         } else {
-            textViewDefinition.setText(Html.fromHtml(def.getDisplayHtml()));
+            btnAiEnhance.setOnClickListener(aiEnhanceClick);
+            btnAiEnhanceLarge.setOnClickListener(v -> btnAiEnhance.callOnClick());
         }
+
+        // 全部 HTML 解析交给 WebView（C++），不在 UI 线程用 Html.fromHtml
+        // 这里只显示关键词作为加载中的占位，onPageFinished 后 WebView 会替换掉
+        String keyword = def.getExportElement(Constant.DICT_FIELD_KEYWORD);
+        textViewDefinition.setText(!TextUtils.isEmpty(keyword) ? keyword : "Loading...");
+        textViewDefinition.setVisibility(View.VISIBLE);
 
         // AIDict
 //        if (currentDictionary instanceof AIDict) {
@@ -2188,7 +4266,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //            }
 //            webViewDefinition.setWebViewClient(new WebViewClient());
 //
-//            String url = "https://api.siliconflow.cn/v1/completions";
+//            String url = "https://api.deepseek.com/v1/completions";
 //            String API_KEY = "";
 //            MediaType mediaType = MediaType.parse("application/json");
 //            JSONObject json = new JSONObject();
@@ -2279,30 +4357,57 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 ////            );
 //
 //        } else
-        if (currentDictionary instanceof Mdict) {
-            textViewDefinition.setVisibility(View.GONE);
-
-            webViewDefinition.setVisibility(View.VISIBLE);
+        // 所有词典统一走 WebView 渲染，共享同一套排版增强样式
+        {
+            // textView shows plain text until WebView finishes loading
+            webViewDefinition.setVisibility(View.GONE);
             webViewDefinition.setVerticalScrollBarEnabled(false);
             WebSettings ws = webViewDefinition.getSettings();
-            ws.setAllowFileAccess(true);
-            ws.setAllowContentAccess(true);
+            boolean fullDocument = Utils.isFullHtmlDocument(def.getDisplayHtml());
+            // 只有 MDX 和 AIDict（marked.js 来自 assets）需要本地文件访问
+            boolean needFileAccess = fullDocument || currentDictionary instanceof AIDict;
+            ws.setAllowFileAccess(needFileAccess);
+            ws.setAllowContentAccess(needFileAccess);
 ////            ws.setAllowFileAccessFromFileURLs(true);
 ////            ws.setAllowUniversalAccessFromFileURLs(true);
             ws.setJavaScriptEnabled(true); // 启用JavaScript
             ws.setDomStorageEnabled(true); // 启用DOM存储
             ws.setLoadsImagesAutomatically(true); // 自动加载图片
             ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW); // 允许混合内容
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                    DarkModeUtils.isDarkMode(MyApplication.getContext())) {
-                //设置成暗黑模式
-                ws.setForceDark(WebSettings.FORCE_DARK_ON);
-                //黑色改成主题背景色
-                TypedValue typedValue = new TypedValue();
-                getTheme().resolveAttribute(android.R.attr.windowBackground, typedValue, true);
-                webViewDefinition.setBackgroundColor(typedValue.data);
+            // 仅完整 HTML（MDX 等）依赖强制暗色；AI Markdown 与在线词典片段使用自带暗色 CSS
+            boolean useForceDark = fullDocument;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                if (DarkModeUtils.isDarkMode(MyApplication.getContext())) {
+                    ws.setForceDark(useForceDark
+                            ? WebSettings.FORCE_DARK_ON : WebSettings.FORCE_DARK_OFF);
+                    TypedValue typedValue = new TypedValue();
+                    getTheme().resolveAttribute(android.R.attr.windowBackground, typedValue, true);
+                    webViewDefinition.setBackgroundColor(typedValue.data);
+                } else {
+                    ws.setForceDark(WebSettings.FORCE_DARK_OFF);
+                }
             }
-            File htmlPath = new File(StorageUtils.getIndividualCacheDirectory(getApplicationContext()), index + Constant.CACHE_TEMP_HTML);
+            // MDX/AI 保留链接跳转；在线词典只做展示，移除链接避免误触后整个卡片被导航走
+            final boolean preserveLinkClicks =
+                    currentDictionary instanceof Mdict ||
+                    currentDictionary instanceof MultiMdx ||
+                    currentDictionary instanceof AIDict;
+            final String linkJs = preserveLinkClicks
+                    ? "document.querySelectorAll('a[href]').forEach(function(a){"
+                        + "var h=a.getAttribute('href');"
+                        + "if(h.startsWith('javascript:'))return;"
+                        + "a.setAttribute('data-href',h);"
+                        + "a.removeAttribute('href');"
+                        + "a.style.cursor='pointer';"
+                        + "a.addEventListener('click',function(e){"
+                        + "var dh=this.getAttribute('data-href');"
+                        + "if(dh)window.location.href=dh;"
+                        + "e.preventDefault();"
+                        + "});"
+                        + "});"
+                    : "document.querySelectorAll('a[href]').forEach(function(a){"
+                        + "a.removeAttribute('href');a.style.cursor='default';"
+                        + "});";
 
             webViewDefinition.setWebViewClient(new WebViewClient() {
                 @Override
@@ -2318,10 +4423,124 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                 }
 
                 @Override
+                public void onPageFinished(WebView view, String url) {
+                    super.onPageFinished(view, url);
+                    // 统一排版增强 + 覆盖词典CSS中的 user-select:none
+                    String typographyCss = AIServiceManager.jsEscape(Utils.DEFINITION_TYPOGRAPHY_CSS);
+                    view.evaluateJavascript(
+                        "(function(){" +
+                        "var head=document.head||document.getElementsByTagName('head')[0]||document.documentElement;" +
+                        "var old=document.getElementById('ankiforce_style');if(old)old.remove();" +
+                        "var s=document.createElement('style');" +
+                        "s.id='ankiforce_style';" +
+                        "s.textContent='*,*::before,*::after{user-select:text!important;-webkit-user-select:text!important;}'+`" + typographyCss + "`;" +
+                        "head.appendChild(s);" +
+                        "document.querySelectorAll('table').forEach(function(t){" +
+                        "if(t.parentNode&&t.parentNode.closest&&t.parentNode.closest('table'))return;" +
+                        "if(t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('table-wrap'))return;" +
+                        "var w=document.createElement('div');w.className='table-wrap';" +
+                        "t.parentNode.insertBefore(w,t);w.appendChild(t);" +
+                        "});" +
+                        linkJs +
+                        "})();", null);
+                    view.setVisibility(View.VISIBLE);
+                    ViewGroup card = (ViewGroup) view.getParent();
+                    if (card != null) {
+                        TextView tv = card.findViewById(R.id.textview_definition);
+                        if (tv != null) tv.setVisibility(View.GONE);
+                    }
+                    // 页面加载完成后，如果已有标注结果就立即高亮；否则先显示「标注中」。
+                    applyAiAnnotationForCard(index, webViewDefinition);
+                }
+
+                @Override
+                public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                    super.onReceivedError(view, request, error);
+                    if (request.isForMainFrame()) {
+                        ViewGroup card = (ViewGroup) view.getParent();
+                        if (card != null) {
+                            TextView tv = card.findViewById(R.id.textview_definition);
+                            if (tv != null) {
+                                String fallback = extractDefinitionText(def);
+                                tv.setText(TextUtils.isEmpty(fallback) ? "" : fallback);
+                                tv.setVisibility(View.VISIBLE);
+                            }
+                            card.removeView(view);
+                        }
+                        view.destroy();
+                    }
+                }
+
+                private boolean handleSoundUrl(String url) {
+                    Trace.i("webview_mdx_sound", url);
+                    if (!url.startsWith("sound://")) return false;
+                    try {
+                        String audioKey = url.substring("sound://".length());
+                        if (audioKey.startsWith("/")) audioKey = audioKey.substring(1);
+
+                        InputStream audioIs = null;
+
+                        if (currentDictionary instanceof com.mmjang.ankihelper.data.dict.Mdict) {
+                            com.cy.mdict.Mdict mdictInstance =
+                                    ((com.mmjang.ankihelper.data.dict.Mdict) currentDictionary).getMDictInstance();
+                            if (mdictInstance == null) return true;
+
+                            String[] audioVariants = {
+                                audioKey,
+                                "\\" + audioKey,
+                                "/" + audioKey,
+                                audioKey.replace("/", "\\"),
+                                "\\" + audioKey.replace("/", "\\")
+                            };
+                            String foundKey = null;
+                            for (String k : audioVariants) {
+                                Trace.i("mdd_sound_tryKey", k);
+                                audioIs = getCachedMddResource(mdictInstance, k);
+                                if (audioIs != null) {
+                                    foundKey = k;
+                                    break;
+                                }
+                            }
+                            if (audioIs != null) {
+                                Trace.i("mdd_sound_found", foundKey);
+                            } else {
+                                Trace.i("mdd_sound_notFound", audioKey);
+                            }
+                        } else if (currentDictionary instanceof MultiMdx) {
+                            audioIs = lookupMultiMdxResourceByKey(audioKey);
+                            if (audioIs != null) {
+                                Trace.i("mdd_sound_found", audioKey);
+                            } else {
+                                Trace.i("mdd_sound_notFound", audioKey);
+                            }
+                        }
+
+                        if (audioIs != null) {
+                            File tempAudio = File.createTempFile("ankisound_", ".mp3", getCacheDir());
+                            try (FileOutputStream fos = new FileOutputStream(tempAudio)) {
+                                byte[] buf = new byte[4096];
+                                int len;
+                                while ((len = audioIs.read(buf)) != -1) {
+                                    fos.write(buf, 0, len);
+                                }
+                            } finally {
+                                try { audioIs.close(); } catch (Exception ignored) {}
+                            }
+                            PlayAudioManager.playWavFileExo(PopupActivity.this,
+                                    tempAudio.getAbsolutePath(),
+                                    Settings.getInstance(MyApplication.getContext()).get(Settings.PRONOUNCE_SPEED, 1.0f));
+                        }
+                    } catch (Exception e) {
+                        Trace.i("mdd_sound_error", e.getMessage() != null ? e.getMessage() : "unknown");
+                    }
+                    return true;
+                }
+
+                @Override
                 public boolean shouldOverrideUrlLoading(WebView view, String url) {
                     Trace.i("webview_mdx_soul_url", url);
+                    if (handleSoundUrl(url)) return true;
                     if(!url.contains(":///")) {
-//                        view.stopLoading();
                         return true;
                     } else {
                         return super.shouldOverrideUrlLoading(view, url);
@@ -2330,9 +4549,10 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                    Trace.i("webview_mdx_soul_request", request.getUrl().toString());
-                    if(!request.getUrl().toString().contains(":///")) {
-//                        view.stopLoading();
+                    String urlStr = request.getUrl().toString();
+                    Trace.i("webview_mdx_soul_request", urlStr);
+                    if (handleSoundUrl(urlStr)) return true;
+                    if(!urlStr.contains(":///")) {
                         return true;
                     } else {
                         return super.shouldOverrideUrlLoading(view, request);
@@ -2348,6 +4568,257 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                         super.onLoadResource(view, url);
                     }
                 }
+
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                    String urlStr = request.getUrl().toString();
+                    Trace.i("mdd_sir_url", urlStr);
+
+                    if (currentDictionary instanceof com.mmjang.ankihelper.data.dict.Mdict) {
+                        // handle sound:// resource loads (e.g. <audio src="sound://...">)
+                        if (urlStr.startsWith("sound://")) {
+                            try {
+                                com.cy.mdict.Mdict mdictInstance =
+                                        ((com.mmjang.ankihelper.data.dict.Mdict) currentDictionary).getMDictInstance();
+                                if (mdictInstance == null) return null;
+
+                                String audioKey = urlStr.substring("sound://".length());
+                                if (audioKey.startsWith("/")) audioKey = audioKey.substring(1);
+                                String[] audioVariants = {
+                                    audioKey,
+                                    "\\" + audioKey,
+                                    "/" + audioKey,
+                                    audioKey.replace("/", "\\"),
+                                    "\\" + audioKey.replace("/", "\\")
+                                };
+                                InputStream audioIs = null;
+                                String foundKey = null;
+                                for (String k : audioVariants) {
+                                    Trace.i("mdd_sir_sound_tryKey", k);
+                                    audioIs = getCachedMddResource(mdictInstance, k);
+                                    if (audioIs != null) {
+                                        foundKey = k;
+                                        break;
+                                    }
+                                }
+                                if (audioIs != null) {
+                                    String mimeType = getMimeType(foundKey);
+                                    Trace.i("mdd_sir_sound_found", foundKey + " mime=" + mimeType);
+                                    return new WebResourceResponse(mimeType, null, audioIs);
+                                }
+                                Trace.i("mdd_sir_sound_notFound", audioKey);
+                            } catch (Exception e) {
+                                Trace.i("mdd_sir_sound_error", e.getMessage() != null ? e.getMessage() : "unknown");
+                            }
+                            return null;
+                        }
+
+                        if (urlStr.startsWith("file://")) {
+                        try {
+                            String path = request.getUrl().getPath();
+                            String scheme = request.getUrl().getScheme();
+                            Trace.i("mdd_sir_scheme", "" + scheme);
+                            Trace.i("mdd_sir_path", "" + path);
+                            if (path == null) return null;
+
+                            com.mmjang.ankihelper.data.dict.Mdict mdictDict = (com.mmjang.ankihelper.data.dict.Mdict) currentDictionary;
+                            com.cy.mdict.Mdict mdictInstance = mdictDict.getMDictInstance();
+                            Trace.i("mdd_sir_mdict", "" + (mdictInstance != null));
+                            Trace.i("mdd_sir_hasMdd", "" + (mdictInstance != null && mdictInstance.hasMdd()));
+                            if (mdictInstance == null) return null;
+
+                            String cacheDir = mCacheDir;
+                            Trace.i("mdd_sir_cacheDir", cacheDir);
+
+                            String resourceKey = null;
+                            if (path.startsWith(cacheDir)) {
+                                resourceKey = path.substring(cacheDir.length());
+                                if (resourceKey.startsWith("/")) {
+                                    resourceKey = resourceKey.substring(1);
+                                }
+                                Trace.i("mdd_sir_relPath", resourceKey);
+                            }
+                            if (TextUtils.isEmpty(resourceKey)) {
+                                String p = request.getUrl().getPath();
+                                if (p != null) {
+                                    resourceKey = p.startsWith("/") ? p.substring(1) : p;
+                                }
+                                if (TextUtils.isEmpty(resourceKey)) {
+                                    resourceKey = request.getUrl().getLastPathSegment();
+                                }
+                                Trace.i("mdd_sir_pathKey", resourceKey);
+                            }
+                            if (TextUtils.isEmpty(resourceKey)) return null;
+
+                            resourceKey = Uri.decode(resourceKey);
+                            Trace.i("mdd_sir_decodedKey", resourceKey);
+
+                            // Try multiple key formats common in MDD files
+                            InputStream is = null;
+                            String[] keyVariants = {
+                                resourceKey,
+                                "\\" + resourceKey,
+                                "/" + resourceKey,
+                                resourceKey.replace("/", "\\"),
+                                "\\" + resourceKey.replace("/", "\\")
+                            };
+                            String foundKey = null;
+                            for (String key : keyVariants) {
+                                Trace.i("mdd_sir_tryKey", key);
+                                is = getCachedMddResource(mdictInstance, key);
+                                if (is != null) {
+                                    Trace.i("mdd_sir_found", key);
+                                    foundKey = key;
+                                    break;
+                                }
+                            }
+
+                            if (is != null) {
+                                String mimeType = getMimeType(resourceKey);
+                                Trace.i("mdd_sir_mime", mimeType);
+                                return new WebResourceResponse(mimeType, null, is);
+                            }
+
+                            // fallback: try dictionary's parent directory
+                            try {
+                                File dictFile = mdictInstance.f();
+                                if (dictFile != null) {
+                                    File resourceFile = new File(dictFile.getParentFile(), resourceKey);
+                                    Trace.i("mdd_sir_fsTry", resourceFile.getAbsolutePath());
+                                    if (resourceFile.exists()) {
+                                        byte[] fileBytes = readAllBytes(new FileInputStream(resourceFile));
+                                        String mimeType = getMimeType(resourceKey);
+                                        Trace.i("mdd_sir_fsFound", resourceFile.getAbsolutePath());
+                                        return new WebResourceResponse(mimeType, null, new ByteArrayInputStream(fileBytes));
+                                    }
+                                }
+                            } catch (Exception ignored) {}
+
+                            // fallback: try user-configured CSS/JS path
+                            try {
+                                String cssPath = mdictDict.getmCssUrl();
+                                if (!TextUtils.isEmpty(cssPath)) {
+                                    File cssFile = new File(cssPath);
+                                    if (cssFile.exists() && cssFile.getName().equals(resourceKey)) {
+                                        byte[] fileBytes = readAllBytes(new FileInputStream(cssFile));
+                                        return new WebResourceResponse("text/css", null, new ByteArrayInputStream(fileBytes));
+                                    }
+                                }
+                                String jsPath = mdictDict.getmJsUrl();
+                                if (!TextUtils.isEmpty(jsPath)) {
+                                    File jsFile = new File(jsPath);
+                                    if (jsFile.exists() && jsFile.getName().equals(resourceKey)) {
+                                        byte[] fileBytes = readAllBytes(new FileInputStream(jsFile));
+                                        return new WebResourceResponse("application/javascript", null, new ByteArrayInputStream(fileBytes));
+                                    }
+                                }
+                            } catch (Exception ignored) {}
+
+                            Trace.i("mdd_sir_notFound", resourceKey);
+                        } catch (Exception e) {
+                            Trace.i("mdd_sir_error", e.getMessage() != null ? e.getMessage() : "unknown");
+                        }
+                    } // end file:// if
+                    } // end Mdict if
+
+                    if (currentDictionary instanceof MultiMdx) {
+                        if (urlStr.startsWith("sound://")) {
+                            try {
+                                String audioKey = urlStr.substring("sound://".length());
+                                if (audioKey.startsWith("/")) audioKey = audioKey.substring(1);
+                                InputStream audioIs = lookupMultiMdxResourceByKey(audioKey);
+                                if (audioIs != null) {
+                                    String mimeType = getMimeType(audioKey);
+                                    Trace.i("mdd_sir_sound_found", audioKey + " mime=" + mimeType);
+                                    return new WebResourceResponse(mimeType, null, audioIs);
+                                }
+                                Trace.i("mdd_sir_sound_notFound", audioKey);
+                            } catch (Exception e) {
+                                Trace.i("mdd_sir_sound_error", e.getMessage() != null ? e.getMessage() : "unknown");
+                            }
+                            return null;
+                        }
+
+                        if (urlStr.startsWith("file://")) {
+                            try {
+                                String path = request.getUrl().getPath();
+                                if (path == null) return null;
+                                String cacheDir = mCacheDir;
+                                String resourceKey = null;
+                                if (path.startsWith(cacheDir)) {
+                                    resourceKey = path.substring(cacheDir.length());
+                                    if (resourceKey.startsWith("/")) resourceKey = resourceKey.substring(1);
+                                }
+                                if (TextUtils.isEmpty(resourceKey)) {
+                                    String p = request.getUrl().getPath();
+                                    if (p != null) {
+                                        resourceKey = p.startsWith("/") ? p.substring(1) : p;
+                                    }
+                                    if (TextUtils.isEmpty(resourceKey)) {
+                                        resourceKey = request.getUrl().getLastPathSegment();
+                                    }
+                                }
+                                if (TextUtils.isEmpty(resourceKey)) return null;
+                                resourceKey = Uri.decode(resourceKey);
+
+                                InputStream is = lookupMultiMdxResourceByKey(resourceKey);
+                                if (is != null) {
+                                    String mimeType = getMimeType(resourceKey);
+                                    Trace.i("mdd_sir_found", resourceKey);
+                                    return new WebResourceResponse(mimeType, null, is);
+                                }
+
+                                // fallback: 尝试各成员词典的父目录和自定义 CSS/JS
+                                MultiMdx multiMdx = (MultiMdx) currentDictionary;
+                                for (int id : multiMdx.getMemberDictIds()) {
+                                    MdictInformation info = ExternalDatabase.getInstance().getMdictInfoById(id);
+                                    if (info == null) continue;
+                                    String dictPath = info.getDictName();
+                                    File dictFile = new File(dictPath);
+                                    if (!dictFile.exists()) continue;
+                                    // 尝试词典父目录
+                                    File resourceFile = new File(dictFile.getParentFile(), resourceKey);
+                                    if (resourceFile.exists()) {
+                                        try {
+                                            byte[] fileBytes = readAllBytes(new FileInputStream(resourceFile));
+                                            String mimeType = getMimeType(resourceKey);
+                                            Trace.i("mdd_sir_fsFound", resourceFile.getAbsolutePath());
+                                            return new WebResourceResponse(mimeType, null, new ByteArrayInputStream(fileBytes));
+                                        } catch (Exception ignored) {}
+                                    }
+                                    // 尝试自定义 CSS
+                                    String cssPath = info.getDictCss();
+                                    if (!TextUtils.isEmpty(cssPath)) {
+                                        File cssFile = new File(cssPath);
+                                        if (cssFile.exists() && cssFile.getName().equals(resourceKey)) {
+                                            try {
+                                                byte[] fileBytes = readAllBytes(new FileInputStream(cssFile));
+                                                Trace.i("mdd_sir_fsFound", cssFile.getAbsolutePath());
+                                                return new WebResourceResponse("text/css", null, new ByteArrayInputStream(fileBytes));
+                                            } catch (Exception ignored) {}
+                                        }
+                                    }
+                                    // 尝试自定义 JS
+                                    String jsPath = info.getDictJs();
+                                    if (!TextUtils.isEmpty(jsPath)) {
+                                        File jsFile = new File(jsPath);
+                                        if (jsFile.exists() && jsFile.getName().equals(resourceKey)) {
+                                            try {
+                                                byte[] fileBytes = readAllBytes(new FileInputStream(jsFile));
+                                                Trace.i("mdd_sir_fsFound", jsFile.getAbsolutePath());
+                                                return new WebResourceResponse("application/javascript", null, new ByteArrayInputStream(fileBytes));
+                                            } catch (Exception ignored) {}
+                                        }
+                                    }
+                                }
+                                Trace.i("mdd_sir_notFound", resourceKey);
+                            } catch (Exception e) {
+                                Trace.i("mdd_sir_error", e.getMessage() != null ? e.getMessage() : "unknown");
+                            }
+                        }
+                    }
+                    return null;
+                }
             });
 
             webViewDefinition.setActionSelectListener(
@@ -2359,21 +4830,29 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
                         @Override
                         public void onClick(String title, String selectText) {
+                            if (title.equals(getResources().getString(R.string.str_read_aloud))) {
+                                if (!TextUtils.isEmpty(selectText)) {
+                                    final String readText = StringUtil.stripHtml(selectText);
+                                    runOnUiThread(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            autoDetectSentencePronounceIndex();
+                                            int pronounceIndex = pickedSentencePronouceLanguageIndex;
+                                            PronounceManager.SoundInformation infor = PronounceManager.getDictInformationByIndex(pronounceIndex);
+                                            StopPlayingAll();
+                                            if (infor.getSoundSourceType() == PronounceManager.SOUND_SOURCE_TTS) {
+                                                playTts(readText, pronounceIndex);
+                                            } else {
+                                                String finalAudioUrl = PlayAudioManager.getSoundUrlOnline(PopupActivity.this, readText, currentDictionary.getAudioUrl(), pickedSentencePronouceLanguageIndex);
+                                                String cacheAudioUrl = getCacheAudioUrl(finalAudioUrl);
+                                                PlayAudioManager.playPronounceSound(PopupActivity.this, cacheAudioUrl);
+                                            }
+                                        }
+                                    });
+                                }
+                                return;
+                            }
                             if(!TextUtils.isEmpty(selectText)) {
-//                                if(title.equals(getResources().getString(R.string.str_add_rich_text)) ||
-//                                        title.equals(getResources().getString(R.string.str_add_plain_text))) {
-//                                    selectedTextMdx = selectText;
-//                                    btnAddDefinition.callOnClick();
-//
-//                                } else if(title.equals(getResources().getString(R.string.str_share))) {
-//                                    LinearLayout mLayoutRoot;
-//                                    mLayoutRoot = new LinearLayout(view.getContext());
-//                                    //实例化分享窗口
-//                                    SharePopupWindow spw = new SharePopupWindow(PopupActivity.this, selectText);
-//                                    ;
-//                                    // 显示窗口
-//                                    spw.showAtLocation(mLayoutRoot, Gravity.BOTTOM, 0, 0);
-//                                }
                                 if(def.hasElement(title)) {
                                     String refinedText = selectText;
                                     switch(title) {
@@ -2453,15 +4932,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                 }
             };*/
             webViewDefinition.setWebChromeClient(webChromeClient);
-            webViewDefinition.loadUrl(FileUtils.getUri(htmlPath).getPath());
 
-        } else {
-            webViewDefinition.setVisibility(View.GONE);
-            if (def.getDisplayHtml().isEmpty()) {
-                textViewDefinition.setVisibility(View.GONE);
-            } else {
-                textViewDefinition.setVisibility(View.VISIBLE);
-            }
         }
 
         if (def.getImageUrl() != null && !def.getImageUrl().isEmpty()) {
@@ -2502,7 +4973,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
         //play audio or video
         if(currentDictionary instanceof Mdict ||
-            currentDictionary instanceof DictTango)
+            currentDictionary instanceof MultiMdx)
             textViewDefinition.setTextIsSelectable(true);
         else
             textViewDefinition.setTextIsSelectable(false);
@@ -2514,7 +4985,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
                         StopPlayingAll();
                         if (!(currentDictionary instanceof Mdict ||
-                                currentDictionary instanceof DictTango)) {
+                                currentDictionary instanceof MultiMdx)) {
                             try {
                                 String readContent =cleanKey(def, mdxEleSelectedMap,true); // = def.getExportElement("摘取例句").replaceAll("</?[\\w\\W].*?>", "");
                                 String finalAudioUrl = PlayAudioManager.getSoundUrlOnline(PopupActivity.this, readContent, def.getAudioUrl());
@@ -2583,7 +5054,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                                         mSurfaceView.setVisibility(View.GONE);
 
                                     mMediaProgress.setVisibility(View.VISIBLE);
-                                    playTts(readContent);
+                                    playTts(readContent, lastPronounceLanguageIndex);
                                     mMediaProgress.postDelayed(new Runnable() {
                                         @Override
                                         public void run() {
@@ -2632,6 +5103,12 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
                         StopPlayingAll();
                         try {
+                            // 点击释义区域：朗读单词的同时，把该卡片的释义保存到历史记录
+                            String cardDef = extractDefinitionText(def);
+                            if (!TextUtils.isEmpty(cardDef) && !TextUtils.isEmpty(mLastSearchedWord)) {
+                                String dictName = currentDictionary != null ? currentDictionary.getDictionaryName() : "";
+                                HistoryUtil.updateWordLookupDefinitionForce(mLastSearchedWord, cardDef, dictName);
+                            }
                             String readContent = cleanKey(def, mdxEleSelectedMap);
                             Trace.i("speaks", readContent);
                             String finalAudioUrl = PlayAudioManager.getSoundUrlOnline(PopupActivity.this, readContent, def.getAudioUrl());
@@ -2701,7 +5178,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                                     mSurfaceView.setVisibility(View.GONE);
 
                                 mMediaProgress.setVisibility(View.VISIBLE);
-                                playTts(readContent);
+                                playTts(readContent, lastPronounceLanguageIndex);
                                 mMediaProgress.postDelayed(new Runnable() {
                                     @Override
                                     public void run() {
@@ -2824,23 +5301,15 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                             //save css
                             if (def.getCssUrl() != null && !def.getCssUrl().isEmpty()) {
                                 String saveFile = settings.getAnkiDroidDir() + def.getCssName();
-                                if(currentDictionary instanceof DictTango) {
-                                    final Request request = new Request(def.getCssUrl(), saveFile);
-//                                Trace.e("cssUrl", def.getCssUrl());
-//                                Trace.e("cssName", saveFile);
-                                    download(request, saveFile);
-                                } else if(currentDictionary instanceof Mdict && !FileUtils.isFileExists(saveFile)) {
-                                    try{
-                                        FileOutputStream fos = new FileOutputStream(saveFile);
-                                        InputStream is = new FileInputStream(def.getCssUrl());
+                                if((currentDictionary instanceof Mdict || currentDictionary instanceof MultiMdx) && !FileUtils.isFileExists(saveFile)) {
+                                    try (InputStream is = new FileInputStream(def.getCssUrl());
+                                         FileOutputStream fos = new FileOutputStream(saveFile)) {
                                         byte[] buffer = new byte[1024];
                                         int byteCount=0;
-                                        while((byteCount=is.read(buffer))!=-1) {//循环从输入流读取 buffer字节
-                                            fos.write(buffer, 0, byteCount);//将读取的输入流写入到输出流
+                                        while((byteCount=is.read(buffer))!=-1) {
+                                            fos.write(buffer, 0, byteCount);
                                         }
                                         fos.flush();
-                                        is.close();
-                                        fos.close();
                                     } catch (Exception e) {
                                         e.printStackTrace();
                                     }
@@ -2850,23 +5319,15 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                             //save js
                             if (def.getJsUrl() != null && !def.getJsUrl().isEmpty()) {
                                 String saveFile = settings.getAnkiDroidDir() + def.getJsName();
-                                if(currentDictionary instanceof DictTango) {
-                                    final Request request = new Request(def.getJsUrl(), saveFile);
-//                                Trace.e("jsUrl", def.getJsUrl());
-//                                Trace.e("jsName", saveFile);
-                                    download(request, saveFile);
-                                } else if(currentDictionary instanceof Mdict && !FileUtils.isFileExists(saveFile)) {
-                                    try{
-                                        FileOutputStream fos = new FileOutputStream(saveFile);
-                                        InputStream is = new FileInputStream(def.getJsUrl());
+                                if((currentDictionary instanceof Mdict || currentDictionary instanceof MultiMdx) && !FileUtils.isFileExists(saveFile)) {
+                                    try (InputStream is = new FileInputStream(def.getJsUrl());
+                                         FileOutputStream fos = new FileOutputStream(saveFile)) {
                                         byte[] buffer = new byte[1024];
                                         int byteCount=0;
-                                        while((byteCount=is.read(buffer))!=-1) {//循环从输入流读取 buffer字节
-                                            fos.write(buffer, 0, byteCount);//将读取的输入流写入到输出流
+                                        while((byteCount=is.read(buffer))!=-1) {
+                                            fos.write(buffer, 0, byteCount);
                                         }
                                         fos.flush();
-                                        is.close();
-                                        fos.close();
                                     } catch (Exception e) {
                                         e.printStackTrace();
                                     }
@@ -2875,32 +5336,19 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
                             //save image
                             if (def.getImageUrl() != null && !def.getImageUrl().isEmpty()) {
-//                                String saveFile = Constant.AUDIO_MEDIA_DIRECTORY + def.getImageName();
-//                                final Request request = new Request(def.getImageUrl(), saveFile);
-//                                download(request, saveFile);
-
-                                if (defImage.getDrawable() != null && true) {
+                                if (defImage.getDrawable() != null) {
                                     BitmapDrawable drawable = (BitmapDrawable) defImage.getDrawable();
                                     Bitmap bm = drawable.getBitmap();
-
-                                    OutputStream fOut = null;
-                                    //Uri outputFileUri;
                                     try {
                                         File root = new File(settings.getAnkiDroidDir());
                                         if (!root.exists()) {
                                             root.mkdirs();
                                         }
-
                                         File sdImageMainDirectory = new File(root, def.getImageName());
-                                        //outputFileUri = Uri.fromFile(sdImageMainDirectory);
-                                        fOut = new FileOutputStream(sdImageMainDirectory);
-                                    } catch (Exception e) {
-
-                                    }
-                                    try {
-                                        bm.compress(Bitmap.CompressFormat.PNG, 100, fOut);
-                                        fOut.flush();
-                                        fOut.close();
+                                        try (OutputStream fOut = new FileOutputStream(sdImageMainDirectory)) {
+                                            bm.compress(Bitmap.CompressFormat.PNG, 100, fOut);
+                                            fOut.flush();
+                                        }
                                     } catch (Exception e) {
                                         e.printStackTrace();
                                     }
@@ -3171,7 +5619,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                                             exportedFieldKey.equals(Constant.DICT_FIELD_SENTENCE_PICKED_DAV_OFFLINE_SOUNDTAG)) {
                                         String text = StringUtil.htmlTagFilter(mTextToProcess);
                                         PronounceManager.SoundInformation infor = PronounceManager.getDictInformationByIndex(pickedSentencePronouceLanguageIndex);
-                                        String SavedAudioFileName = def.getAudioName() + "_ps" + Constant.MP3_SUFFIX;
+                                        String SavedAudioFileName = def.getAudioName() + "_" + Utils.getMd5HexString(text) + Constant.MP3_SUFFIX;
                                         final String finalMediaUrlOnline = PlayAudioManager.getSoundUrlOnline(PopupActivity.this, text, PlayAudioManager.YOUDAO_AUDIO, pickedSentencePronouceLanguageIndex);
                                         final Request request = new Request(finalMediaUrlOnline, settings.getAnkiDroidDir() + SavedAudioFileName);
 
@@ -3216,11 +5664,24 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                                         continue;
                                     }
 
+                                    // MDD🔊 字段：将本次导出中找到的 MDD 音频以 [sound:xxx] 格式写入该字段，
+                                    // 让 Anki 能正确追踪媒体文件，不会标记为 unused
+                                    if (exportedFieldKey.equals(Constant.DICT_FIELD_MDD_AUDIO)) {
+                                        if (!mMddAudioCollector.isEmpty()) {
+                                            StringBuilder sb = new StringBuilder();
+                                            for (String name : mMddAudioCollector) {
+                                                sb.append("[sound:").append(name).append("]");
+                                            }
+                                            String audioTags = sb.toString();
+                                            exportFields[i] += keyArrLength > 1 ? renderText(audioTags, exportedFieldKey, currentDictionary) : audioTags;
+                                        }
+                                        continue;
+                                    }
+
                                     //其他字段
                                     if (def.hasElement(exportedFieldKey)) {
                                         //Constant.DICT_FIELD_DEFINITION 释义
 //                                        if (exportedFieldKey.equals(Constant.DICT_FIELD_DEFINITION)) {
-//                                            //                                            if(currentDictionary instanceof DictTango) {
 //                                            //                                                int min = 0;
 //                                            //                                                int max = textViewDefinition.getText().length();
 //                                            //                                                if (textViewDefinition.isFocused()) {
@@ -3246,14 +5707,104 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //                                            }
 //                                        }
                                         String text = mdxEleSelectedMap.get(exportedFieldKey);
-                                        if(currentDictionary instanceof Mdict && !TextUtils.isEmpty(text)) {
-                                            exportFields[i] += keyArrLength > 1 ? renderText(text, exportedFieldKey, currentDictionary) : text;
+                                        if(!TextUtils.isEmpty(text)) {
+                                            if(exportedFieldKey.contains(Constant.MDX_ADD_TAG)) {
+                                                // 补全资源引用：从完整释义中提取<link>标签补到选中文本前，
+                                                // 确保 processMddContentForAnki 能发现并处理 MDD 资源
+                                                if (currentDictionary instanceof Mdict || currentDictionary instanceof MultiMdx) {
+                                                    String fullDef = def.getExportElement(exportedFieldKey);
+                                                    if (fullDef != null && fullDef.contains("<link")) {
+                                                        StringBuilder pre = new StringBuilder();
+                                                        int idx = 0;
+                                                        while (true) {
+                                                            int start = fullDef.indexOf("<link", idx);
+                                                            if (start < 0) break;
+                                                            int end = fullDef.indexOf(">", start);
+                                                            if (end < 0) break;
+                                                            String linkTag = fullDef.substring(start, end + 1);
+                                                            if (!text.contains(linkTag)) {
+                                                                pre.append(linkTag);
+                                                            }
+                                                            idx = end + 1;
+                                                        }
+                                                        if (pre.length() > 0) {
+                                                            text = pre.toString() + "\n" + text;
+                                                        }
+                                                    }
+                                                }
+                                                if (currentDictionary instanceof Mdict) {
+                                                    com.cy.mdict.Mdict mdictInstance =
+                                                            ((com.mmjang.ankihelper.data.dict.Mdict) currentDictionary).getMDictInstance();
+                                                    if (mdictInstance != null) {
+                                                        text = processMddContentForAnki(text, mdictInstance);
+                                                    }
+                                                } else if (currentDictionary instanceof MultiMdx) {
+                                                    for (int __id : ((MultiMdx) currentDictionary).getMemberDictIds()) {
+                                                        com.cy.mdict.Mdict __mi = getCachedMdictInstance(__id);
+                                                        if (__mi != null) {
+                                                            text = processMddContentForAnki(text, __mi);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            String chunk = keyArrLength > 1 ? renderText(text, exportedFieldKey, currentDictionary) : text;
+                                            if(exportedFieldKey.contains(Constant.MDX_ADD_TAG) && (currentDictionary instanceof Mdict || currentDictionary instanceof MultiMdx)) {
+                                                chunk = wrapMdxContentInShadowDom(chunk, def.getDisplayHtml());
+                                            }
+                                            exportFields[i] += chunk;
                                         }
                                         else if(keyArrLength> 1) {
                                             text = def.getExportElement(exportedFieldKey);
-                                            exportFields[i] += renderText(text, exportedFieldKey, currentDictionary);
+                                            text = convertAiContentToHtmlIfNeeded(text, exportedFieldKey);
+                                            if(exportedFieldKey.contains(Constant.MDX_ADD_TAG)) {
+                                                if (currentDictionary instanceof Mdict) {
+                                                    com.cy.mdict.Mdict mdictInstance =
+                                                            ((com.mmjang.ankihelper.data.dict.Mdict) currentDictionary).getMDictInstance();
+                                                    if (mdictInstance != null) {
+                                                        text = processMddContentForAnki(text, mdictInstance);
+                                                    }
+                                                } else if (currentDictionary instanceof MultiMdx) {
+                                                    for (int __id : ((MultiMdx) currentDictionary).getMemberDictIds()) {
+                                                        com.cy.mdict.Mdict __mi = getCachedMdictInstance(__id);
+                                                        if (__mi != null) {
+                                                            text = processMddContentForAnki(text, __mi);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            String chunk;
+                                            if (currentDictionary instanceof AIDict) {
+                                                chunk = text; // AI 内容始终为 markdown，不需要包裹 div
+                                            } else {
+                                                chunk = renderText(text, exportedFieldKey, currentDictionary);
+                                            }
+                                            if(exportedFieldKey.contains(Constant.MDX_ADD_TAG) && (currentDictionary instanceof Mdict || currentDictionary instanceof MultiMdx)) {
+                                                chunk = wrapMdxContentInShadowDom(chunk, def.getDisplayHtml());
+                                            }
+                                            exportFields[i] += chunk;
                                         } else {
-                                            exportFields[i] += def.getExportElement(exportedFieldKey).replaceAll("\\s{2,}", " ");
+                                            text = def.getExportElement(exportedFieldKey);
+                                            text = convertAiContentToHtmlIfNeeded(text, exportedFieldKey);
+                                            if(exportedFieldKey.contains(Constant.MDX_ADD_TAG)) {
+                                                if (currentDictionary instanceof Mdict) {
+                                                    com.cy.mdict.Mdict mdictInstance =
+                                                            ((com.mmjang.ankihelper.data.dict.Mdict) currentDictionary).getMDictInstance();
+                                                    if (mdictInstance != null) {
+                                                        text = processMddContentForAnki(text, mdictInstance);
+                                                    }
+                                                } else if (currentDictionary instanceof MultiMdx) {
+                                                    for (int __id : ((MultiMdx) currentDictionary).getMemberDictIds()) {
+                                                        com.cy.mdict.Mdict __mi = getCachedMdictInstance(__id);
+                                                        if (__mi != null) {
+                                                            text = processMddContentForAnki(text, __mi);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            if(exportedFieldKey.contains(Constant.MDX_ADD_TAG) && (currentDictionary instanceof Mdict || currentDictionary instanceof MultiMdx)) {
+                                                text = wrapMdxContentInShadowDom(text, def.getDisplayHtml());
+                                            }
+                                            exportFields[i] += text.replaceAll("\\s{2,}", " ");
                                         }
 
                                         continue;
@@ -3261,25 +5812,15 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //                                    exportFields[i] += "";
                                 }
                                 if(keyArrLength > 1 &&
-                                        !(exportFields[i].startsWith("[") && exportFields[i].endsWith("]")) &&
-                                        !StringUtils.isEmpty(exportFields[i])) {
-                                    String begin = "<div class=\"complex\">";
-                                    String end = "</div>";
-
-                                    if(currentDictionary instanceof Mdict && exportedFieldKeys.contains(Constant.MDX_ADD_TAG)) {
-                                        if (!TextUtils.isEmpty(def.getCssName())) {
-                                            begin += String.format("<link rel=\"stylesheet\" type=\"text/css\" href=\"%s\"/>", def.getCssName());
-                                        }
-                                        if (!TextUtils.isEmpty(def.getJsName())) {
-                                            begin += String.format("<script type=\"text/javascript\" src=\"%s\"></script>", def.getJsName());
-                                        }
-                                    }
-                                    exportFields[i] = begin + exportFields[i] + end;
+                                        !StringUtils.isEmpty(exportFields[i]) &&
+                                        !(currentDictionary instanceof AIDict)) {
+                                    exportFields[i] = "<div class=\"anki-export-block complex\">" + exportFields[i] + "</div>";
                                 }
                                 i++;
                             }
 
                             mdxEleSelectedMap.clear();
+                            mMddAudioCollector.clear();
 
                             if (mUpdateNoteId == 0) {
                                 /////////////////
@@ -3318,7 +5859,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                                     //save note add
                                     HistoryUtil.saveNoteAdd("", getBoldSentence(bigBangLayout.getLines()),
                                             currentDictionary.getDictionaryName(),
-                                            textViewDefinition.getText().toString(),
+                                            extractDefinitionText(def),
                                             mTranslatedResult,
                                             mNoteEditedByUser,
                                             mTagEditedByUser.toString()
@@ -3360,7 +5901,10 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                                     //replace
                                     for (int j = 0; j < original.length; j++) {
                                         if (exportFields[j].isEmpty()) {
-                                            exportFields[j] = original[j];
+                                            assert exportFieldsCurrentPlan != null;
+                                            if (!exportFieldsCurrentPlan[j].equals("Remarks")) {
+                                                exportFields[j] = original[j];
+                                            }
                                         }
                                     }
 
@@ -3659,6 +6203,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //                        });
         AlertDialog b = dialogBuilder.create();
         b.show();
+        ColorThemeUtils.applyThemeToDialog(b);
     }
 
 
@@ -3780,6 +6325,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //                        });
         AlertDialog b = dialogBuilder.create();
         b.show();
+        ColorThemeUtils.applyThemeToDialog(b);
     }
 
     private void setupEditTagDialog() {
@@ -3870,6 +6416,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         });
         AlertDialog b = dialogBuilder.create();
         b.show();
+        ColorThemeUtils.applyThemeToDialog(b);
     }
 
     private void initFetch() {
@@ -3960,6 +6507,11 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
     //cancel auto completetextview focus
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_SCROLL) {
+            mStreamUserScrolled = true;
+        }
+
         View v = getCurrentFocus();
         boolean ret = super.dispatchTouchEvent(event);
 
@@ -4118,7 +6670,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
             max = (float) 0.8 * point.x / (float) videoWidth / 2;
         } else {
             max = (float) 0.8 * point.x / (float) videoWidth;
-//            scrollView.fullScroll(ScrollView.FOCUS_DOWN);
+//            scrollView.fullScroll(View.FOCUS_DOWN);
         }
         int nVideoWidth = (int) Math.ceil((float) videoWidth * max);
         int nVideoHeight = (int) Math.ceil((float) videoHeight * max);
@@ -4158,6 +6710,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         isRedrawing = true;
+        outState.putString("savedText", mTextToProcess);
     }
 
     @Override
@@ -4175,6 +6728,27 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                 null, "null");
         }
         fetch.removeListener(fetchListener);
+
+        // Destroy all tracked WebViews to cleanly release native Chromium resources.
+        for (MdxCustomActionWebView wv : mActiveWebViews) {
+            ViewGroup p = (ViewGroup) wv.getParent();
+            if (p != null) p.removeView(wv);
+            wv.removeAllViews();
+            wv.destroy();
+        }
+        mActiveWebViews.clear();
+
+        // 作废 AI 词典查询会话并取消底层 HTTP 请求（只 interrupt 唤不醒 socket 读）
+        abandonAiStreamSession();
+        LLMBackend.cancelStream(mCurrentAiStreamThread[0]);
+        mCurrentAiStreamThread[0] = null;
+
+        // Invalidate any pending AI annotation request and release its thread.
+        resetAiAnnotationState();
+
+        // Remove all pending Handler messages to prevent stale callbacks
+        // from keeping the destroyed Activity alive.
+        mHandler.removeCallbacksAndMessages(null);
         try {
             File preImg = new File(StorageUtils.getIndividualCacheDirectory(PopupActivity.this), settings.get(Settings.SCREENSHOT_NAME, ""));
             if (preImg.exists() && preImg.isFile() && !isRedrawing)
@@ -4190,6 +6764,7 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
     @Override
     protected void onPause() {
         settings.put(Settings.POPUP_DISPLAY_STATE, false);
+        MyApplication.popupInForeground = false;
         super.onPause();
 
     }
@@ -4225,19 +6800,19 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
     private void showTranslateNormal() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            mBtnTranslation.setImageResource(Utils.getResIdFromAttribute(this, R.attr.icon_translate_normal));
+            ColorThemeUtils.setTranslateButtonIcon(mBtnTranslation, R.attr.icon_translate_normal);
         }
     }
 
     private void showTranslateLoading() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            mBtnTranslation.setImageResource(Utils.getResIdFromAttribute(this, R.attr.icon_translate_wait));
+            ColorThemeUtils.setTranslateButtonIcon(mBtnTranslation, R.attr.icon_translate_wait);
         }
     }
 
     private void showTranslateDone() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            mBtnTranslation.setImageResource(Utils.getResIdFromAttribute(this, R.attr.icon_translate_done));
+            ColorThemeUtils.setTranslateButtonIcon(mBtnTranslation, R.attr.icon_translate_done);
         }
     }
 
@@ -4399,7 +6974,12 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //            for (Voice v : ls) {
 //                Trace.i("Voice", v.toString());
 //            }
-            PronounceManager.initTtsVoiceNames(mTts.getVoices());
+            // 全部
+//            PronounceManager.initTtsVoiceNames(mTts.getVoices());
+            // 默认
+            PronounceManager.initDefaultVoicePerLanguageWithPriority(mTts.getVoices());
+            // 全部（发音列表完整列出所有语音）
+            PronounceManager.initAllTtsVoices(mTts.getVoices());
 
 //            populateLanguageSpinner();
 //            changePronounceToSpinner(acTextView.getText().toString());
@@ -4417,6 +6997,17 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 
                 @Override
                 public void onDone(String utteranceId) {
+                    if (utteranceId != null && utteranceId.startsWith("tts_play_")) {
+                        String filePath = ttsPlaybackMap.remove(utteranceId);
+                        if (filePath != null) {
+                            File file = new File(filePath);
+                            if (file.exists()) {
+                                float speed = settings.get(Settings.PRONOUNCE_SPEED, 1.0f);
+                                runOnUiThread(() ->
+                                        PlayAudioManager.playWavFileExo(PopupActivity.this, file.getAbsolutePath(), speed));
+                            }
+                        }
+                    }
                 }
 
                 @Override
@@ -4462,7 +7053,12 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                 result = mTts.setVoice(voice);
             } else {
                 String[] temp = infor.getLangAndCountry();
-                Locale locale = new Locale(temp[0], temp[1]);
+                Locale locale;
+                if (temp.length >= 2 && temp[1] != null && temp[1].matches("[a-zA-Z]{2}")) {
+                    locale = new Locale(temp[0], temp[1]);
+                } else {
+                    locale = new Locale(temp[0]);
+                }
                 result = mTts.setLanguage(locale);
             }
             if (result == TextToSpeech.LANG_MISSING_DATA ||
@@ -4471,23 +7067,37 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
 //                Trace.e("current Locale", infor.getLocale().toString());
                 ToastUtil.show( "暂不支持该语言" + infor.getLocale().toString());
             } else {
-                mTts.setPitch(1.0f);
-                mTts.setSpeechRate(1.0f);
-//                Voice voice = new Voice("", locale, 1, 1, true, null);
-//                mTts.setVoice(voice);
-                mTts.speak(text,
-                        TextToSpeech.QUEUE_FLUSH,
-                        null);
+                float speed = settings.get(Settings.PRONOUNCE_SPEED, 1.0f);
+                if (speed == 1.0f) {
+                    // 1x 无需变速，直接用 mTts 实时朗读
+                    mTts.speak(text, TextToSpeech.QUEUE_FLUSH, null,"ankihelper");
+                } else {
+                    // 非 1x 时合成到文件，再由 MediaPlayer 控制语速播放
+                    mTts.stop();
+
+                    // 清理旧临时文件
+                    File cacheDir = getCacheDir();
+                    File[] oldFiles = cacheDir.listFiles((dir, name) -> name.startsWith("tts_play_") && name.endsWith(".wav"));
+                    if (oldFiles != null) {
+                        for (File f : oldFiles) f.delete();
+                    }
+
+                    String utteranceId = "tts_play_" + System.nanoTime();
+                    File tempFile = new File(cacheDir, utteranceId + ".wav");
+                    ttsPlaybackMap.put(utteranceId, tempFile.getAbsolutePath());
+
+                    mTts.synthesizeToFile(text, null, tempFile, utteranceId);
+                }
             }
         } catch (Exception e) {
             Trace.e("tts speak()", e.getMessage());
         }
     }
 
-    private void playTts(String text) {
-        int lastPronounceLanguageIndex = Settings.getInstance(MyApplication.getContext()).getLastPronounceLanguage();
-        playTts(text, lastPronounceLanguageIndex);
-    }
+//    private void playTts(String text) {
+//        int lastPronounceLanguageIndex = Settings.getInstance(MyApplication.getContext()).getLastPronounceLanguage();
+//        playTts(text, lastPronounceLanguageIndex);
+//    }
 
     private void killTts() {
         if (mTts != null) {
@@ -4541,7 +7151,12 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
                 result = mTts.setVoice(voice);
             } else {
                 String[] temp = infor.getLangAndCountry();
-                Locale locale = new Locale(temp[0], temp[1]);
+                Locale locale;
+                if (temp.length >= 2 && temp[1] != null && temp[1].matches("[a-zA-Z]{2}")) {
+                    locale = new Locale(temp[0], temp[1]);
+                } else {
+                    locale = new Locale(temp[0]);
+                }
                 result = mTts.setLanguage(locale);
             }
             if (result == TextToSpeech.LANG_MISSING_DATA ||
@@ -4631,7 +7246,12 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         if(infor.getSoundSourceType() != PronounceManager.SOUND_SOURCE_TTS) return "";
 
         String[] temp = infor.getLangAndCountry();
-        Locale locale = new Locale(temp[0], temp[1]);
+        Locale locale;
+        if (temp.length >= 2 && temp[1] != null && temp[1].matches("[a-zA-Z]{2}")) {
+            locale = new Locale(temp[0], temp[1]);
+        } else {
+            locale = new Locale(temp[0]);
+        }
         String lang = locale.toString();
         return TextUtils.isEmpty(lang) ? "" :String.format("[anki:tts lang=%s]%s[/anki:tts]", lang, text);
 
@@ -4687,28 +7307,63 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         return StringUtil.htmlTagFilter(content);
     }
 
-//    private void changePronounceToSpinner(String word) {
-//        if(word.isEmpty() || currentDictionary == null)
-//            return;
-//
-//        int type = getTypeCurrentDictionary();
-//        int index = settings.getRestorePronounceSpinnerIndex(Settings.ACTION_CLICK, type, currentDictionary.isExistAudioUrl(), toLoadTTS);
-//        String[] languages = PronounceManager.getAvailablePronounceLanguage(currentDictionary, toLoadTTS);
-//        //根据文字判断语言并切换发音spinner
-//        if (!(currentDictionary.isExistAudioUrl() &&
-//                (pronounceLanguageSpinner.getSelectedItemPosition() == PronounceManager.getDictInformationSize() - 1))) {
-//
-//            if(index == -1 || index >= languages.length -1) {
-//                index = PronounceManager.getSoundInforIndexByList(type);
-//            }
-//            pronounceLanguageSpinner.setSelection(index);
-//            pickedSentencePronouceLanguageIndex = settings.getRestorePronounceSpinnerIndex(Settings.ACTION_LONGCLICK, type, currentDictionary.isExistAudioUrl(), toLoadTTS);;
-//            if(pickedSentencePronouceLanguageIndex == -1 || pickedSentencePronouceLanguageIndex >= languages.length -1) {
-//                pickedSentencePronouceLanguageIndex = PronounceManager.getSoundInforIndexByList(type) != -1 ? PronounceManager.getSoundInforIndexByList(type) : 0;
-//                settings.setRestorePronounceSpinnerIndex(Settings.ACTION_LONGCLICK, pickedSentencePronouceLanguageIndex, type, currentDictionary.isExistAudioUrl(), toLoadTTS);
-//            }
-//        }
-//    }
+    /**
+     * 根据搜索词的语言自动定位发音 spinner（仅对 ALL 型词典生效）。
+     * 不同语种各自记住上一次用户选择的位置，互不干扰。
+     */
+    private void changePronounceToSpinner(String word) {
+        if(word == null || word.isEmpty() || currentDictionary == null)
+            return;
+        // 仅对多语种（ALL）词典自动切换，单语种词典保持用户手动选择
+        if(currentDictionary.getLanguageType() != DictLanguageType.ALL)
+            return;
+
+        int type = getTypeCurrentDictionary(); // ALL|ENG, ALL|ZHO ...
+        int index = settings.getRestorePronounceSpinnerIndex(
+                Settings.ACTION_CLICK, type,
+                currentDictionary.isExistAudioUrl(), toLoadTTS);
+        if(index == -1 || index >= pronounceLanguageSpinner.getCount()) {
+            index = PronounceManager.getSoundInforIndexByList(type);
+        }
+        if(index >= 0 && index < pronounceLanguageSpinner.getCount()) {
+            pronounceLanguageSpinner.setSelection(index);
+        }
+    }
+
+    /**
+     * 根据句子文本(mTextToProcess)自动检测语种，更新句子发音索引。
+     * 仅对 ALL 型词典生效，不同语种各自记忆上一次选择，互不干扰。
+     */
+    private void autoDetectSentencePronounceIndex() {
+        if(currentDictionary == null || currentDictionary.getLanguageType() != DictLanguageType.ALL)
+            return;
+
+        String sentence = StringUtil.stripHtml(mTextToProcess);
+        if(sentence == null || sentence.isEmpty())
+            return;
+
+        int sentenceType = DictLanguageType.getLTIdByWord(sentence);
+        if(sentenceType == DictLanguageType.ALL)
+            return;
+
+        int type = currentDictionary.getLanguageType() | sentenceType; // ALL|ENG, ALL|ZHO ...
+        int index = settings.getRestorePronounceSpinnerIndex(
+                Settings.ACTION_LONGCLICK, type,
+                currentDictionary.isExistAudioUrl(), toLoadTTS);
+        if(index >= 0 && index < PronounceManager.getDictInformationSize()) {
+            pickedSentencePronouceLanguageIndex = index;
+            return;
+        }
+
+        // 没有保存过则按语种自动定位
+        index = PronounceManager.getSoundInforIndexByList(type);
+        if(index >= 0) {
+            pickedSentencePronouceLanguageIndex = index;
+            settings.setRestorePronounceSpinnerIndex(
+                    Settings.ACTION_LONGCLICK, index, type,
+                    currentDictionary.isExistAudioUrl(), toLoadTTS);
+        }
+    }
 
     private int getTypeCurrentDictionary() {
         if (currentDictionary == null) return DictLanguageType.NAN;
@@ -4718,28 +7373,235 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         if(acTextView.getText().toString().isEmpty()) {
             return type;
         }
-        if(currentDictionary instanceof DictTango) {
-            HashMap<String, Boolean> tangoDictCheckerMap = settings.getTangoDictChckerMap(currentOutputPlan.getPlanName());
-            if(!tangoDictCheckerMap.isEmpty()) {
-                int resultType =  DictLanguageType.NAN;
-                for(String dictName : tangoDictCheckerMap.keySet()) {
-                    if(tangoDictCheckerMap.get(dictName) && OutputLocatorPOJO.getOutputlocatorMap().containsKey(dictName)) {
-                        int checkedType = (int) Math.pow(2, OutputLocatorPOJO.getOutputlocatorMap().get(dictName).getLangIndex());
-                        int wordType = DictLanguageType.getLTIdByWord(acTextView.getText().toString());
-                        resultType = checkedType;
-                        if(checkedType == wordType) {
-                            break;
-                        }
-                    }
-                }
-                type = resultType;
-            } else {
+        if(currentDictionary instanceof MultiMdx) {
+            int multiMdxType = currentDictionary.getLanguageType();
+            if(multiMdxType == DictLanguageType.ALL) {
                 type = DictLanguageType.getLTIdByWord(acTextView.getText().toString());
+            } else {
+                type = multiMdxType;
             }
         } else if(currentDictionary.getLanguageType() == DictLanguageType.ALL)
             type = DictLanguageType.getLTIdByWord(acTextView.getText().toString());
 
         return currentDictionary.getLanguageType() | type;
+    }
+
+    // Sound link pattern: <a href="sound://...">...</a>
+    private static final Pattern SOUND_LINK_PATTERN = Pattern.compile(
+            "<a\\s+[^>]*href\\s*=\\s*['\"]?sound://([^\"'\\s>]+)(['\"]?[^>]*>(.*?)</a>)",
+            Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+
+    // Resource patterns: <tag src="...">, <link href="...">, url(...)
+    private static final Pattern RESOURCE_PATTERN = Pattern.compile(
+            "(<(?:img|audio|source|video|script)\\s+[^>]*src\\s*=\\s*['\"]?)([^\"'\\s>]+)(['\"]?)|" +
+            "(<link\\s+[^>]*href\\s*=\\s*['\"]?)([^\"'\\s>]+)(['\"]?)|" +
+            "url\\(\\s*['\"]?([^'\")\\s]+)['\"]?\\s*\\)",
+            Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+
+    /**
+     * Process MDX HTML content for Anki export: extract resources from MDD,
+     * save to Anki media directory, and rewrite paths to hashed filenames.
+     *
+     * Two passes: first sound links, then remaining resources (images, CSS, etc.).
+     * This ensures resources nested inside <a> sound-link tags are also processed.
+     */
+    private String processMddContentForAnki(String html, com.cy.mdict.Mdict mdictInstance) {
+        if (TextUtils.isEmpty(html) || mdictInstance == null) return html;
+
+        // Pass 1: handle sound links
+        String afterSound = replaceSoundLinks(html, mdictInstance);
+        // Pass 2: handle remaining resources (on the result of pass 1)
+        return replaceResources(afterSound, mdictInstance);
+    }
+
+    private String replaceSoundLinks(String html, com.cy.mdict.Mdict mdictInstance) {
+        Matcher m = SOUND_LINK_PATTERN.matcher(html);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            String soundPath = m.group(1);
+            String innerContent = m.group(3);
+            String newFileName = saveMddResourceToAnki(soundPath, mdictInstance);
+            if (newFileName != null) {
+                m.appendReplacement(sb, Matcher.quoteReplacement(
+                        "<a href=\"javascript:new Audio('" + newFileName + "').play()\">"
+                        + innerContent + "</a>"));
+            }
+        }
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
+    private String replaceResources(String html, com.cy.mdict.Mdict mdictInstance) {
+        Matcher m = RESOURCE_PATTERN.matcher(html);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            if (m.group(2) != null) {
+                // Alt 1: <tag src="...">  g1=prefix, g2=srcValue, g3=closingQuote
+                String originalSrc = m.group(2);
+                String lookupSrc = originalSrc.startsWith("sound://") ?
+                        originalSrc.substring("sound://".length()) : originalSrc;
+                String newFileName = saveMddResourceToAnki(lookupSrc, mdictInstance);
+                if (newFileName != null) {
+                    m.appendReplacement(sb, Matcher.quoteReplacement(
+                            m.group(1) + newFileName + m.group(3)));
+                }
+            } else if (m.group(5) != null) {
+                // Alt 2: <link href="...">  g4=prefix, g5=hrefValue, g6=closingQuote
+                String originalHref = m.group(5);
+                if (originalHref.startsWith("http://") || originalHref.startsWith("https://") || originalHref.startsWith("//")) {
+                    continue;
+                }
+                String newFileName = saveMddResourceToAnki(originalHref, mdictInstance);
+                if (newFileName != null) {
+                    m.appendReplacement(sb, Matcher.quoteReplacement(
+                            m.group(4) + newFileName + m.group(6)));
+                }
+            } else if (m.group(7) != null) {
+                // Alt 3: url(...)  g7=resourcePath
+                String resourcePath = m.group(7);
+                if (resourcePath.startsWith("http://") || resourcePath.startsWith("https://") ||
+                        resourcePath.startsWith("//") || resourcePath.startsWith("data:")) {
+                    continue;
+                }
+                String newFileName = saveMddResourceToAnki(resourcePath, mdictInstance);
+                if (newFileName != null) {
+                    m.appendReplacement(sb, Matcher.quoteReplacement("url(" + newFileName + ")"));
+                }
+            }
+        }
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
+    /**
+     * Look up a resource in MDD, save to Anki media dir with hashed filename.
+     * Returns the new filename, or null if not found.
+     */
+    private String saveMddResourceToAnki(String srcPath, com.cy.mdict.Mdict mdictInstance) {
+        if (TextUtils.isEmpty(srcPath) || mdictInstance == null) return null;
+
+        // Extract just the filename part
+        String fileName = srcPath;
+        int lastSep = Math.max(srcPath.lastIndexOf('/'), srcPath.lastIndexOf('\\'));
+        if (lastSep >= 0) {
+            fileName = srcPath.substring(lastSep + 1);
+        }
+
+        // Try key variants to find in MDD
+        String backslashPath = srcPath.replace("/", "\\");
+        String[] variants = {
+            srcPath,
+            "\\" + srcPath,
+            "/" + srcPath,
+            backslashPath,
+            "\\" + backslashPath,
+            "." + srcPath,
+            ".\\" + backslashPath
+        };
+
+        InputStream is = null;
+        String foundKey = null;
+        for (String key : variants) {
+            if (key == null) continue;
+            is = getCachedMddResource(mdictInstance, key);
+            if (is != null) {
+                foundKey = key;
+                break;
+            }
+        }
+
+        // Fallback: try filesystem alongside MDX file
+        if (is == null) {
+            try {
+                File dictFile = mdictInstance.f();
+                if (dictFile != null) {
+                    File resourceFile = new File(dictFile.getParentFile(), srcPath.replace("\\", File.separator).replace("/", File.separator));
+                    if (resourceFile.exists()) {
+                        is = new FileInputStream(resourceFile);
+                        foundKey = resourceFile.getAbsolutePath();
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+
+        if (is == null) return null;
+
+        try {
+            // Short MD5 hash (8 hex chars)
+            MessageDigest md = MessageDigest.getInstance("MD5");
+            byte[] digest = md.digest(foundKey.getBytes("UTF-8"));
+            StringBuilder hashSb = new StringBuilder();
+            for (int i = 0; i < 4; i++) {
+                hashSb.append(String.format("%02x", digest[i] & 0xff));
+            }
+
+            // Split filename and extension
+            String baseName = fileName;
+            String ext = "";
+            int dotIdx = fileName.lastIndexOf('.');
+            if (dotIdx >= 0) {
+                baseName = fileName.substring(0, dotIdx);
+                ext = fileName.substring(dotIdx);
+            }
+
+            String newFileName = baseName + "_" + hashSb.toString() + ext;
+
+            // AnkiDroid may delete unrecognized files (CSS, JS, fonts, etc.)
+            // from collection.media during cleanup. Prefix with _ to protect them.
+            if (!ext.isEmpty()) {
+                String extLower = ext.toLowerCase();
+                boolean isMedia = extLower.equals(".jpg") || extLower.equals(".jpeg") ||
+                        extLower.equals(".png") || extLower.equals(".gif") ||
+                        extLower.equals(".webp") || extLower.equals(".bmp") ||
+                        extLower.equals(".svg") || extLower.equals(".tiff") ||
+                        extLower.equals(".tif") || extLower.equals(".ico") ||
+                        extLower.equals(".mp3") || extLower.equals(".wav") ||
+                        extLower.equals(".ogg") || extLower.equals(".m4a") ||
+                        extLower.equals(".aac") || extLower.equals(".flac") ||
+                        extLower.equals(".wma") || extLower.equals(".opus") ||
+                        extLower.equals(".3gp") ||
+                        extLower.equals(".mp4") || extLower.equals(".mov") ||
+                        extLower.equals(".avi") || extLower.equals(".mkv") ||
+                        extLower.equals(".flv") || extLower.equals(".wmv");
+                if (!isMedia) {
+                    newFileName = "_" + newFileName;
+                }
+            }
+
+            File ankiDir = new File(settings.getAnkiDroidDir());
+            if (!ankiDir.exists()) {
+                ankiDir.mkdirs();
+            }
+            File destFile = new File(ankiDir, newFileName);
+
+            // Only write if not exists (idempotent)
+            if (!destFile.exists()) {
+                try (FileOutputStream fos = new FileOutputStream(destFile)) {
+                    byte[] buf = new byte[4096];
+                    int len;
+                    while ((len = is.read(buf)) != -1) {
+                        fos.write(buf, 0, len);
+                    }
+                }
+            }
+
+            // 收集音频文件名用于 MDD🔊 导出字段
+            if (!ext.isEmpty()) {
+                String extLower = ext.toLowerCase();
+                if (extLower.equals(".mp3") || extLower.equals(".wav") || extLower.equals(".ogg") ||
+                    extLower.equals(".m4a") || extLower.equals(".aac") || extLower.equals(".flac") ||
+                    extLower.equals(".wma") || extLower.equals(".opus") || extLower.equals(".3gp")) {
+                    mMddAudioCollector.add(newFileName);
+                }
+            }
+
+            return newFileName;
+        } catch (Exception e) {
+            Trace.i("mdd_anki_media_error", e.getMessage() != null ? e.getMessage() : "unknown");
+        } finally {
+            try { is.close(); } catch (Exception ignored) {}
+        }
+        return null;
     }
 
     private String renderText(String string, final String exportedFieldKey, IDictionary dictionary) {
@@ -4749,6 +7611,101 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
         } else {
             return Utils.addHtmlTag(string, exportedFieldKey, dictionary);
         }
+    }
+
+    /**
+     * When the "转为纯文本" toggle is OFF and the field is AI content (非关键字),
+     * convert the markdown content to HTML before saving to Anki.
+     */
+    private String convertAiContentToHtmlIfNeeded(String text, String exportedFieldKey) {
+        // AI content is always stored as markdown, never convert to HTML
+        return text;
+    }
+
+    private String wrapMdxContentInShadowDom(String content, String displayHtml) {
+        int hs = displayHtml.indexOf("<head>");
+        int he = displayHtml.indexOf("</head>");
+        StringBuilder wrapped = new StringBuilder();
+        wrapped.append("<div class=\"anki-mdict-scope\">");
+        if (hs >= 0 && he > hs) {
+            String headInner = displayHtml.substring(hs + 6, he)
+                    .replaceAll("(?is)<script[^>]*>.*?</script>", "");
+            int si = 0;
+            while (true) {
+                int ss = headInner.indexOf("<style", si);
+                if (ss < 0) break;
+                int se = headInner.indexOf("</style>", ss);
+                if (se < 0) break;
+                wrapped.append(scopeCssForContainer(
+                        headInner.substring(ss, se + 8), ".anki-mdict-scope"));
+                si = se + 8;
+            }
+        }
+        wrapped.append(content);
+        wrapped.append("</div>");
+        return wrapped.toString();
+    }
+
+    /** Scope all CSS selectors to only apply within the given container selector. */
+    private String scopeCssForContainer(String styleTag, String scope) {
+        int cs = styleTag.indexOf('>') + 1;
+        int ce = styleTag.lastIndexOf('<');
+        if (cs >= ce) return styleTag;
+        String css = styleTag.substring(cs, ce);
+        String scoped = scopeCssSelectors(css, scope);
+        return styleTag.substring(0, cs) + scoped + styleTag.substring(ce);
+    }
+
+    private String scopeCssSelectors(String css, String scope) {
+        StringBuilder sb = new StringBuilder(css.length() + 128);
+        int i = 0, len = css.length();
+        while (i < len) {
+            // skip whitespace
+            while (i < len && css.charAt(i) <= ' ') { sb.append(css.charAt(i)); i++; }
+            if (i >= len) break;
+
+            // @-rules: recursively scope inner content
+            if (css.charAt(i) == '@') {
+                int start = i;
+                while (i < len && css.charAt(i) != '{') i++;
+                if (i >= len) { sb.append(css.substring(start)); break; }
+                sb.append(css, start, i + 1); // includes '{'
+                i++;
+                int depth = 1, innerStart = i;
+                while (i < len && depth > 0) {
+                    if (css.charAt(i) == '{') depth++;
+                    else if (css.charAt(i) == '}') depth--;
+                    i++;
+                }
+                sb.append(scopeCssSelectors(css.substring(innerStart, i - 1), scope)).append('}');
+                continue;
+            }
+
+            // regular rule: scope each selector
+            int brace = css.indexOf('{', i);
+            if (brace < 0) { sb.append(css.substring(i)); break; }
+
+            String[] parts = css.substring(i, brace).split(",");
+            for (int j = 0; j < parts.length; j++) {
+                if (j > 0) sb.append(',');
+                String sel = parts[j].trim();
+                if (!"from".equals(sel) && !"to".equals(sel) && !sel.matches("\\d+%")) {
+                    sb.append(scope).append(' ');
+                }
+                sb.append(sel);
+            }
+
+            int depth = 1;
+            int declStart = brace;
+            i = brace + 1;
+            while (i < len && depth > 0) {
+                if (css.charAt(i) == '{') depth++;
+                else if (css.charAt(i) == '}') depth--;
+                i++;
+            }
+            sb.append(css, declStart, i);
+        }
+        return sb.toString();
     }
 
     private boolean isConnect() {
@@ -4804,4 +7761,38 @@ public class PopupActivity extends AppCompatActivity implements BigBangLayoutWra
             }
         }
     }
+
+    private String getMimeType(String fileName) {
+        int dotIndex = fileName.lastIndexOf('.');
+        if (dotIndex < 0) return "application/octet-stream";
+        String ext = fileName.substring(dotIndex + 1).toLowerCase();
+        switch (ext) {
+            case "png":  return "image/png";
+            case "jpg":
+            case "jpeg": return "image/jpeg";
+            case "gif":  return "image/gif";
+            case "bmp":  return "image/bmp";
+            case "webp": return "image/webp";
+            case "svg":  return "image/svg+xml";
+            case "ico":  return "image/x-icon";
+            case "mp3":  return "audio/mpeg";
+            case "wav":  return "audio/wav";
+            case "ogg":
+            case "oga":  return "audio/ogg";
+            case "mp4":  return "video/mp4";
+            case "webm": return "video/webm";
+            case "css":  return "text/css";
+            case "js":   return "application/javascript";
+            case "json": return "application/json";
+            case "ttf":  return "font/ttf";
+            case "woff": return "font/woff";
+            case "woff2":return "font/woff2";
+            case "eot":  return "application/vnd.ms-fontobject";
+            case "html":
+            case "htm":  return "text/html";
+            case "xml":  return "text/xml";
+            default:     return "application/octet-stream";
+        }
+    }
+
 }

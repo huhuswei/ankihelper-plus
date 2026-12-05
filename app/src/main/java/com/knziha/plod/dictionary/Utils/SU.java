@@ -59,6 +59,7 @@ public class  SU{
 
 
 	public static void Log(Object... o) {
+		if (!debug) return;
 		String msg="fatal_log_mdict : ";
 		if(o!=null)
 			for(int i=0;i<o.length;i++) {

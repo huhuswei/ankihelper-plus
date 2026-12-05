@@ -29,6 +29,8 @@ import java.io.InputStream;
 import java.text.DecimalFormat;
 import java.util.Comparator;
 
+import com.mmjang.ankihelper.util.Trace;
+
 /**
  * @version 2009-07-03
  * @author Peli
@@ -356,15 +358,14 @@ public class FileUtils {
 
     public static String readFile(String filePath) {
         try {
-            InputStream ips;
             File file = new File(filePath);
             if(file.exists()) {
-                ips = new FileInputStream(file.getPath());
-                byte[] data = new byte[ips.available()];
-                ips.read(data);
-                ips.close();
-                String content = new String(data, "UTF-8");
-                return content;
+                try (InputStream ips = new FileInputStream(file.getPath())) {
+                    byte[] data = new byte[ips.available()];
+                    ips.read(data);
+                    String content = new String(data, "UTF-8");
+                    return content;
+                }
             } else {
                 return "";
             }

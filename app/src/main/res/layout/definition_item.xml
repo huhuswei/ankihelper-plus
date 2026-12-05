@@ -18,7 +18,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/definition_card_background"
         android:orientation="horizontal"
+        android:padding="3dp"
         >
         <LinearLayout
             android:orientation="vertical"
@@ -28,12 +30,26 @@
             android:descendantFocusability="blocksDescendants"
             tools:ignore="WebViewLayout">
             <TextView
+                android:id="@+id/textview_ai_annotation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="5dp"
+                android:layout_marginRight="5dp"
+                android:layout_marginTop="5dp"
+                android:ellipsize="end"
+                android:maxLines="4"
+                android:padding="5dp"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
                 android:layout_margin="5dp"
                 android:textIsSelectable="true"
                 android:id="@+id/textview_definition"
                 android:layout_width="match_parent"
                 android:minLines="2"
-                android:textColor="#101010"
+                android:textColor="?android:attr/textColorPrimary"
                 android:layout_height="wrap_content" />
 
             <com.mmjang.ankihelper.ui.popup.MdxCustomActionWebView
@@ -63,15 +79,35 @@
                 android:orientation="vertical">
             <ImageButton
                 android:id="@+id/btn_add_definition"
-                android:layout_width="25dp"
-                android:layout_height="25dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:layout_marginTop="5dp"
                 android:layout_marginBottom="10dp"
-                android:layout_marginLeft="10dp"
-                android:layout_marginRight="8dp"
-                android:padding="10dp"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="4dp"
+                android:padding="2dp"
                 android:background="?attr/icon_add"
                 />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:id="@+id/btn_ai_enhance_large"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+            <TextView
+                android:id="@+id/btn_ai_enhance"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="10dp"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="4dp"
+                android:text="AI"
+                android:textSize="8sp"
+                android:textColor="#FF9800"
+                android:gravity="center"
+                android:background="@drawable/edit_background"/>
             </LinearLayout>
 
 <!--            <ImageButton-->

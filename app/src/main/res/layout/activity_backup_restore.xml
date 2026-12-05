@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/row_export"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp"
+            android:text="@string/str_export_backup"
+            android:textColor="@color/primary_text"
+            android:textSize="16sp" />
+        <View style="@style/Divider" />
+
+        <TextView
+            android:id="@+id/row_import"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp"
+            android:text="@string/str_import_restore"
+            android:textColor="@color/primary_text"
+            android:textSize="16sp" />
+        <View style="@style/Divider" />
+
+        <TextView
+            android:id="@+id/row_auto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp"
+            android:text="@string/str_auto_backup_setting"
+            android:textColor="@color/primary_text"
+            android:textSize="16sp" />
+        <View style="@style/Divider" />
+
+        <TextView
+            android:id="@+id/tv_auto_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingLeft="16dp"
+            android:paddingTop="8dp"
+            android:paddingRight="16dp"
+            android:textColor="@color/secondary_text"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>

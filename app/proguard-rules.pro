@@ -77,6 +77,13 @@
 -keep class me.rosuh.filepicker.**
 -keep class com.jakewharton.threetenabp.**
 -keep class com.tonyodev.fetch2.**
+
+#---------------------------------FC 模拟器---------------------------------
+-keep class com.qizhuo.framework.** { *; }
+-keep class com.qizhuo.fcnes.** { *; }
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
 -keep class com.atilika.kuromoji.**
 -keep class com.danikula.videocache.**
 -keep class org.codehaus.plexus.**
@@ -91,6 +98,15 @@
 # FileDownloader
 -keep class com.liulishuo.filedownloader.** { *; }
 -keep interface com.liulishuo.filedownloader.** { *; }
+
+# ONNX Runtime（历史卡发音评分，native/反射调用，禁止混淆）
+-keep class ai.onnxruntime.** { *; }
+-keep class ai.onnxruntime.extensions.** { *; }
+-dontwarn ai.onnxruntime.**
+
+# sherpa-onnx（JNI 按类名反射查找，禁止混淆）
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-dontwarn com.k2fsa.sherpa.onnx.**
 
 # DownloadItem
 -keep class com.mmjang.ankihelper.util.DownloadItem { *; }
@@ -229,6 +245,14 @@
 # Application classes that will be serialized/deserialized over Gson
 -keep class **.entity.** { *; }
 -keep class **.bean.** { *; }
+-keep class com.mmjang.ankihelper.data.ai.** { *; }
+# 历史卡片预览项组/AI 按钮配置，Gson 持久化到 SharedPreferences，字段名必须稳定
+-keep class com.mmjang.ankihelper.data.history.HistoryActionConfig { *; }
+-keep class com.mmjang.ankihelper.data.history.HistoryPreviewBlockConfig { *; }
+-keep class com.mmjang.ankihelper.data.history.HistoryPreviewGroup { *; }
+# 游戏列表/作弊池，Gson 持久化到 SharedPreferences，字段名必须稳定
+-keep class com.mmjang.ankihelper.ui.history.GameFragment$GameInfo { *; }
+-keep class com.mmjang.ankihelper.ui.history.CheatPool$PoolEntry { *; }
 #----------------------------- 实体类不可混淆 ------------------------------------------
 
 

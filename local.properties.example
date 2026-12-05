@@ -1,0 +1,21 @@
+# 本地配置示例：复制为 local.properties 后按需填写。
+# local.properties 已被 .gitignore 忽略，**切勿**提交到仓库。
+
+# Android SDK 路径
+sdk.dir=/path/to/Android/Sdk
+
+# ---- 发布签名（release / debug 均使用；缺任一项时构建会明确报错）----
+ankihelper.keystore=/path/to/ankihelperKey.jks
+ankihelper.keyAlias=key0
+ankihelper.keyPassword=your_key_password
+ankihelper.storePassword=your_store_password
+
+# ---- 可选：默认第三方凭据 ----
+# 不填时对应字段为空，用户需在 App 设置中自行填写。
+# 也可改用 Gradle 属性（-PYOUDAO_APP_ID=...）或同名环境变量注入。
+# 有道翻译（buildConfigField: BUILD_YOUDAO_APP_ID / BUILD_YOUDAO_APP_KEY）
+# YOUDAO_APP_ID=
+# YOUDAO_APP_KEY=
+# Mathpix OCR（buildConfigField: MATH_PIX_APP_ID / MATH_PIX_APP_KEY）
+# MATH_PIX_APP_ID=
+# MATH_PIX_APP_KEY=

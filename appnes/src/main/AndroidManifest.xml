@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application>
+
+        <activity
+            android:name=".NesGalleryActivity"
+            android:exported="true"
+            android:theme="@style/QzAppTheme.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="nostalgia.nes.GALLERY" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".NesEmulatorActivity"
+            android:theme="@style/QzAppTheme.FullScreen" />
+
+        <activity
+            android:name="com.qizhuo.framework.ui.preferences.GeneralPreferenceActivity"
+            android:exported="false"
+            android:label="@string/general_pref"
+            android:theme="@style/QzPrefTheme">
+            <intent-filter>
+                <action android:name="nostalgia.nes.GENERALPREF" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="com.qizhuo.framework.ui.preferences.KeyboardSettingsActivity"
+            android:exported="false"
+            android:label="@string/key_pref"
+            android:theme="@style/QzPrefTheme">
+            <intent-filter>
+                <action android:name="nostalgia.nes.KEYBOARDPREF" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="com.qizhuo.framework.ui.preferences.TouchControllerSettingsActivity"
+            android:exported="false"
+            android:label="@string/game_pref"
+            android:theme="@style/QzAppTheme.FullScreen">
+            <intent-filter>
+                <action android:name="nostalgia.nes.TOUCHPREF" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="com.qizhuo.framework.ui.preferences.ScreenViewPortSettingsActivity"
+            android:exported="false"
+            android:label="@string/game_pref"
+            android:theme="@style/QzAppTheme.FullScreen">
+            <intent-filter>
+                <action android:name="nostalgia.nes.SCREENPREF" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

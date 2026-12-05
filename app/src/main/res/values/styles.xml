@@ -11,7 +11,13 @@
         <item name="colorAccent">@color/colorAccent</item>
         <item name="color_footer_background">@color/footer_background</item>
         <item name="color_footer_pressed">@color/footer_pressed</item>
+        <item name="card_stroke">@android:color/transparent</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeNoActionBar" parent="AppTheme">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
     </style>
 
 
@@ -25,6 +31,11 @@
         <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
     </style>
 
+    <style name="AppThemePinkNoActionBar" parent="AppThemePink">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
 
     <style name="AppThemeBlue" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
         <!-- Customize your theme here. -->
@@ -34,6 +45,11 @@
         <item name="color_footer_background">@color/footer_background_blue</item>
         <item name="color_footer_pressed">@color/footer_pressed_blue</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeBlueNoActionBar" parent="AppThemeBlue">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
     </style>
 
 
@@ -62,17 +78,18 @@
         <item name="icon_scroll_top">@drawable/icon_scroll_top</item>
         <item name="icon_scroll_bottom">@drawable/icon_scroll_bottom</item>
         <item name="icon_toolbar_share">@drawable/ic_ali_share</item>
-        <item name="icon_translate_normal">@drawable/ic_ali_translate</item>
-        <item name="icon_translate_wait">@drawable/ic_ali_wait</item>
-        <item name="icon_translate_done">@drawable/ic_ali_translate_green</item>
+        <item name="icon_translate_normal">@drawable/icon_translate_normal</item>
+        <item name="icon_translate_wait">@drawable/icon_translate_wait</item>
+        <item name="icon_translate_done">@drawable/icon_translate_done</item>
         <item name="icon_left_arrow">@drawable/ic_ali_arrow_up</item>
         <item name="icon_right_arrow">@drawable/ic_ali_arrow_down</item>
         <item name="icon_note">@drawable/ic_ali_note</item>
         <item name="icon_tag">@drawable/ic_ali_tag</item>
-        <item name="icon_aianki">@drawable/icons8_tesseract</item>
+        <item name="icon_aichat">@drawable/ic_ali_translate</item>
         <item name="icon_copy">@drawable/ic_ali_copy</item>
         <item name="icon_play">@drawable/ic_ali_play</item>
         <item name="icon_set_mdict">@drawable/ic_set_dict</item>
+        <item name="icon_set_aidict">@drawable/icons8_tesseract</item>
         <item name="icon_search">@drawable/ic_ali_search</item>
         <item name="icon_add">@drawable/ic_ali_add</item>
         <item name="icon_add_done">@drawable/ic_ali_add_green</item>
@@ -90,32 +107,33 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowIsFloating">false</item>
         <item name="android:backgroundDimEnabled">false</item>
-        <item name="color_cursor">@drawable/color_cursor_pink</item>
-        <item name="backgroup_cursor">@drawable/backgroup_cursor_pink</item>
+        <item name="color_cursor">@drawable/color_cursor</item>
+        <item name="backgroup_cursor">@drawable/backgroup_cursor</item>
         <item name="button_background_selector">@drawable/selector_pink</item>
         <item name="color_popup_background">@color/popup_background_pink</item>
         <item name="color_footer_background">@color/footer_background_pink</item>
         <item name="color_footer_pressed">@color/footer_pressed_pink</item>
-        <item name="icon_scroll_top">@drawable/icon_scroll_top_pink</item>
-        <item name="icon_scroll_bottom">@drawable/icon_scroll_bottom_pink</item>
-        <item name="icon_toolbar_share">@drawable/ic_ali_share_pink</item>
-        <item name="icon_translate_normal">@drawable/ic_ali_translate_pink</item>
-        <item name="icon_translate_wait">@drawable/ic_ali_wait_pink</item>
-        <item name="icon_translate_done">@drawable/ic_ali_translate_green_pink</item>
-        <item name="icon_left_arrow">@drawable/ic_ali_arrow_up_pink</item>
-        <item name="icon_right_arrow">@drawable/ic_ali_arrow_down_pink</item>
-        <item name="icon_note">@drawable/ic_ali_note_pink</item>
-        <item name="icon_tag">@drawable/ic_ali_tag_pink</item>
-        <item name="icon_aianki">@drawable/icons8_tesseract</item>
-        <item name="icon_copy">@drawable/ic_ali_copy_pink</item>
-        <item name="icon_play">@drawable/ic_ali_play_pink</item>
-        <item name="icon_set_mdict">@drawable/ic_set_dict_pink</item>
-        <item name="icon_search">@drawable/ic_ali_search_pink</item>
-        <item name="icon_add">@drawable/ic_ali_heart</item>
-        <item name="icon_add_done">@drawable/ic_ali_heart_filled</item>
-        <item name="icon_redo">@drawable/ic_redo_pink</item>
-        <item name="icon_undo">@drawable/ic_undo_pink</item>
-        <item name="icon_format">@drawable/ic_format_pink</item>
+        <item name="icon_scroll_top">@drawable/icon_scroll_top</item>
+        <item name="icon_scroll_bottom">@drawable/icon_scroll_bottom</item>
+        <item name="icon_toolbar_share">@drawable/ic_ali_share</item>
+        <item name="icon_translate_normal">@drawable/icon_translate_normal</item>
+        <item name="icon_translate_wait">@drawable/icon_translate_wait</item>
+        <item name="icon_translate_done">@drawable/icon_translate_done</item>
+        <item name="icon_left_arrow">@drawable/ic_ali_arrow_up</item>
+        <item name="icon_right_arrow">@drawable/ic_ali_arrow_down</item>
+        <item name="icon_note">@drawable/ic_ali_note</item>
+        <item name="icon_tag">@drawable/ic_ali_tag</item>
+        <item name="icon_aichat">@drawable/ic_ali_translate</item>
+        <item name="icon_copy">@drawable/ic_ali_copy</item>
+        <item name="icon_play">@drawable/ic_ali_play</item>
+        <item name="icon_set_mdict">@drawable/ic_set_dict</item>
+        <item name="icon_set_aidict">@drawable/icons8_tesseract</item>
+        <item name="icon_search">@drawable/ic_ali_search</item>
+        <item name="icon_add">@drawable/ic_ali_add</item>
+        <item name="icon_add_done">@drawable/ic_ali_add_green</item>
+        <item name="icon_redo">@drawable/ic_redo</item>
+        <item name="icon_undo">@drawable/ic_undo</item>
+        <item name="icon_format">@drawable/ic_format</item>
         <item name="windowNoTitle">true</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
     </style>
@@ -127,8 +145,8 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowIsFloating">false</item>
         <item name="android:backgroundDimEnabled">false</item>
-        <item name="color_cursor">@drawable/color_cursor_blue</item>
-        <item name="backgroup_cursor">@drawable/backgroup_cursor_blue</item>
+        <item name="color_cursor">@drawable/color_cursor</item>
+        <item name="backgroup_cursor">@drawable/backgroup_cursor</item>
         <item name="button_background_selector">@drawable/selector_blue</item>
         <item name="color_popup_background">@color/popup_background_blue</item>
         <item name="color_footer_background">@color/footer_background_blue</item>
@@ -136,23 +154,24 @@
         <item name="icon_scroll_top">@drawable/icon_scroll_top</item>
         <item name="icon_scroll_bottom">@drawable/icon_scroll_bottom</item>
         <item name="icon_toolbar_share">@drawable/ic_ali_share</item>
-        <item name="icon_translate_normal">@drawable/ic_ali_translate</item>
-        <item name="icon_translate_wait">@drawable/ic_ali_wait</item>
-        <item name="icon_translate_done">@drawable/ic_ali_translate_green_blue</item>
+        <item name="icon_translate_normal">@drawable/icon_translate_normal</item>
+        <item name="icon_translate_wait">@drawable/icon_translate_wait</item>
+        <item name="icon_translate_done">@drawable/icon_translate_done</item>
         <item name="icon_left_arrow">@drawable/ic_ali_arrow_up</item>
         <item name="icon_right_arrow">@drawable/ic_ali_arrow_down</item>
         <item name="icon_note">@drawable/ic_ali_note</item>
         <item name="icon_tag">@drawable/ic_ali_tag</item>
-        <item name="icon_aianki">@drawable/icons8_tesseract</item>
+        <item name="icon_aichat">@drawable/ic_ali_translate</item>
         <item name="icon_copy">@drawable/ic_ali_copy</item>
         <item name="icon_play">@drawable/ic_ali_play</item>
-        <item name="icon_set_mdict">@drawable/ic_set_dict_blue</item>
+        <item name="icon_set_mdict">@drawable/ic_set_dict</item>
+        <item name="icon_set_aidict">@drawable/icons8_tesseract</item>
         <item name="icon_search">@drawable/ic_ali_search</item>
         <item name="icon_add">@drawable/ic_ali_add</item>
-        <item name="icon_add_done">@drawable/ic_ali_add_blue</item>
-        <item name="icon_redo">@drawable/ic_redo_blue</item>
-        <item name="icon_undo">@drawable/ic_undo_blue</item>
-        <item name="icon_format">@drawable/ic_format_blue</item>
+        <item name="icon_add_done">@drawable/ic_ali_add_green</item>
+        <item name="icon_redo">@drawable/ic_redo</item>
+        <item name="icon_undo">@drawable/ic_undo</item>
+        <item name="icon_format">@drawable/ic_format</item>
         <item name="windowNoTitle">true</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
     </style>
@@ -164,6 +183,16 @@
         <item name="android:background">@color/divider</item>
     </style>
 
+    <!-- 设置页分区标题 -->
+    <style name="SettingsSectionLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <!--Android File Picker theme of DIY-->
     <style name="CustomDicTheme" parent="AppTheme">
         <item name="icon_custom_dict">@drawable/ic_set_dict</item>
@@ -171,13 +200,13 @@
     </style>
 
     <style name="CustomDicThemePink" parent="AppThemePink">
-        <item name="icon_custom_dict">@drawable/ic_set_dict_pink</item>
+        <item name="icon_custom_dict">@drawable/ic_set_dict</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
         <!--<item name="android:windowTranslucentStatus">true</item>-->
     </style>
 
     <style name="CustomDicThemeBlue" parent="AppThemeBlue">
-        <item name="icon_custom_dict">@drawable/ic_set_dict_blue</item>
+        <item name="icon_custom_dict">@drawable/ic_set_dict</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
         <!--<item name="android:windowTranslucentStatus">true</item>-->
     </style>
@@ -329,9 +358,9 @@ B退出，A显示，则此时A执行动画3（android:activityCloseEnterAnimatio
         <item name="android:windowBackground">@drawable/bigbang_activity_window_bg</item>
         <item name="listPreferredItemPaddingLeft">0dp</item>
         <item name="listPreferredItemPaddingRight">0dp</item>
-        <item name="icon_redo">@drawable/ic_redo_pink</item>
-        <item name="icon_undo">@drawable/ic_undo_pink</item>
-        <item name="icon_format">@drawable/ic_format_pink</item>
+        <item name="icon_redo">@drawable/ic_redo</item>
+        <item name="icon_undo">@drawable/ic_undo</item>
+        <item name="icon_format">@drawable/ic_format</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
     </style>
 
@@ -349,9 +378,840 @@ B退出，A显示，则此时A执行动画3（android:activityCloseEnterAnimatio
         <item name="android:windowBackground">@drawable/bigbang_activity_window_bg</item>
         <item name="listPreferredItemPaddingLeft">0dp</item>
         <item name="listPreferredItemPaddingRight">0dp</item>
-        <item name="icon_redo">@drawable/ic_redo_blue</item>
-        <item name="icon_undo">@drawable/ic_undo_blue</item>
-        <item name="icon_format">@drawable/ic_format_blue</item>
+        <item name="icon_redo">@drawable/ic_redo</item>
+        <item name="icon_undo">@drawable/ic_undo</item>
+        <item name="icon_format">@drawable/ic_format</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== Red theme ===== -->
+    <style name="AppThemeRed" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryRed</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkRed</item>
+        <item name="colorAccent">@color/colorAccentRed</item>
+        <item name="color_footer_background">@color/footer_background_red</item>
+        <item name="color_footer_pressed">@color/footer_pressed_red</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeRedNoActionBar" parent="AppThemeRed">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentRed" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryRed</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkRed</item>
+        <item name="colorAccent">@color/colorAccentRed</item>
+        <item name="button_background_selector">@drawable/selector_red</item>
+        <item name="color_popup_background">@color/popup_background_red</item>
+        <item name="color_footer_background">@color/footer_background_red</item>
+        <item name="color_footer_pressed">@color/footer_pressed_red</item>
+    </style>
+
+    <style name="BigBangThemeRed" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryRed</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkRed</item>
+        <item name="colorAccent">@color/colorAccentRed</item>
+        <item name="color_popup_background">@color/popup_background_red</item>
+        <item name="color_footer_pressed">@color/footer_pressed_red</item>
+        <item name="color_btn_down">@color/btn_down_red</item>
+    </style>
+
+    <style name="ScreenCaptureThemeRed" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryRed</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkRed</item>
+        <item name="colorAccent">@color/colorAccentRed</item>
+    </style>
+
+    <style name="CustomDicThemeRed" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryRed</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkRed</item>
+        <item name="colorAccent">@color/colorAccentRed</item>
+        <item name="color_footer_background">@color/footer_background_red</item>
+        <item name="color_footer_pressed">@color/footer_pressed_red</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeRed" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryRed</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkRed</item>
+        <item name="colorAccent">@color/colorAccentRed</item>
+        <item name="android:textColor">@color/textColorRed</item>
+        <item name="android:textColorPrimary">@color/textColorRed</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== Orange theme ===== -->
+    <style name="AppThemeOrange" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkOrange</item>
+        <item name="colorAccent">@color/colorAccentOrange</item>
+        <item name="color_footer_background">@color/footer_background_orange</item>
+        <item name="color_footer_pressed">@color/footer_pressed_orange</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeOrangeNoActionBar" parent="AppThemeOrange">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentOrange" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkOrange</item>
+        <item name="colorAccent">@color/colorAccentOrange</item>
+        <item name="button_background_selector">@drawable/selector_orange</item>
+        <item name="color_popup_background">@color/popup_background_orange</item>
+        <item name="color_footer_background">@color/footer_background_orange</item>
+        <item name="color_footer_pressed">@color/footer_pressed_orange</item>
+    </style>
+
+    <style name="BigBangThemeOrange" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkOrange</item>
+        <item name="colorAccent">@color/colorAccentOrange</item>
+        <item name="color_popup_background">@color/popup_background_orange</item>
+        <item name="color_footer_pressed">@color/footer_pressed_orange</item>
+        <item name="color_btn_down">@color/btn_down_orange</item>
+    </style>
+
+    <style name="ScreenCaptureThemeOrange" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkOrange</item>
+        <item name="colorAccent">@color/colorAccentOrange</item>
+    </style>
+
+    <style name="CustomDicThemeOrange" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkOrange</item>
+        <item name="colorAccent">@color/colorAccentOrange</item>
+        <item name="color_footer_background">@color/footer_background_orange</item>
+        <item name="color_footer_pressed">@color/footer_pressed_orange</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeOrange" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkOrange</item>
+        <item name="colorAccent">@color/colorAccentOrange</item>
+        <item name="android:textColor">@color/textColorOrange</item>
+        <item name="android:textColorPrimary">@color/textColorOrange</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== Teal theme ===== -->
+    <style name="AppThemeTeal" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryTeal</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkTeal</item>
+        <item name="colorAccent">@color/colorAccentTeal</item>
+        <item name="color_footer_background">@color/footer_background_teal</item>
+        <item name="color_footer_pressed">@color/footer_pressed_teal</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeTealNoActionBar" parent="AppThemeTeal">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentTeal" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryTeal</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkTeal</item>
+        <item name="colorAccent">@color/colorAccentTeal</item>
+        <item name="button_background_selector">@drawable/selector_teal</item>
+        <item name="color_popup_background">@color/popup_background_teal</item>
+        <item name="color_footer_background">@color/footer_background_teal</item>
+        <item name="color_footer_pressed">@color/footer_pressed_teal</item>
+    </style>
+
+    <style name="BigBangThemeTeal" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryTeal</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkTeal</item>
+        <item name="colorAccent">@color/colorAccentTeal</item>
+        <item name="color_popup_background">@color/popup_background_teal</item>
+        <item name="color_footer_pressed">@color/footer_pressed_teal</item>
+        <item name="color_btn_down">@color/btn_down_teal</item>
+    </style>
+
+    <style name="ScreenCaptureThemeTeal" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryTeal</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkTeal</item>
+        <item name="colorAccent">@color/colorAccentTeal</item>
+    </style>
+
+    <style name="CustomDicThemeTeal" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryTeal</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkTeal</item>
+        <item name="colorAccent">@color/colorAccentTeal</item>
+        <item name="color_footer_background">@color/footer_background_teal</item>
+        <item name="color_footer_pressed">@color/footer_pressed_teal</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeTeal" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryTeal</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkTeal</item>
+        <item name="colorAccent">@color/colorAccentTeal</item>
+        <item name="android:textColor">@color/textColorTeal</item>
+        <item name="android:textColorPrimary">@color/textColorTeal</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== Indigo theme ===== -->
+    <style name="AppThemeIndigo" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryIndigo</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkIndigo</item>
+        <item name="colorAccent">@color/colorAccentIndigo</item>
+        <item name="color_footer_background">@color/footer_background_indigo</item>
+        <item name="color_footer_pressed">@color/footer_pressed_indigo</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeIndigoNoActionBar" parent="AppThemeIndigo">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentIndigo" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryIndigo</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkIndigo</item>
+        <item name="colorAccent">@color/colorAccentIndigo</item>
+        <item name="button_background_selector">@drawable/selector_indigo</item>
+        <item name="color_popup_background">@color/popup_background_indigo</item>
+        <item name="color_footer_background">@color/footer_background_indigo</item>
+        <item name="color_footer_pressed">@color/footer_pressed_indigo</item>
+    </style>
+
+    <style name="BigBangThemeIndigo" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryIndigo</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkIndigo</item>
+        <item name="colorAccent">@color/colorAccentIndigo</item>
+        <item name="color_popup_background">@color/popup_background_indigo</item>
+        <item name="color_footer_pressed">@color/footer_pressed_indigo</item>
+        <item name="color_btn_down">@color/btn_down_indigo</item>
+    </style>
+
+    <style name="ScreenCaptureThemeIndigo" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryIndigo</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkIndigo</item>
+        <item name="colorAccent">@color/colorAccentIndigo</item>
+    </style>
+
+    <style name="CustomDicThemeIndigo" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryIndigo</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkIndigo</item>
+        <item name="colorAccent">@color/colorAccentIndigo</item>
+        <item name="color_footer_background">@color/footer_background_indigo</item>
+        <item name="color_footer_pressed">@color/footer_pressed_indigo</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeIndigo" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryIndigo</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkIndigo</item>
+        <item name="colorAccent">@color/colorAccentIndigo</item>
+        <item name="android:textColor">@color/textColorIndigo</item>
+        <item name="android:textColorPrimary">@color/textColorIndigo</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== Purple theme ===== -->
+    <style name="AppThemePurple" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryPurple</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkPurple</item>
+        <item name="colorAccent">@color/colorAccentPurple</item>
+        <item name="color_footer_background">@color/footer_background_purple</item>
+        <item name="color_footer_pressed">@color/footer_pressed_purple</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemePurpleNoActionBar" parent="AppThemePurple">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentPurple" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryPurple</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkPurple</item>
+        <item name="colorAccent">@color/colorAccentPurple</item>
+        <item name="button_background_selector">@drawable/selector_purple</item>
+        <item name="color_popup_background">@color/popup_background_purple</item>
+        <item name="color_footer_background">@color/footer_background_purple</item>
+        <item name="color_footer_pressed">@color/footer_pressed_purple</item>
+    </style>
+
+    <style name="BigBangThemePurple" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryPurple</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkPurple</item>
+        <item name="colorAccent">@color/colorAccentPurple</item>
+        <item name="color_popup_background">@color/popup_background_purple</item>
+        <item name="color_footer_pressed">@color/footer_pressed_purple</item>
+        <item name="color_btn_down">@color/btn_down_purple</item>
+    </style>
+
+    <style name="ScreenCaptureThemePurple" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryPurple</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkPurple</item>
+        <item name="colorAccent">@color/colorAccentPurple</item>
+    </style>
+
+    <style name="CustomDicThemePurple" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryPurple</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkPurple</item>
+        <item name="colorAccent">@color/colorAccentPurple</item>
+        <item name="color_footer_background">@color/footer_background_purple</item>
+        <item name="color_footer_pressed">@color/footer_pressed_purple</item>
+    </style>
+
+    <style name="AndroidFilePickerThemePurple" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryPurple</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkPurple</item>
+        <item name="colorAccent">@color/colorAccentPurple</item>
+        <item name="android:textColor">@color/textColorPurple</item>
+        <item name="android:textColorPrimary">@color/textColorPurple</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== Cyan theme ===== -->
+    <style name="AppThemeCyan" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryCyan</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkCyan</item>
+        <item name="colorAccent">@color/colorAccentCyan</item>
+        <item name="color_footer_background">@color/footer_background_cyan</item>
+        <item name="color_footer_pressed">@color/footer_pressed_cyan</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeCyanNoActionBar" parent="AppThemeCyan">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentCyan" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryCyan</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkCyan</item>
+        <item name="colorAccent">@color/colorAccentCyan</item>
+        <item name="button_background_selector">@drawable/selector_cyan</item>
+        <item name="color_popup_background">@color/popup_background_cyan</item>
+        <item name="color_footer_background">@color/footer_background_cyan</item>
+        <item name="color_footer_pressed">@color/footer_pressed_cyan</item>
+    </style>
+
+    <style name="BigBangThemeCyan" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryCyan</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkCyan</item>
+        <item name="colorAccent">@color/colorAccentCyan</item>
+        <item name="color_popup_background">@color/popup_background_cyan</item>
+        <item name="color_footer_pressed">@color/footer_pressed_cyan</item>
+        <item name="color_btn_down">@color/btn_down_cyan</item>
+    </style>
+
+    <style name="ScreenCaptureThemeCyan" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryCyan</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkCyan</item>
+        <item name="colorAccent">@color/colorAccentCyan</item>
+    </style>
+
+    <style name="CustomDicThemeCyan" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryCyan</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkCyan</item>
+        <item name="colorAccent">@color/colorAccentCyan</item>
+        <item name="color_footer_background">@color/footer_background_cyan</item>
+        <item name="color_footer_pressed">@color/footer_pressed_cyan</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeCyan" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryCyan</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkCyan</item>
+        <item name="colorAccent">@color/colorAccentCyan</item>
+        <item name="android:textColor">@color/textColorCyan</item>
+        <item name="android:textColorPrimary">@color/textColorCyan</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== LightBlue theme ===== -->
+    <style name="AppThemeLightBlue" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryLightBlue</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightBlue</item>
+        <item name="colorAccent">@color/colorAccentLightBlue</item>
+        <item name="color_footer_background">@color/footer_background_lightblue</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lightblue</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeLightBlueNoActionBar" parent="AppThemeLightBlue">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentLightBlue" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryLightBlue</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightBlue</item>
+        <item name="colorAccent">@color/colorAccentLightBlue</item>
+        <item name="button_background_selector">@drawable/selector_lightblue</item>
+        <item name="color_popup_background">@color/popup_background_lightblue</item>
+        <item name="color_footer_background">@color/footer_background_lightblue</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lightblue</item>
+    </style>
+
+    <style name="BigBangThemeLightBlue" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryLightBlue</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightBlue</item>
+        <item name="colorAccent">@color/colorAccentLightBlue</item>
+        <item name="color_popup_background">@color/popup_background_lightblue</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lightblue</item>
+        <item name="color_btn_down">@color/btn_down_lightblue</item>
+    </style>
+
+    <style name="ScreenCaptureThemeLightBlue" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryLightBlue</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightBlue</item>
+        <item name="colorAccent">@color/colorAccentLightBlue</item>
+    </style>
+
+    <style name="CustomDicThemeLightBlue" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryLightBlue</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightBlue</item>
+        <item name="colorAccent">@color/colorAccentLightBlue</item>
+        <item name="color_footer_background">@color/footer_background_lightblue</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lightblue</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeLightBlue" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryLightBlue</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightBlue</item>
+        <item name="colorAccent">@color/colorAccentLightBlue</item>
+        <item name="android:textColor">@color/textColorLightBlue</item>
+        <item name="android:textColorPrimary">@color/textColorLightBlue</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== Amber theme ===== -->
+    <style name="AppThemeAmber" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryAmber</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkAmber</item>
+        <item name="colorAccent">@color/colorAccentAmber</item>
+        <item name="color_footer_background">@color/footer_background_amber</item>
+        <item name="color_footer_pressed">@color/footer_pressed_amber</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeAmberNoActionBar" parent="AppThemeAmber">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentAmber" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryAmber</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkAmber</item>
+        <item name="colorAccent">@color/colorAccentAmber</item>
+        <item name="button_background_selector">@drawable/selector_amber</item>
+        <item name="color_popup_background">@color/popup_background_amber</item>
+        <item name="color_footer_background">@color/footer_background_amber</item>
+        <item name="color_footer_pressed">@color/footer_pressed_amber</item>
+    </style>
+
+    <style name="BigBangThemeAmber" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryAmber</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkAmber</item>
+        <item name="colorAccent">@color/colorAccentAmber</item>
+        <item name="color_popup_background">@color/popup_background_amber</item>
+        <item name="color_footer_pressed">@color/footer_pressed_amber</item>
+        <item name="color_btn_down">@color/btn_down_amber</item>
+    </style>
+
+    <style name="ScreenCaptureThemeAmber" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryAmber</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkAmber</item>
+        <item name="colorAccent">@color/colorAccentAmber</item>
+    </style>
+
+    <style name="CustomDicThemeAmber" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryAmber</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkAmber</item>
+        <item name="colorAccent">@color/colorAccentAmber</item>
+        <item name="color_footer_background">@color/footer_background_amber</item>
+        <item name="color_footer_pressed">@color/footer_pressed_amber</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeAmber" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryAmber</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkAmber</item>
+        <item name="colorAccent">@color/colorAccentAmber</item>
+        <item name="android:textColor">@color/textColorAmber</item>
+        <item name="android:textColorPrimary">@color/textColorAmber</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== Lime theme ===== -->
+    <style name="AppThemeLime" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryLime</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLime</item>
+        <item name="colorAccent">@color/colorAccentLime</item>
+        <item name="color_footer_background">@color/footer_background_lime</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lime</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeLimeNoActionBar" parent="AppThemeLime">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentLime" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryLime</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLime</item>
+        <item name="colorAccent">@color/colorAccentLime</item>
+        <item name="button_background_selector">@drawable/selector_lime</item>
+        <item name="color_popup_background">@color/popup_background_lime</item>
+        <item name="color_footer_background">@color/footer_background_lime</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lime</item>
+    </style>
+
+    <style name="BigBangThemeLime" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryLime</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLime</item>
+        <item name="colorAccent">@color/colorAccentLime</item>
+        <item name="color_popup_background">@color/popup_background_lime</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lime</item>
+        <item name="color_btn_down">@color/btn_down_lime</item>
+    </style>
+
+    <style name="ScreenCaptureThemeLime" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryLime</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLime</item>
+        <item name="colorAccent">@color/colorAccentLime</item>
+    </style>
+
+    <style name="CustomDicThemeLime" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryLime</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLime</item>
+        <item name="colorAccent">@color/colorAccentLime</item>
+        <item name="color_footer_background">@color/footer_background_lime</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lime</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeLime" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryLime</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLime</item>
+        <item name="colorAccent">@color/colorAccentLime</item>
+        <item name="android:textColor">@color/textColorLime</item>
+        <item name="android:textColorPrimary">@color/textColorLime</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== DeepOrange theme ===== -->
+    <style name="AppThemeDeepOrange" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryDeepOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkDeepOrange</item>
+        <item name="colorAccent">@color/colorAccentDeepOrange</item>
+        <item name="color_footer_background">@color/footer_background_deeporange</item>
+        <item name="color_footer_pressed">@color/footer_pressed_deeporange</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeDeepOrangeNoActionBar" parent="AppThemeDeepOrange">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentDeepOrange" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryDeepOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkDeepOrange</item>
+        <item name="colorAccent">@color/colorAccentDeepOrange</item>
+        <item name="button_background_selector">@drawable/selector_deeporange</item>
+        <item name="color_popup_background">@color/popup_background_deeporange</item>
+        <item name="color_footer_background">@color/footer_background_deeporange</item>
+        <item name="color_footer_pressed">@color/footer_pressed_deeporange</item>
+    </style>
+
+    <style name="BigBangThemeDeepOrange" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryDeepOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkDeepOrange</item>
+        <item name="colorAccent">@color/colorAccentDeepOrange</item>
+        <item name="color_popup_background">@color/popup_background_deeporange</item>
+        <item name="color_footer_pressed">@color/footer_pressed_deeporange</item>
+        <item name="color_btn_down">@color/btn_down_deeporange</item>
+    </style>
+
+    <style name="ScreenCaptureThemeDeepOrange" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryDeepOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkDeepOrange</item>
+        <item name="colorAccent">@color/colorAccentDeepOrange</item>
+    </style>
+
+    <style name="CustomDicThemeDeepOrange" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryDeepOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkDeepOrange</item>
+        <item name="colorAccent">@color/colorAccentDeepOrange</item>
+        <item name="color_footer_background">@color/footer_background_deeporange</item>
+        <item name="color_footer_pressed">@color/footer_pressed_deeporange</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeDeepOrange" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryDeepOrange</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkDeepOrange</item>
+        <item name="colorAccent">@color/colorAccentDeepOrange</item>
+        <item name="android:textColor">@color/textColorDeepOrange</item>
+        <item name="android:textColorPrimary">@color/textColorDeepOrange</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== Brown theme ===== -->
+    <style name="AppThemeBrown" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryBrown</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBrown</item>
+        <item name="colorAccent">@color/colorAccentBrown</item>
+        <item name="color_footer_background">@color/footer_background_brown</item>
+        <item name="color_footer_pressed">@color/footer_pressed_brown</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeBrownNoActionBar" parent="AppThemeBrown">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentBrown" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryBrown</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBrown</item>
+        <item name="colorAccent">@color/colorAccentBrown</item>
+        <item name="button_background_selector">@drawable/selector_brown</item>
+        <item name="color_popup_background">@color/popup_background_brown</item>
+        <item name="color_footer_background">@color/footer_background_brown</item>
+        <item name="color_footer_pressed">@color/footer_pressed_brown</item>
+    </style>
+
+    <style name="BigBangThemeBrown" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryBrown</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBrown</item>
+        <item name="colorAccent">@color/colorAccentBrown</item>
+        <item name="color_popup_background">@color/popup_background_brown</item>
+        <item name="color_footer_pressed">@color/footer_pressed_brown</item>
+        <item name="color_btn_down">@color/btn_down_brown</item>
+    </style>
+
+    <style name="ScreenCaptureThemeBrown" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryBrown</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBrown</item>
+        <item name="colorAccent">@color/colorAccentBrown</item>
+    </style>
+
+    <style name="CustomDicThemeBrown" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryBrown</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBrown</item>
+        <item name="colorAccent">@color/colorAccentBrown</item>
+        <item name="color_footer_background">@color/footer_background_brown</item>
+        <item name="color_footer_pressed">@color/footer_pressed_brown</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeBrown" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryBrown</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBrown</item>
+        <item name="colorAccent">@color/colorAccentBrown</item>
+        <item name="android:textColor">@color/textColorBrown</item>
+        <item name="android:textColorPrimary">@color/textColorBrown</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== BlueGrey theme ===== -->
+    <style name="AppThemeBlueGrey" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryBlueGrey</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBlueGrey</item>
+        <item name="colorAccent">@color/colorAccentBlueGrey</item>
+        <item name="color_footer_background">@color/footer_background_bluegrey</item>
+        <item name="color_footer_pressed">@color/footer_pressed_bluegrey</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeBlueGreyNoActionBar" parent="AppThemeBlueGrey">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentBlueGrey" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryBlueGrey</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBlueGrey</item>
+        <item name="colorAccent">@color/colorAccentBlueGrey</item>
+        <item name="button_background_selector">@drawable/selector_bluegrey</item>
+        <item name="color_popup_background">@color/popup_background_bluegrey</item>
+        <item name="color_footer_background">@color/footer_background_bluegrey</item>
+        <item name="color_footer_pressed">@color/footer_pressed_bluegrey</item>
+    </style>
+
+    <style name="BigBangThemeBlueGrey" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryBlueGrey</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBlueGrey</item>
+        <item name="colorAccent">@color/colorAccentBlueGrey</item>
+        <item name="color_popup_background">@color/popup_background_bluegrey</item>
+        <item name="color_footer_pressed">@color/footer_pressed_bluegrey</item>
+        <item name="color_btn_down">@color/btn_down_bluegrey</item>
+    </style>
+
+    <style name="ScreenCaptureThemeBlueGrey" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryBlueGrey</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBlueGrey</item>
+        <item name="colorAccent">@color/colorAccentBlueGrey</item>
+    </style>
+
+    <style name="CustomDicThemeBlueGrey" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryBlueGrey</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBlueGrey</item>
+        <item name="colorAccent">@color/colorAccentBlueGrey</item>
+        <item name="color_footer_background">@color/footer_background_bluegrey</item>
+        <item name="color_footer_pressed">@color/footer_pressed_bluegrey</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeBlueGrey" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryBlueGrey</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkBlueGrey</item>
+        <item name="colorAccent">@color/colorAccentBlueGrey</item>
+        <item name="android:textColor">@color/textColorBlueGrey</item>
+        <item name="android:textColorPrimary">@color/textColorBlueGrey</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== LightGreen theme ===== -->
+    <style name="AppThemeLightGreen" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryLightGreen</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightGreen</item>
+        <item name="colorAccent">@color/colorAccentLightGreen</item>
+        <item name="color_footer_background">@color/footer_background_lightgreen</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lightgreen</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeLightGreenNoActionBar" parent="AppThemeLightGreen">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentLightGreen" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryLightGreen</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightGreen</item>
+        <item name="colorAccent">@color/colorAccentLightGreen</item>
+        <item name="button_background_selector">@drawable/selector_lightgreen</item>
+        <item name="color_popup_background">@color/popup_background_lightgreen</item>
+        <item name="color_footer_background">@color/footer_background_lightgreen</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lightgreen</item>
+    </style>
+
+    <style name="BigBangThemeLightGreen" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryLightGreen</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightGreen</item>
+        <item name="colorAccent">@color/colorAccentLightGreen</item>
+        <item name="color_popup_background">@color/popup_background_lightgreen</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lightgreen</item>
+        <item name="color_btn_down">@color/btn_down_lightgreen</item>
+    </style>
+
+    <style name="ScreenCaptureThemeLightGreen" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryLightGreen</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightGreen</item>
+        <item name="colorAccent">@color/colorAccentLightGreen</item>
+    </style>
+
+    <style name="CustomDicThemeLightGreen" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryLightGreen</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightGreen</item>
+        <item name="colorAccent">@color/colorAccentLightGreen</item>
+        <item name="color_footer_background">@color/footer_background_lightgreen</item>
+        <item name="color_footer_pressed">@color/footer_pressed_lightgreen</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeLightGreen" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryLightGreen</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkLightGreen</item>
+        <item name="colorAccent">@color/colorAccentLightGreen</item>
+        <item name="android:textColor">@color/textColorLightGreen</item>
+        <item name="android:textColorPrimary">@color/textColorLightGreen</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <!-- ===== Ink theme ===== -->
+    <!-- 墨水屏：白色 ActionBar（黑字/黑图标） -->
+    <style name="AppThemeInk.ActionBar" parent="Widget.AppCompat.ActionBar">
+        <item name="background">@android:color/white</item>
+        <item name="android:background">@android:color/white</item>
+        <item name="titleTextColor">@android:color/black</item>
+        <item name="android:titleTextColor">@android:color/black</item>
+    </style>
+
+    <style name="AppThemeInk.ActionBarOverlay" parent="ThemeOverlay.AppCompat.Light">
+        <item name="colorControlNormal">@android:color/black</item>
+        <item name="android:colorControlNormal">@android:color/black</item>
+    </style>
+
+    <style name="AppThemeInk" parent="Theme.MaterialComponents.Light.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/colorPrimaryInk</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkInk</item>
+        <item name="colorAccent">@color/colorAccentInk</item>
+        <item name="color_footer_background">@color/footer_background_ink</item>
+        <item name="color_footer_pressed">@color/footer_pressed_ink</item>
+        <item name="card_stroke">#000000</item>
+        <item name="actionBarStyle">@style/AppThemeInk.ActionBar</item>
+        <item name="actionBarTheme">@style/AppThemeInk.ActionBarOverlay</item>
+        <item name="android:statusBarColor">@android:color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
+    </style>
+
+    <style name="AppThemeInkNoActionBar" parent="AppThemeInk">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="TransparentInk" parent="Transparent">
+        <item name="colorPrimary">@color/colorPrimaryInk</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkInk</item>
+        <item name="colorAccent">@color/colorAccentInk</item>
+        <item name="button_background_selector">@drawable/selector_ink</item>
+        <item name="color_popup_background">@color/popup_background_ink</item>
+        <item name="color_footer_background">@color/footer_background_ink</item>
+        <item name="color_footer_pressed">@color/footer_pressed_ink</item>
+        <item name="card_stroke">#000000</item>
+    </style>
+
+    <style name="BigBangThemeInk" parent="BigBangTheme">
+        <item name="colorPrimary">@color/colorPrimaryInk</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkInk</item>
+        <item name="colorAccent">@color/colorAccentInk</item>
+        <item name="color_popup_background">@color/popup_background_ink</item>
+        <item name="color_footer_pressed">@color/footer_pressed_ink</item>
+        <item name="color_btn_down">@color/btn_down_ink</item>
+    </style>
+
+    <style name="ScreenCaptureThemeInk" parent="ScreenCaptureTheme">
+        <item name="colorPrimary">@color/colorPrimaryInk</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkInk</item>
+        <item name="colorAccent">@color/colorAccentInk</item>
+    </style>
+
+    <style name="CustomDicThemeInk" parent="CustomDicTheme">
+        <item name="colorPrimary">@color/colorPrimaryInk</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkInk</item>
+        <item name="colorAccent">@color/colorAccentInk</item>
+        <item name="color_footer_background">@color/footer_background_ink</item>
+        <item name="color_footer_pressed">@color/footer_pressed_ink</item>
+    </style>
+
+    <style name="AndroidFilePickerThemeInk" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryInk</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDarkInk</item>
+        <item name="colorAccent">@color/colorAccentInk</item>
+        <item name="android:textColor">@color/textColorInk</item>
+        <item name="android:textColorPrimary">@color/textColorInk</item>
+        <item name="buttonStyle">@style/FilePickerThemeShrineButtonStyle</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
     </style>
 

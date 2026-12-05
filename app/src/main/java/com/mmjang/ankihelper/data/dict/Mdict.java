@@ -5,7 +5,6 @@ import android.text.TextUtils;
 import android.widget.ListAdapter;
 
 import com.cy.mdict.MdictUtil;
-import com.mmjang.ankihelper.MyApplication;
 import com.mmjang.ankihelper.data.database.ExternalDatabase;
 import com.mmjang.ankihelper.data.dict.JPDeinflector.Deinflection;
 import com.mmjang.ankihelper.data.dict.JPDeinflector.Deinflector;
@@ -14,15 +13,12 @@ import com.mmjang.ankihelper.util.Constant;
 import com.mmjang.ankihelper.util.FileUtils;
 import com.mmjang.ankihelper.util.FormUtils;
 import com.mmjang.ankihelper.util.RegexUtil;
-import com.mmjang.ankihelper.util.StorageUtils;
 import com.mmjang.ankihelper.util.Utils;
 import com.mmjang.ankihelper.util.WanaKanaJava;
 
 import org.nlpcn.commons.lang.jianfan.JianFan;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -31,6 +27,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 
@@ -49,6 +46,11 @@ public class Mdict implements IDictionary {
     public MdictInformation mDictInformation;
 
     private com.cy.mdict.Mdict mdict;
+
+    public com.cy.mdict.Mdict getMDictInstance() {
+        return mdict;
+    }
+
 //    private static String[] EXP_ELE_LIST = new String[]{
 //            Constant.DICT_FIELD_KEYWORD,
 //            Constant.DICT_FIELD_DEFINITION,
@@ -128,7 +130,9 @@ public class Mdict implements IDictionary {
 
     @Override
     public String[] getExportElementsList() {
-        return EXP_ELE_LIST;
+        String[] base = EXP_ELE_LIST;
+        String[] result = Arrays.copyOf(base, base.length);
+        return result;
     }
 
     @Override
@@ -181,13 +185,11 @@ public class Mdict implements IDictionary {
 //                        }
                         break;
                         case DictLanguageType.ENG:
-                            Set<String> deflectResultEn = new HashSet<>();
-                            deflectResultEn.add(key);
-                            deflectResultEn.addAll(Arrays.asList(FormsUtil.getInstance(mContext).getForms(key)));
-//                            String[] deflectResultEn = FormsUtil.getInstance(mContext).getForms(key);
-                            if (deflectResultEn.size() > 0) {
-                                for (String deflectedWrod : deflectResultEn) {
-                                    re.addAll(queryDefinition(deflectedWrod));
+                            re.addAll(queryDefinition(key));
+                            String[] formsEn = FormsUtil.getInstance(mContext).getForms(key);
+                            for (String f : formsEn) {
+                                if (!f.equals(key)) {
+                                    re.addAll(queryDefinition(f));
                                 }
                             }
                             break;
@@ -230,9 +232,6 @@ public class Mdict implements IDictionary {
             }
         }
 
-        for (int index=0; index < re.size(); index++) {
-            saveToCache(re.get(index), index);
-        }
         return re;
     }
 
@@ -259,6 +258,48 @@ public class Mdict implements IDictionary {
         return re;
     }
 
+    @Override
+    public void wordLookupStream(String originalKey, Consumer<Definition> onResult, Runnable onComplete) {
+        String key = Utils.keyCleanup(originalKey);
+        String dictPath = mDictInformation.getDictName();
+        File file = new File(dictPath);
+        if (!file.exists()) {
+            onComplete.run();
+            return;
+        }
+        try {
+            String cssPath = mDictInformation.getDictCss();
+            String jsPath = mDictInformation.getDictJs();
+            File cssFile = new File(cssPath);
+            File jsFile = new File(jsPath);
+            setmCssUrl(cssFile.exists() ? cssPath : "");
+            setmJsUrl(jsFile.exists() ? jsPath : "");
+            mdict = new com.cy.mdict.Mdict(dictPath, getmCssUrl(), getmJsUrl());
+
+            final boolean[] hasResults = {false};
+
+            MdxQueryEngine.queryWithFormsStream(key, mdict, mDictInformation, mContext,
+                raw -> {
+                    hasResults[0] = true;
+                    onResult.accept(fromResultsToDefinition(raw));
+                },
+                () -> {
+                    // Youdao online fallback for ENG
+                    if (!hasResults[0] && mDictInformation.getDictLang() == DictLanguageType.ENG) {
+                        try {
+                            Definition def = fromResultsToDefinition(YoudaoOnline.getDefinition(key));
+                            onResult.accept(def);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    onComplete.run();
+                }
+            );
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     private Definition fromResultsToDefinition(String[] result){
         String[] fields = getExportElementsList();
         LinkedHashMap<String, String> eleMap = new LinkedHashMap<>();
@@ -271,25 +312,33 @@ public class Mdict implements IDictionary {
                 eleMap.put(fields[i], "");
         }
 
-        String cssName = "";
-        if(!TextUtils.isEmpty(getmCssUrl())) cssName = "_" + getmCssUrl().substring(getmCssUrl().lastIndexOf(File.separator)+1);
-        String jsName = "";
-        if(!TextUtils.isEmpty(getmJsUrl())) jsName = "_" + getmJsUrl().substring(getmJsUrl().lastIndexOf(File.separator)+1);
-//
-//        eleMap.put(Constant.DICT_FIELD_CSS,  cssName);
-//        eleMap.put(Constant.DICT_FIELD_JS, jsName);
+        // add custom CSS/JS as link/script tags, served via shouldInterceptRequest
+        StringBuilder headExtra = new StringBuilder();
+        String cssFileName = "";
+        String jsFileName = "";
+        if(!TextUtils.isEmpty(getmCssUrl())) {
+            cssFileName = getmCssUrl().substring(getmCssUrl().lastIndexOf(File.separator) + 1);
+            headExtra.append("<link rel=\"stylesheet\" href=\"").append(cssFileName).append("\" type=\"text/css\">");
+        }
+        if(!TextUtils.isEmpty(getmJsUrl())) {
+            jsFileName = getmJsUrl().substring(getmJsUrl().lastIndexOf(File.separator) + 1);
+            headExtra.append("<script src=\"").append(jsFileName).append("\"></script>");
+        }
+
+        String contentClean = result[1].replaceAll("(?i)<\\/?body[^>]*>", "");
+
         String displayedHtml =
-                "<?xml version=\"1.0\" encoding=\"" + mdict.getEncoding() +"\"?>" +
                 "<html><head>" +
-//                (!jsName.isEmpty()?"<script type=\"text/javascript\" src=\"" + jsName + "\"></script>" : "") +
-                        "<style>a:active, a:hover, a:visited{" +
+                        "<meta charset=\"" + mdict.getEncoding() + "\">" +
+                        headExtra.toString() +
+                        "<style>" +
+                        "*{-webkit-user-select:text;user-select:text;}" +
+                        "img{max-width:100%;height:auto;}" +
+                        "a:active, a:hover, a:visited{" +
                         "    -webkit-tap-highlight-color: rgba(255, 255, 255, 0);" +
-                        "    -webkit-user-select: all;" +
-                        "    -moz-user-focus: all;" +
-                        "    -moz-user-select: all;" +
                         "}</style>"+
                 "</head><body>" +
-                result[1] +
+                contentClean +
                 "</body></html>";
 
         String audioFileName = Utils.getSpecificFileName(result[0]);
@@ -297,10 +346,8 @@ public class Mdict implements IDictionary {
                 "", "",
                 "", audioFileName, Constant.MP3_SUFFIX,
                 "",
-                getmCssUrl(), cssName,
-                getmJsUrl(), jsName
-//                getmCssUrl(), eleMap.get(Constant.DICT_FIELD_CSS),
-//                getmJsUrl(), eleMap.get(Constant.DICT_FIELD_JS)
+                getmCssUrl(), cssFileName,
+                getmJsUrl(), jsFileName
         );
         return new Definition(eleMap, displayedHtml, resInfor);
     }
@@ -311,53 +358,4 @@ public class Mdict implements IDictionary {
      */
 //    public native String entryPoint(String argument1, String argument2);
 
-    private void saveToCache(Definition def, int index) {
-        File cacheDir = StorageUtils.getIndividualCacheDirectory(MyApplication.getContext());
-
-        String tempCssFile = cacheDir.getPath() + File.separatorChar + "_" + getmCssUrl().substring(getmCssUrl().lastIndexOf(File.separator)+1);
-        if(FileUtils.isFileExists(getmCssUrl()) && !FileUtils.isFileExists(tempCssFile)) {
-            try{
-                FileOutputStream fos = new FileOutputStream(tempCssFile);
-                InputStream is = new FileInputStream(getmCssUrl());
-                byte[] buffer = new byte[1024];
-                int byteCount=0;
-                while((byteCount=is.read(buffer))!=-1) {//循环从输入流读取 buffer字节
-                    fos.write(buffer, 0, byteCount);//将读取的输入流写入到输出流
-                }
-                fos.flush();
-                is.close();
-                fos.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-
-        String tempJsFile = cacheDir.getPath() + File.separatorChar + "_" + getmJsUrl().substring(getmJsUrl().lastIndexOf(File.separator)+1);
-        if(FileUtils.isFileExists(getmJsUrl()) && !FileUtils.isFileExists(tempJsFile)) {
-            try{
-                FileOutputStream fos = new FileOutputStream(tempJsFile);
-                InputStream is = new FileInputStream(getmJsUrl());
-                byte[] buffer = new byte[1024];
-                int byteCount=0;
-                while((byteCount=is.read(buffer))!=-1) {//循环从输入流读取 buffer字节
-                    fos.write(buffer, 0, byteCount);//将读取的输入流写入到输出流
-                }
-                fos.flush();
-                is.close();
-                fos.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-
-        try{
-            String tempHtmlFile = cacheDir.getPath() + File.separatorChar + index + Constant.CACHE_TEMP_HTML;
-            FileOutputStream fos = new FileOutputStream(tempHtmlFile);
-            fos.write(def.getDisplayHtml().getBytes());
-            fos.flush();
-            fos.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 }

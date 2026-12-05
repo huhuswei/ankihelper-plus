@@ -20,6 +20,7 @@ import java.net.URI;
 import java.sql.Array;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class MdictUtil {
 
@@ -74,63 +75,32 @@ html_contents2 = mdxs.get(1).getRecordAt(16906);
             }
             html_contents = dict.getRecordsAt(resultList.stream().mapToInt(Integer::valueOf).toArray());
 
-            if (TextUtils.isEmpty(dict.getCssPathName())){
-                return html_contents;
-            }else {
-//                return
-//                        "<style type=\"text/css\">" +
-//                        FileUtils.readFile(dict.getCssPathName()) +
-//                        "</style>" +
-//                        html_contents;
-
-//                html_contents.replaceAll(
-//                        "((href)|(src))(=\")(.*?)(\\.)((css)|(js)\")",
-//                        "$1$4_" + name + "$6$7");
-
-                if(!TextUtils.isEmpty(dict.getCssPathName())) {
-                    html_contents.replaceAll(
-                            "(href=\")(.+?\\.css)(\")",
-                            "$1_" + dict.getCssPathName().substring(dict.getCssPathName().lastIndexOf(File.separator) + 1) + "$3");
-                }
-
-                if(!TextUtils.isEmpty(dict.getJsPathName())) {
-                    html_contents.replaceAll(
-                            "(src=\")(.+?\\.js)(\")",
-                            "$1_" + dict.getJsPathName().substring(dict.getJsPathName().lastIndexOf(File.separator)+1) + "$3");
-                }
-                return html_contents;
-
-//                html_contents = html_contents.replaceAll(
-//                        "(=\")(.*?)(\\.css)(\")",
-//                        "$1$2"+ URI.create(path + name + ".css") + "$4");
-//                return html_contents.replaceAll(
-//                        "(=\")(.*?)(\\.js)(\")",
-//                        "$1$2"+ URI.create(path + name + ".js") + "$4");
-            }
-
+            return html_contents;
         }
         return "";
     }
 
+
+    private static final int MAX_DEFINITION_ENTRIES = 50;
 
     public static ArrayList<String> queryWordDetails(String word, Mdict dict) throws IOException {
         ArrayList<String> resultList = new ArrayList<>();
         int sourceIndex = dict.lookUp(word, false);//true means to match strictly
         int index = sourceIndex;
         if(sourceIndex!=-1){
-            while(dict.getEntryAt(index).equals(word)) {
+            while(dict.getEntryAt(index).equals(word) && resultList.size() < MAX_DEFINITION_ENTRIES) {
                 Trace.i("index_word", index +": " + dict.getEntryAt(index));
 //                resultList.add(dict.getRecordAt(index).replaceAll(
 //                        "((href)|(src))(=\")(.*?)(\\.)((css)|(js)\")",
 //                        "$1$4_" + name + "$6$7"));
 
-                String htmlContent =dict.getRecordAt(index).replaceAll(
-                        "(href=\")(.+?\\.css)(\")",
-                        "$1_" + dict.getCssPathName().substring(dict.getCssPathName().lastIndexOf(File.separator)+1) + "$3");
+                try {
+                    String htmlContent = dict.getRecordAt(index, 32);
 
-                resultList.add(htmlContent.replaceAll(
-                        "(src=\")(.+?\\.js)(\")",
-                        "$1_" + dict.getJsPathName().substring(dict.getJsPathName().lastIndexOf(File.separator)+1) + "$3"));
+                    resultList.add(htmlContent);
+                } catch (Exception e) {
+                    // skip problematic entry, continue to next
+                }
                 index = index + 1;
             }
 
@@ -152,16 +122,42 @@ html_contents2 = mdxs.get(1).getRecordAt(16906);
         return resultList;
     }
 
+    public static void queryWordDetailsStream(String word, Mdict dict, Consumer<String> onEntry) throws IOException {
+        int sourceIndex = dict.lookUp(word, false);
+        int index = sourceIndex;
+        int count = 0;
+        if(sourceIndex!=-1){
+            while(dict.getEntryAt(index).equals(word) && count < MAX_DEFINITION_ENTRIES) {
+                if (Thread.interrupted()) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+                try {
+                    String htmlContent = dict.getRecordAt(index, 32);
+                    onEntry.accept(htmlContent);
+                    count++;
+                } catch (Exception e) {
+                    // skip problematic entry, continue to next
+                }
+                index = index + 1;
+            }
+        }
+    }
+
 
     public static ArrayList<String> queryForms(String word, Mdict dict) throws IOException {
         ArrayList<String> resultList = new ArrayList<>();
         int sourceIndex = dict.lookUp(word, false);//true means to match strictly
         int index = sourceIndex;
         if(sourceIndex!=-1){
-            while(dict.getEntryAt(index).equals(word)) {
+            while(dict.getEntryAt(index).equals(word) && resultList.size() < MAX_DEFINITION_ENTRIES) {
                 Trace.i("index_form", index +": " + dict.getEntryAt(index));
 
-                resultList.add(StringUtil.htmlTagFilter(dict.getRecordAt(index)));
+                try {
+                    resultList.add(StringUtil.htmlTagFilter(dict.getRecordAt(index)));
+                } catch (Exception e) {
+                    // skip problematic entry, continue to next
+                }
                 index = index + 1;
             }
 

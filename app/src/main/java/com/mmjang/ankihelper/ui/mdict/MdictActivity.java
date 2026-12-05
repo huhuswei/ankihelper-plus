@@ -3,10 +3,13 @@ package com.mmjang.ankihelper.ui.mdict;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Message;
+import android.provider.DocumentsContract;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Menu;
@@ -28,6 +31,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.mmjang.ankihelper.MyApplication;
 import com.mmjang.ankihelper.R;
+import com.mmjang.ankihelper.data.Settings;
 import com.mmjang.ankihelper.data.dict.Mdict;
 import com.mmjang.ankihelper.data.dict.DictionaryRegister;
 import com.mmjang.ankihelper.data.dict.IDictionary;
@@ -43,13 +47,16 @@ import com.mmjang.ankihelper.util.ToastUtil;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import me.rosuh.filepicker.config.FilePickerManager;
 import me.rosuh.filepicker.filetype.FileType;
 
 public class MdictActivity extends AppCompatActivity {
     private static final int PERMISSION_REQUEST_CODE = 1;
+    private static final int DIR_REQUEST_CODE = 42;
 //    private static final int FILE_CODE = 2;
     private List<IDictionary> mDictionaries;
     private List<Mdict> mMdicts = new ArrayList<>();
@@ -96,10 +103,7 @@ public class MdictActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-//        if (Settings.getInstance(this).getPinkThemeQ()) {
-//            setTheme(R.style.AppThemePink);
-//        }
-        ColorThemeUtils.setColorTheme(MdictActivity.this, Constant.StyleBaseTheme.CustomDicTheme);
+        ColorThemeUtils.initColorTheme(this);
         super.onCreate(savedInstanceState);
         //初始化 错误日志系统
         CrashManager.getInstance(this);
@@ -252,6 +256,89 @@ public class MdictActivity extends AppCompatActivity {
                 .forResult(FilePickerManager.REQUEST_CODE);
     }
 
+    // ============= Batch Import =============
+
+    private void selectMdictDirectory() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        startActivityForResult(intent, DIR_REQUEST_CODE);
+    }
+
+    private String getFilePathFromUri(Uri treeUri) {
+        String docId = DocumentsContract.getTreeDocumentId(treeUri);
+        String[] split = docId.split(":", 2);
+        if (split.length >= 2) {
+            String type = split[0];
+            String relativePath = split[1];
+            if ("primary".equals(type)) {
+                return Environment.getExternalStorageDirectory() + "/" + relativePath;
+            } else {
+                // SD card or other secondary storage
+                return "/storage/" + type + "/" + relativePath;
+            }
+        }
+        return null;
+    }
+
+    private void batchImportFromDirectory(final String dirPath) {
+        setProgressBar(true);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    MdictManager mm = new MdictManager(MyApplication.getContext(), "");
+
+                    // Collect already imported dictionary paths
+                    List<MdictInformation> existingList = mm.getDictInfoList();
+                    final Set<String> existingPaths = new HashSet<>();
+                    for (MdictInformation info : existingList) {
+                        existingPaths.add(info.getDictName());
+                    }
+
+                    // Scan for .mdx files in the directory
+                    List<File> mdxFiles = mm.findDictionaryFiles(dirPath);
+                    int added = 0;
+                    int skipped = 0;
+                    int id = mMaxId;
+
+                    for (File file : mdxFiles) {
+                        if (existingPaths.contains(file.getAbsolutePath())) {
+                            skipped++;
+                        } else {
+                            id++;
+                            if (mm.processOneDictionaryFile(id, file)) {
+                                added++;
+                            }
+                        }
+                    }
+
+                    final int finalAdded = added;
+                    final int finalSkipped = skipped;
+                    mHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            setProgressBar(false);
+                            if (finalAdded > 0) {
+                                reFreshData();
+                            }
+                            String msg = getString(R.string.batch_import_complete, finalAdded, finalSkipped);
+                            Toast.makeText(MdictActivity.this, msg, Toast.LENGTH_LONG).show();
+                        }
+                    });
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    mHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            setProgressBar(false);
+                            ToastUtil.showLong(R.string.directory_not_accessible);
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
 //    void selectFile() {
 //        Intent i = new Intent(this, CustomDictFilePickerActivity.class);
 //        // This works if you defined the intent filter
@@ -276,7 +363,6 @@ public class MdictActivity extends AppCompatActivity {
                 try {
                     MdictManager mm = new MdictManager(MyApplication.getContext(), "");
                     mm.db.clearMdictDB();
-                    reFreshData();
                     Message message = mHandler.obtainMessage();
                     message.what = DICTS_REMOVED;
                     mHandler.sendMessage(message);
@@ -296,7 +382,6 @@ public class MdictActivity extends AppCompatActivity {
                 try {
                     MdictManager mm = new MdictManager(MyApplication.getContext(), "");
                     mm.clearDictById(id);
-                    reFreshData();
                     Message message = mHandler.obtainMessage();
                     message.what = DICTS_REMOVED;
                     mHandler.sendMessage(message);
@@ -367,6 +452,21 @@ public class MdictActivity extends AppCompatActivity {
                 });
                 thread.start();
             }
+        } else if (requestCode == DIR_REQUEST_CODE && resultCode == Activity.RESULT_OK) {
+            if (intent != null && intent.getData() != null) {
+                Uri treeUri = intent.getData();
+                // Take persistable permission so we can re-use this directory later
+                getContentResolver().takePersistableUriPermission(
+                        treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                String dirPath = getFilePathFromUri(treeUri);
+                if (dirPath != null) {
+                    Settings.getInstance(this).setLastMdictImportDir(dirPath);
+                    batchImportFromDirectory(dirPath);
+                } else {
+                    ToastUtil.showLong(R.string.directory_not_accessible);
+                }
+            }
         }
     }
 
@@ -381,7 +481,7 @@ public class MdictActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (startProgressBarQ) {
-            setProgressBar(true);
+            setProgressBar(false);
             startProgressBarQ = false;
         }
         reFreshData();
@@ -401,7 +501,23 @@ public class MdictActivity extends AppCompatActivity {
         int itemId = item.getItemId();
         if (itemId == R.id.menu_item_delete_all_mdict) {
             clearAllMdict();
-            // Respond to the action bar's Up/Home button
+        } else if (itemId == R.id.menu_item_batch_import) {
+            selectMdictDirectory();
+            return true;
+        } else if (itemId == R.id.menu_item_update_mdict) {
+            String lastDir = Settings.getInstance(this).getLastMdictImportDir();
+            if (lastDir.isEmpty()) {
+                selectMdictDirectory();
+            } else {
+                File dir = new File(lastDir);
+                if (dir.exists() && dir.isDirectory()) {
+                    batchImportFromDirectory(lastDir);
+                } else {
+                    ToastUtil.showLong(R.string.directory_not_accessible);
+                    selectMdictDirectory();
+                }
+            }
+            return true;
         } else if (itemId == android.R.id.home) {
             NavUtils.navigateUpFromSameTask(this);
             return true;

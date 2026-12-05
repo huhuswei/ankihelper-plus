@@ -19,7 +19,17 @@
 			For example:
     	<version value="1" />
     -->
-    <version value="3" />
+    <!-- 重要：本应用存在两个同名但不同路径的 ankihelper.db，切勿混淆：
+         1) 本文件管理【内部】数据库 /data/data/<包名>/databases/ankihelper.db，
+            表由下方 mapping 定义，版本号即 <version>。
+         2) ExternalDatabase(SQLiteOpenHelper) 管理【外部】数据库
+            外部存储目录/ankihelper.db，版本号见 ExternalDatabaseHelper.VERSION。
+         两者互不相干：
+         - 本 <version> 必须 >= 内部 ankihelper.db 的 user_version，
+           否则 LitePal 打开内部库会触发降级崩溃（历史遗留内部库版本曾达 17）。
+         - 不要在 mapping 里登记本应属于外部库的表（如 aicacheentry），
+           否则会造成「在外部库建表、却在内部库查询」的 no such table 错误。 -->
+    <version value="17" />
 
     <list>
         <mapping class="com.mmjang.ankihelper.data.plan.OutputPlan"></mapping>
