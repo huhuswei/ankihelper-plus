@@ -52,10 +52,10 @@ AnkiHelper Plus 是基于 [mmjang/ankihelper](https://github.com/mmjang/ankihelp
 | --- | --- |
 | `sdk.dir` | Android SDK 路径 |
 | `ankihelper.keystore` / `ankihelper.keyAlias` / `ankihelper.keyPassword` / `ankihelper.storePassword` | 发布签名信息 |
-| `YOUDAO_APP_ID` / `YOUDAO_APP_KEY` | 可选，有道翻译默认凭据，未填则需在 App 内自填 |
-| `MATH_PIX_APP_ID` / `MATH_PIX_APP_KEY` | 可选，Mathpix OCR 默认凭据，未填则需在 App 内自填 |
 
-上表中的非签名项也可直接通过 Gradle 属性或同名环境变量覆盖（如 `-PYOUDAO_APP_ID=...`）；签名相关可覆盖：`-PANKIHELPER_KEYSTORE=...`、`-PANKIHELPER_KEY_PASSWORD=...`、`-PANKIHELPER_STORE_PASSWORD=...`、`-PYOUDAO_APP_ID=...`、`-PYOUDAO_APP_KEY=...`、`-PMATH_PIX_APP_ID=...`、`-PMATH_PIX_APP_KEY=...`。请勿将 `local.properties`、`.jks` 或任何凭据提交到仓库。
+有道翻译与 Mathpix OCR 的凭据**不在构建配置中**，请直接在 App 内对应设置页填写。
+
+签名相关可改用 Gradle 属性或同名环境变量覆盖：`-PANKIHELPER_KEYSTORE=...`、`-PANKIHELPER_KEY_PASSWORD=...`、`-PANKIHELPER_STORE_PASSWORD=...`、`-PANKIHELPER_KEY_ALIAS=...`。请勿将 `local.properties`、`.jks` 或任何凭据提交到仓库。
 
 ## 使用说明
 1. 配置 Anki 连接

@@ -11,13 +11,3 @@ ankihelper.keystore=/path/to/ankihelperKey.jks
 ankihelper.keyAlias=key0
 ankihelper.keyPassword=your_key_password
 ankihelper.storePassword=your_store_password
-
-# ---- 可选：默认第三方凭据 ----
-# 不填时对应字段为空，用户需在 App 设置中自行填写。
-# 也可改用 Gradle 属性（-PYOUDAO_APP_ID=...）或同名环境变量注入。
-# 有道翻译（buildConfigField: BUILD_YOUDAO_APP_ID / BUILD_YOUDAO_APP_KEY）
-youdao.appId=
-youdao.appKey=
-# Mathpix OCR（buildConfigField: MATH_PIX_APP_ID / MATH_PIX_APP_KEY）
-mathpix.appId=
-mathpix.appKey=

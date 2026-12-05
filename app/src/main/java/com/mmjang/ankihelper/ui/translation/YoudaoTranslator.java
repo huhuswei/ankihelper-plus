@@ -2,7 +2,6 @@ package com.mmjang.ankihelper.ui.translation;
 
 import android.util.Log;
 
-import com.mmjang.ankihelper.BuildConfig;
 import com.mmjang.ankihelper.MyApplication;
 import com.mmjang.ankihelper.data.Settings;
 import com.mmjang.ankihelper.util.Constant;
@@ -36,11 +35,6 @@ public class YoudaoTranslator implements Translator {
 
     private static Translator translator;
 
-    //2.0
-    // 默认密钥不再写死在源码中：构建时由 BuildConfig 注入（见 app/build.gradle），
-    // 未注入时为空字符串，用户可在设置中填写自己的有道 APP_ID / APP_KEY。
-    private final String APP_ID = BuildConfig.BUILD_YOUDAO_APP_ID;
-    private final String APP_KEY = BuildConfig.BUILD_YOUDAO_APP_KEY;
     private static final String BASE_URL = "https://openapi.youdao.com/api";
 
     //3.0
@@ -77,14 +71,9 @@ public class YoudaoTranslator implements Translator {
         Settings settings = Settings.getInstance(MyApplication.getContext());
         String id;
         String key;
-        if (settings.get(Settings.USER_YOUDAO_APP_ID, "").isEmpty()) {
-            id = APP_ID;
-            key = APP_KEY;
-
-        } else {
-            id = settings.get(Settings.USER_YOUDAO_APP_ID, "");
-            key = settings.get(Settings.USER_YOUDAO_APP_KEY, "");
-        }
+        // 有道翻译凭据：统一由用户在设置中填写（旧的内置默认密钥已过期并移除）
+        id = settings.get(Settings.USER_YOUDAO_APP_ID, "");
+        key = settings.get(Settings.USER_YOUDAO_APP_KEY, "");
         try {
             String signType = "v3";
             String salt = String.valueOf(System.currentTimeMillis());

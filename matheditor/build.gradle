@@ -1,19 +1,5 @@
 apply plugin: 'com.android.application'
 
-// 本机敏感配置读取：Mathpix 凭据从 Gradle 属性/环境变量/local.properties 注入，不写入源码。
-def localProps = new Properties()
-def localPropsFile = rootProject.file('local.properties')
-if (localPropsFile.exists()) {
-    localPropsFile.withInputStream { localProps.load(it) }
-}
-
-def optionalSecret = { String propName, String localKey ->
-    def v = project.findProperty(propName)
-    if (v == null || v.toString().trim().isEmpty()) v = System.getenv(propName)
-    if ((v == null || v.toString().trim().isEmpty()) && localKey != null) v = localProps.getProperty(localKey)
-    return (v == null || v.toString().trim().isEmpty()) ? '' : v.toString().trim()
-}
-
 android {
     compileSdkVersion 32
     buildToolsVersion "29.0.2"
@@ -24,11 +10,6 @@ android {
         versionCode 2
         versionName "1.1"
         //testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField "String", "MATH_PIX_APP_ID", "\"${optionalSecret('MATH_PIX_APP_ID', 'mathpix.appId')}\""
-        buildConfigField "String", "MATH_PIX_APP_KEY", "\"${optionalSecret('MATH_PIX_APP_KEY', 'mathpix.appKey')}\""
-    }
-    buildFeatures {
-        buildConfig = true    // Constant 中读取 Mathpix 凭据需要 BuildConfig
     }
     buildTypes {
         release {

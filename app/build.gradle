@@ -21,14 +21,6 @@ def secret = { String propName, String localKey, String fallback ->
     return (v == null || v.toString().trim().isEmpty()) ? fallback : v.toString()
 }
 
-// 构建时注入且有缺省值：未配置时为空字符串，用户可在 App 设置内自填。
-def optionalSecret = { String propName, String localKey ->
-    def v = project.findProperty(propName)
-    if (v == null || v.toString().trim().isEmpty()) v = System.getenv(propName)
-    if ((v == null || v.toString().trim().isEmpty()) && localKey != null) v = localProps.getProperty(localKey)
-    return (v == null || v.toString().trim().isEmpty()) ? '' : v.toString().trim()
-}
-
 android {
     compileSdk 34
     buildToolsVersion '34.0.0'
@@ -60,10 +52,6 @@ android {
 //            ldLibs "log"
 //            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
 //        }
-
-        // 有道翻译默认密钥：不写入源码，构建时注入；未配置则为空，用户在 App 设置内自填。
-        buildConfigField "String", "BUILD_YOUDAO_APP_ID", "\"${optionalSecret('YOUDAO_APP_ID', 'youdao.appId')}\""
-        buildConfigField "String", "BUILD_YOUDAO_APP_KEY", "\"${optionalSecret('YOUDAO_APP_KEY', 'youdao.appKey')}\""
     }
 
     buildFeatures {
