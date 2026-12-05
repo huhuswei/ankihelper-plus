@@ -1,0 +1,95 @@
+*.iml
+.gradle
+*.db
+*.apk
+/local.properties
+/.idea/workspace.xml
+/.idea/libraries
+/app/release/
+.DS_Store
+/build
+/captures
+/folioreader/build
+.externalNativeBuild
+.idea
+.tmp
+.vscode
+/custom_dictionary
+
+# 隐私与构建相关（避免把本机信息、凭据与产物提交到仓库）
+local.properties
+local.properties.bak
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+google-services.json
+/google-services.json
+/wrapper
+/daemon
+/jdks
+/kotlin-profile
+/.kotlin
+/.cxx
+*.cxx
+/.codegraph
+.codegraph
+/app/src/main/assets/databases/
+/app/ankihelper_plus_app/
+/app/proguardbuild/
+/app/sampledata/
+/native/jansi
+*.apk
+*.aar
+*.zip
+*.log
+captures/
+
+# Custom
+_site
+
+# Ant
+MANIFEST.MF
+./*.jar
+build.num
+build
+
+# ADT
+.classpath
+.project
+.settings
+local.properties
+bin
+gen
+_layouts
+proguard.cfg
+
+# OSX
+.DS_Store
+
+# Github
+gh-pages
+
+# Gradle
+.gradle
+build
+
+# IDEA
+*.iml
+*.ipr
+*.iws
+out
+.idea
+
+# Maven
+target
+release.properties
+pom.xml.*
+
+# Readium DRM LCP
+liblcp.aar
+.aider*
+
+*.mdx

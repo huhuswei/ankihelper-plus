@@ -1,0 +1,1018 @@
+例句
+@@@
+Note ID|摘取例句加粗|例句|释义|关键字|自动发音|手动发音|url|Remarks
+@@@
+<!-- ============ 正面 ============ -->
+<!--<div class="tango">-->
+<!--    <a href="javascript:getSelectionTextAndSearch()">📙</a>-->
+<!--</div>-->
+<!--<div class="eudic">-->
+<!--    <a href="javascript:getSelectionTextAndSearchOnEudic()">📘</a>-->
+<!--</div>-->
+<!--<div class="helper">-->
+<!--    <a href="javascript:getSelectionTextAndSearchOnHelper()">📗</a>-->
+<!--</div>-->
+
+{{#Tags}}
+<div class="tags"><span>{{Tags}}</span></div>
+{{/Tags}}
+
+<div class="front-body">
+    <div class="front-tabs">
+        <button class="front-tab" data-mode="def">释义</button>
+        <button class="front-tab active" data-mode="exam">例句</button>
+        <button class="front-tab" data-mode="spell">拼写</button>
+    </div>
+
+    <div id="area">
+        <div id="exampleArea" style="display:none">{{#摘取例句加粗}}{{摘取例句加粗}}{{/摘取例句加粗}}</div>
+        <div id="defArea" style="display:none">
+            {{#释义}}
+            <div class="md-source" style="display:none">{{释义}}</div>
+            <div class="md-target"></div>
+            {{/释义}}
+        </div>
+        <div id="spellArea" style="display:none">
+            {{#关键字}}
+            <div class="spell-native">
+                <div style="margin-bottom: 8px; font-weight: bold;">请输入单词：</div>
+                <div>{{type:关键字}}</div>
+                {{#自动发音}}<div style="margin-top: 4px; text-align: center;">{{自动发音}}</div>{{/自动发音}}
+            </div>
+
+            {{/关键字}}
+            {{^关键字}}
+                <div style="color: var(--color-text-muted);">请在「关键字」字段中填写需要拼写的单词</div>
+            {{/关键字}}
+        </div>
+    </div>
+
+    <div class="front-fill"></div>
+</div>
+
+<script>
+    (function() {
+        var cardId = '{{Note ID}}';
+        var KEY = 'mode_' + cardId;
+
+        function setMode(mode) {
+            var tabs = document.querySelectorAll('.front-tab');
+            for (var i = 0; i < tabs.length; i++) {
+                var tab = tabs[i];
+                if (tab.getAttribute('data-mode') === mode) {
+                    tab.className = 'front-tab active';
+                } else {
+                    tab.className = 'front-tab';
+                }
+            }
+
+            // 切换内容
+            var exampleArea = document.getElementById('exampleArea');
+            var defArea = document.getElementById('defArea');
+            var spellArea = document.getElementById('spellArea');
+
+// 在 setMode 函数中，控制 body 的 class
+if (mode === 'def') {
+    document.body.classList.add('def-mode');
+} else {
+    document.body.classList.remove('def-mode');
+}
+
+            if (mode === 'exam') {
+                exampleArea.style.display = 'block';
+                defArea.style.display = 'none';
+                if (spellArea) spellArea.style.display = 'none';
+            } else if (mode === 'def') {
+                exampleArea.style.display = 'none';
+                defArea.style.display = 'block';
+                if (spellArea) spellArea.style.display = 'none';
+                if (typeof renderMd === 'function') { setTimeout(renderMd, 0); }
+            } else if (mode === 'spell') {
+                exampleArea.style.display = 'block';
+                defArea.style.display = 'none';
+                if (spellArea) spellArea.style.display = 'block';
+            }
+
+            try { localStorage.setItem(KEY, mode); } catch(e) {}
+        }
+
+        window.setMode = setMode;
+
+        // 绑定标签点击事件
+        var tabButtons = document.querySelectorAll('.front-tab');
+        for (var ti = 0; ti < tabButtons.length; ti++) {
+            (function(btn) {
+                btn.addEventListener('click', function() {
+                    setMode(btn.getAttribute('data-mode'));
+                });
+            })(tabButtons[ti]);
+        }
+
+        try { var saved = localStorage.getItem(KEY); } catch(e) {}
+        setMode(saved || 'exam');
+
+        // ===== 左右滑动切换 Tab（原生 touch 事件，不与 TouchSwipe 冲突）=====
+        var areaEl = document.querySelector('.front-body');
+        var touchStartX = 0;
+        var touchStartY = 0;
+        var SWIPE_THRESHOLD = 40;
+        var MODES = ['exam', 'def', 'spell'];
+
+        if (areaEl) {
+            areaEl.addEventListener('touchstart', function(e) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }, {passive: true});
+
+            areaEl.addEventListener('touchend', function(e) {
+                var deltaX = e.changedTouches[0].clientX - touchStartX;
+                var deltaY = e.changedTouches[0].clientY - touchStartY;
+
+                // 只处理水平滑动，忽略垂直滑动
+                if (Math.abs(deltaX) < SWIPE_THRESHOLD) return;
+                if (Math.abs(deltaY) > Math.abs(deltaX)) return;
+
+                var currentMode = localStorage.getItem(KEY) || 'exam';
+                var idx = MODES.indexOf(currentMode);
+                if (idx === -1) idx = 0;
+
+                if (deltaX < 0) {
+                    // 向左滑 → 下一个 tab
+                    idx = (idx + 1) % MODES.length;
+                } else {
+                    // 向右滑 → 上一个 tab
+                    idx = (idx - 1 + MODES.length) % MODES.length;
+                }
+                setMode(MODES[idx]);
+            }, {passive: true});
+        }
+    })();
+</script>
+
+<script>
+    (function() {
+        var mbox = document.querySelector('.mbox');
+        if (!mbox) return;
+
+        var audio = mbox.querySelector('audio');
+        var slider = mbox.querySelector('.rate');
+        var STORAGE_KEY = 'anki_playbackRate';
+
+        if (audio && slider) {
+            var savedRate = localStorage.getItem(STORAGE_KEY);
+            var rate = savedRate ? parseFloat(savedRate) : 1.0;
+            slider.value = rate;
+            audio.playbackRate = rate;
+
+            slider.oninput = function() {
+                var newRate = parseFloat(slider.value);
+                audio.playbackRate = newRate;
+                localStorage.setItem(STORAGE_KEY, newRate);
+            };
+        }
+    })();
+</script>
+
+<style>
+    .front-body {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100vh - 2rem);
+    }
+    .front-fill {
+        flex: 1;
+        min-height: 1px;
+    }
+    .front-tabs {
+        display: flex;
+        gap: 0;
+        border-bottom: 1px solid var(--color-border-subtle);
+        margin-bottom: 1rem;
+    }
+    .front-tab {
+        cursor: pointer;
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        color: var(--color-card-text);
+        opacity: 0.45;
+        transition: opacity 0.2s, border-color 0.2s;
+    }
+    .front-tab.active {
+        opacity: 1;
+        border-bottom-color: var(--color-keyword);
+    }
+    .front-tab:hover {
+        opacity: 0.7;
+    }
+    .spell-native input {
+        padding: 8px;
+        font-size: 16px;
+        border: 2px solid var(--color-border-subtle);
+        border-radius: 4px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .spell-native input:focus {
+        border-color: var(--color-keyword);
+        outline: none;
+    }
+</style>
+
+@@@
+<!-- ============ 背面 ============ -->
+<!--<div class="tango">-->
+<!--    <a href="javascript:getSelectionTextAndSearch()">📙</a>-->
+<!--</div>-->
+<!--<div class="eudic">-->
+<!--    <a href="javascript:getSelectionTextAndSearchOnEudic()">📘</a>-->
+<!--</div>-->
+<!--<div class="helper">-->
+<!--    <a href="javascript:getSelectionTextAndSearchOnHelper()">📗</a>-->
+<!--</div>-->
+
+{{#Tags}}
+<div class="tags"><span>{{Tags}}</span></div>
+{{/Tags}}
+
+<br/>
+
+<div id="spellReviewArea" style="margin-bottom: 20px; display: none;">
+    {{#关键字}}
+    <div class="spell-native-review">
+        <div style="font-weight: bold; margin-bottom: 8px;">📝 拼写结果：</div>
+        {{type:关键字}}
+    </div>
+    {{/关键字}}
+</div>
+
+<xs>
+    {{#摘取例句加粗}}{{摘取例句加粗}}{{/摘取例句加粗}}
+    {{#例句}}{{例句}}{{/例句}}
+    <animate class="slide">
+        {{#释义}}
+        <div class="md-source" style="display:none">{{释义}}</div>
+        <div class="md-target"></div>
+        {{/释义}}
+    </animate>
+</xs>
+
+<div class="huaci">
+    <a id="button1" href="void">新建</a>
+    <a id="button2" href="void">覆盖</a>
+    <a id="button3" href="void">追加</a>
+    <a id="button4" href="void">例句</a>
+</div>
+
+{{#url}}
+<a class="url" href="{{url}}">🌐</a>
+{{/url}}
+
+<br/><br/><br/><br/><br/><br/><br/>
+<div style="display:none">
+    {{#自动发音}}{{自动发音}}{{/自动发音}}
+</div>
+
+<script>
+    function getNoteID() { return {{Note ID}}; }
+
+    function callAnkihelper(source_id, button_id, plan_name, update_action) {
+        // 保持你原有的函数不变
+        if (arguments.length == 3) { update_action = ""; }
+        var source = document.querySelector(source_id);
+        var button = document.querySelector(button_id);
+        var noteid = getNoteID();
+        var encoded = btoa(unescape(encodeURIComponent(source.textContent)));
+
+        var url_component = "intent:#Intent;action=android.intent.action.SEND;" +
+            "category=android.intent.category.DEFAULT;" +
+            "type=text/plain;component=com.mmjang.ankihelper/com.mmjang.ankihelper.ui.popup.PopupActivity;";
+        var url_text = "";
+        var url_base64 = "S.com.mmjang.ankihelper.base64=1;";
+        var url_note_id = "";
+        var url_plan_name = "S.com.mmjang.ankihelper.plan_name=" + plan_name + ";";
+        var url_update_action = "";
+        var url_end = "end;";
+
+        switch (update_action) {
+            case "append":
+                url_text = "S.android.intent.extra.TEXT=" +
+                    btoa(unescape(encodeURIComponent(source.textContent))) + ";";
+                url_note_id = "S.com.mmjang.ankihelper.note_id=" + noteid + ";";
+                break;
+            case "replace":
+                url_text = "S.android.intent.extra.TEXT=" + btoa(unescape(encodeURIComponent(source.innerHTML))) + ";";
+                url_note_id = "S.com.mmjang.ankihelper.note_id=" + noteid + ";";
+                url_update_action = "S.com.mmjang.ankihelper.note_update_action=replace;";
+                break;
+            default:
+                url_text = "S.android.intent.extra.TEXT=" +
+                    btoa(unescape(encodeURIComponent(source.textContent))) + ";";
+        }
+        var url = url_component + url_text + url_base64 + url_note_id + url_plan_name + url_update_action + url_end;
+        button.href = url;
+        console.log(url);
+    }
+
+    callAnkihelper("#sentence-picked", "#button1", "S_必应牛津双解")
+    callAnkihelper("#sentence-picked", "#button2", "S_必应牛津双解", "replace")
+    callAnkihelper("#sentence-picked", "#button3", "", "append")
+    callAnkihelper("#sentence-picked", "#button4", "S_欧路原声例句", "append")
+
+    // 就这么简单
+    var cardId = '{{Note ID}}';
+    var spellReviewArea = document.getElementById('spellReviewArea');
+    if (spellReviewArea && localStorage.getItem('mode_' + cardId) === 'spell') {
+        spellReviewArea.style.display = 'block';
+    }
+</script>
+
+<script>
+    (function() {
+        var mbox = document.querySelector('.mbox');
+        if (!mbox) return;
+
+        var audio = mbox.querySelector('audio');
+        var slider = mbox.querySelector('.rate');
+        var STORAGE_KEY = 'anki_playbackRate';
+
+        if (audio && slider) {
+            var savedRate = localStorage.getItem(STORAGE_KEY);
+            var rate = savedRate ? parseFloat(savedRate) : 1.0;
+            slider.value = rate;
+            audio.playbackRate = rate;
+
+            slider.oninput = function() {
+                var newRate = parseFloat(slider.value);
+                audio.playbackRate = newRate;
+                localStorage.setItem(STORAGE_KEY, newRate);
+            };
+        }
+    })();
+</script>
+
+<style>
+    .spell-native-review input {
+        padding: 8px;
+        font-size: 16px;
+        border: 2px solid var(--color-border-subtle);
+        border-radius: 4px;
+        width: 100%;
+        box-sizing: border-box;
+        background: var(--color-card-bg);
+        color: var(--color-text);
+    }
+</style>
+
+@@@
+
+/* ===== CSS Variables & 主题 ===== */
+:root {
+--base-font: serif;
+--code-font: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+--color-text: #101010;
+--color-bg: #dcf0dc;
+--color-card-bg: rgba(255, 255, 255, 0.6);
+--color-card-text: #2e2e2f;
+--color-keyword: #066e29;
+--color-def-bg: #c7edcc;
+--color-border-subtle: #e1e4e8;
+--color-huaci-bg: #cacaca;
+--color-huaci-text: #000000;
+--color-tag-bg: #f2f8f7;
+--color-btn-hover-bg: rgba(162, 179, 207, 0.2);
+--color-shadow: rgba(99, 99, 99, 0.1);
+--color-shadow-hover: rgba(99, 99, 99, 0.3);
+--color-rate-track: rgba(255, 67, 95, 0.1);
+--color-rate-thumb: rgba(255, 67, 95, 0.30);
+--color-cloze: #ec6c4f;
+--color-opaque: rgba(99, 99, 99, 0.1);
+--color-text-muted: #6e7681;
+}
+
+/* ===== Night Mode (Anki 官方方式) ===== */
+.card.nightMode {
+background-color: #0d0d0d;
+}
+
+.card.nightMode {
+--color-text: #c9d1d9;
+--color-bg: #0d1117;
+--color-card-bg: rgba(22, 27, 34, 0.8);
+--color-card-text: #c9d1d9;
+--color-keyword: #58a6ff;
+--color-def-bg: #1f2937;
+--color-border-subtle: #30363d;
+--color-huaci-bg: #2d3748;
+--color-huaci-text: #c9d1d9;
+--color-tag-bg: #1f2937;
+--color-btn-hover-bg: rgba(100, 120, 150, 0.25);
+--color-shadow: rgba(0, 0, 0, 0.3);
+--color-shadow-hover: rgba(0, 0, 0, 0.5);
+--color-rate-track: rgba(88, 166, 255, 0.15);
+--color-rate-thumb: rgba(88, 166, 255, 0.40);
+--color-cloze: #ff7b63;
+--color-opaque: rgba(255, 255, 255, 0.08);
+--color-text-muted: #8b949e;
+}
+
+/* ===== Night Mode: MDX 词典内容文字 ===== */
+.nightMode .anki-mdict-scope {
+    filter: invert(1);
+}
+/* 文字色用反色前的值补偿，让反色后显示为 #c9d1d9 */
+.nightMode .anki-mdict-scope,
+.nightMode .anki-mdict-scope * {
+    color: #362e26 !important;
+}
+.nightMode .anki-mdict-scope a {
+    color: #a75900 !important;
+}
+/* 图片 double-invert 恢复原色 */
+.nightMode .anki-mdict-scope img,
+.nightMode .anki-mdict-scope video {
+    filter: invert(1);
+}
+
+/* ===== 基础卡片 ===== */
+.card {
+font-family: var(--base-font);
+font-size: 16px;
+text-align: left;
+color: var(--color-text);
+}
+
+/* 正面 b 标签 — 默认隐藏（下划线占位） */
+b { font-size: 1em; color: transparent; border-bottom: 1px solid var(--color-text); padding-bottom: 2px; margin-right: 2px; }
+/* 背面 b 标签正常显示 */
+xs b { color: inherit; border-bottom: none; padding-bottom: 0; margin-right: 0; font-size: 1.2em; font-weight: 700; }
+xs b { visibility: visible; font-size: 1.2em; font-weight: 700; }
+xs b::after { content: none; }
+
+/* 模式切换标签（正面用 front-tab，此类保留为背面兼容） */
+.front-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--color-border-subtle); margin-bottom: 1rem; }
+.front-tab {
+display: inline-block; padding: 0.5rem 1rem; font-size: 0.9rem;
+background: none; border: none; border-bottom: 2px solid transparent;
+margin-bottom: -1px; color: var(--color-card-text); cursor: pointer;
+user-select: none; opacity: 0.45; transition: opacity 0.2s, border-color 0.2s;
+}
+.front-tab.active { opacity: 1; border-bottom-color: var(--color-keyword); }
+.front-tab:hover { opacity: 0.7; }
+
+/* 拼写模式输入框 — 默认隐藏，拼写模式时显示 */
+.type-hidden { display: none !important; }
+.spell-input {
+display: block; width: 80%; margin: 12px auto; padding: 8px 12px;
+font-size: 1em; border-radius: 6px; border: 2px solid var(--color-keyword);
+background: var(--color-card-bg); color: var(--color-text);
+text-align: center; letter-spacing: 2px; outline: none;
+transition: border-color 0.2s, background-color 0.2s;
+}
+
+.complex {
+padding: 0.75rem 0;
+border-top: 1px solid var(--color-border-subtle);
+margin: 0.5rem 0;
+}
+.complex:first-of-type {
+border-top: none;
+margin-top: 0;
+}
+.complex:last-of-type {
+margin-bottom: 0;
+}
+
+/* ===== 行内内容 ===== */
+.keyword,
+.pronunciation,
+.sentence,
+.definition,
+.translation,
+.origin,
+.sense,
+.misc-content,
+.note {
+padding: 0 2px 0;
+margin: 2px 0 6px;
+display: inline-block;
+clear: right;
+}
+
+.keyword {
+font-size: 16px;
+color: var(--color-keyword);
+font-family: bentley;
+font-size: 1.2em;
+font-weight: 700;
+letter-spacing: 1px;
+font-variant: small-caps;
+padding-right: 1px;
+line-height: 120%;
+}
+
+.definition {
+font-size: 1.0em;
+border-radius: 6px;
+}
+
+video,
+.pronunciation,
+.sentence,
+.definition,
+.sense,
+.misc-content {
+border-radius: 6px;
+}
+
+.complex b {
+border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.origin {
+position: relative;
+color: var(--color-text-muted);
+font-size: 12px;
+align-items: center;
+justify-content: space-between;
+}
+
+.mbox {
+display: flex;
+justify-content: flex-end;
+}
+
+.mbox .btn-play-audio,
+.btn-play-audio {
+display: block;
+float: right;
+font-size: 1.2em;
+background-color: transparent;
+border: 20px;
+cursor: pointer;
+transition: transform 0.3s;
+}
+
+.btn-play-audio:hover {
+transform: scale(0.9);
+}
+
+/* ===== 播放器控制 ===== */
+*::-webkit-media-controls-panel {
+display: none !important;
+-webkit-appearance: none;
+}
+*::--webkit-media-controls-play-button {
+display: none !important;
+-webkit-appearance: none;
+}
+*::-webkit-media-controls-start-playback-button {
+display: none !important;
+-webkit-appearance: none;
+}
+
+input[type=range].rate {
+display: block;
+width: 100px;
+margin: 0.7px 0;
+background-color: transparent;
+-webkit-appearance: none;
+}
+input[type=range].rate:focus {
+outline: none;
+}
+input[type=range].rate::-webkit-slider-runnable-track {
+background: var(--color-rate-track);
+border: 0;
+width: 100%;
+height: 15.6px;
+cursor: pointer;
+border-radius: 8px;
+box-shadow: var(--color-shadow) 0px 2px 8px 0px;
+}
+input[type=range].rate::-webkit-slider-thumb {
+margin-top: -0.7px;
+width: 18px;
+height: 17px;
+background: var(--color-rate-thumb);
+border: 0;
+cursor: pointer;
+-webkit-appearance: none;
+}
+input[type=range].rate:focus::-webkit-slider-runnable-track {
+background: var(--color-rate-track);
+opacity: 0.8;
+}
+
+/* ===== 悬浮按钮 ===== */
+.tango,
+.eudic,
+.helper,
+.url,
+.tags {
+z-index: 9999;
+position: fixed;
+margin: 0 auto;
+top: 10px;
+border-radius: 4px;
+padding: 4px 6px;
+opacity: 0.75;
+text-align: center;
+background-color: var(--color-tag-bg);
+font-size: 14px;
+text-decoration: none !important;
+}
+.tango a,
+.eudic a,
+.helper a,
+.url a,
+.tags span {
+text-decoration: none !important;
+font-size: 14px;
+}
+
+.helper { right: 96px; }
+.tango  { right: 54px; }
+.eudic  { right: 12px; }
+.url    { right: 138px; }
+.tags   { top: 40px; right: 12px; }
+
+/* ===== 标签 ===== */
+.tags {
+border-radius: 3px;
+padding: 6px;
+background-color: var(--color-tag-bg);
+color: var(--color-huaci-text);
+opacity: 0.3;
+text-align: left;
+font-size: 20px;
+text-decoration: none !important;
+}
+
+/* ===== 花词按钮 ===== */
+.huaci {
+z-index: 9999;
+bottom: 0px;
+left: 0;
+width: 100%;
+position: fixed;
+display: flex;
+flex-wrap: wrap;
+}
+.huaci a {
+display: flex;
+justify-content: center;
+align-items: center;
+height: 60px;
+margin: 0 5px 5px 0;
+width: calc((100% - 15px) / 4);
+min-width: calc((100% - 15px) / 4);
+max-width: calc((100% - 15px) / 4);
+background-color: var(--color-huaci-bg);
+color: var(--color-huaci-text);
+opacity: 0.3;
+text-decoration: none !important;
+border-radius: 3px;
+border: 1px bold;
+font-size: 1.2em;
+vertical-align: middle;
+text-align: center;
+transition: opacity 0.2s;
+}
+.huaci a:nth-child(4n) {
+margin-right: 0;
+}
+.huaci a:hover {
+opacity: 0.6;
+}
+
+/* ===== 填空 ===== */
+.cloze {
+color: var(--color-cloze);
+border-bottom: 1px solid var(--color-cloze);
+padding-bottom: 2px;
+-webkit-animation: cloze 0.4s 0s;
+-webkit-animation-fill-mode: forwards;
+}
+
+
+/* ===== 动画 ===== */
+.slide {
+position: relative;
+-webkit-animation: slide 1s 0s;
+-webkit-animation-fill-mode: forwards;
+}
+@-webkit-keyframes slide {
+0%   { opacity: 0;   top: 100px; }
+50%  { opacity: 0.8; top: -10px; }
+100% { opacity: 1.0; top: 0px; }
+}
+/* 使链接文本可长按选择 */
+a, a * {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+}
+
+/* ===== Markdown 渲染区 ===== */
+.md-target {
+    line-height: 1.7;
+    font-size: 16px;
+    overflow-wrap: break-word;
+    color: var(--color-text);
+}
+.md-target h1 { font-size: 1.3em; margin: 12px 0 6px; color: var(--color-keyword); font-weight: 600; }
+.md-target h2 { font-size: 1.15em; margin: 14px 0 6px; font-weight: 600; padding-bottom: 3px; border-bottom: 1px solid var(--color-border-subtle); }
+.md-target h3 { font-size: 1.05em; margin: 12px 0 4px; font-weight: 600; }
+.md-target h4, .md-target h5, .md-target h6 { font-size: 1em; margin: 10px 0 4px; font-weight: 600; }
+.md-target p { margin: 4px 0 10px; }
+.md-target a { color: #1976d2; text-decoration: none; }
+.md-target a:hover { text-decoration: underline; }
+.md-target blockquote {
+    border-left: 4px solid var(--color-border-subtle);
+    margin: 8px 0;
+    padding: 4px 14px;
+    color: var(--color-text-muted);
+    background: var(--color-def-bg);
+    border-radius: 0 4px 4px 0;
+}
+.md-target blockquote p { margin: 4px 0; }
+.md-target code {
+    background: var(--color-def-bg);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 90%;
+    font-family: var(--code-font);
+}
+.md-target pre {
+    background: var(--color-def-bg);
+    padding: 12px 14px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 10px 0;
+    border: 1px solid var(--color-border-subtle);
+}
+.md-target pre code {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-size: 90%;
+    color: var(--color-text);
+}
+.md-target hr { margin: 16px 0; border: none; border-top: 1px solid var(--color-border-subtle); }
+.md-target em { font-style: italic; }
+.md-target strong { font-weight: 600; }
+.md-target ul, .md-target ol { margin: 4px 0; padding-left: 22px; }
+.md-target li { margin: 3px 0; }
+.md-target table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 95%; }
+.md-target th, .md-target td { border: 1px solid var(--color-border-subtle); padding: 8px 12px; text-align: left; }
+.md-target th { background: var(--color-def-bg); font-weight: 600; }
+.md-target img { max-width: 100%; height: auto; border-radius: 4px; }
+</style>
+
+<!-- 卡片依赖由 AnkiHelper 安装到 AnkiDroid collection.media，避免卡片加载时联网 -->
+<script src="_jquery.min.js"></script>
+<script src="_jquery.touchSwipe.min.js"></script>
+<script src="_marked.min.js"></script>
+
+<script>
+    /* ===== 选中句子 & 查词 ===== */
+
+    const INLINE_TAGS = new Set([
+        'a', 'abbr', 'b', 'bdi', 'bdo', 'br', 'cite', 'code', 'data', 'dfn', 'em', 'i',
+        'kbd', 'mark', 'q', 'rp', 'rt', 'rtc', 'ruby', 's', 'samp', 'small',
+        'span', 'strong', 'sub', 'sup', 'time', 'u', 'var', 'wbr'
+    ]);
+    const sentenceHeadTester = /((\.(?![ .]))|[^.?!。？！…\r\n])+$/;
+    const sentenceTailTester = /^((\.(?![ .]))|[^.?!。？！…\r\n])+(.)\3{0,2}/;
+
+    function getSelectionSentence() {
+        var url = "akhp://ankihelper/lookup?";
+        var noteid = getNoteID();
+        var sentence = "";
+        const selection = window.getSelection();
+        const selectedText = selection.toString();
+        if (!selectedText.trim()) { return ''; }
+
+        var sentenceHead = '';
+        var sentenceTail = '';
+
+        const anchorNode = selection.anchorNode;
+        if (anchorNode.nodeType === Node.TEXT_NODE) {
+            let leadingText = anchorNode.textContent.slice(0, selection.anchorOffset);
+            for (let node = anchorNode.previousSibling; node; node = node.previousSibling) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    leadingText = node.textContent + leadingText;
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    leadingText = node.innerText + leadingText;
+                }
+            }
+            for (let element = anchorNode.parentElement;
+                element && INLINE_TAGS.has(element.tagName.toLowerCase()) && element !== document.body;
+                element = element.parentElement) {
+                for (let el = element.previousElementSibling; el; el = el.previousElementSibling) {
+                    leadingText = el.innerText + leadingText;
+                }
+            }
+            sentenceHead = (leadingText.match(sentenceHeadTester) || [''])[0];
+        }
+
+        const focusNode = selection.focusNode;
+        if (selection.focusNode.nodeType === Node.TEXT_NODE) {
+            let tailingText = selection.focusNode.textContent.slice(selection.focusOffset);
+            for (let node = focusNode.nextSibling; node; node = node.nextSibling) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    tailingText += node.textContent;
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    tailingText += node.innerText;
+                }
+            }
+            for (let element = focusNode.parentElement;
+                element && INLINE_TAGS.has(element.tagName.toLowerCase()) && element !== document.body;
+                element = element.parentElement) {
+                for (let el = element.nextElementSibling; el; el = el.nextElementSibling) {
+                    tailingText += el.innerText;
+                }
+            }
+            sentenceTail = (tailingText.match(sentenceTailTester) || [''])[0];
+        }
+
+        sentence = (sentenceHead + selectedText + sentenceTail)
+            .replace(/(^\s+)|(\s+$)/gm, '\n')
+            .replace(/(^\s+)|(\s+$)/g, '');
+
+        if (sentence != "") {
+            location.href = url + "id=" + noteid + "&key=" + encodeURIComponent(selectedText) + "&content=" + encodeURIComponent(sentence);
+        }
+        if (document.selection) {
+            document.selection.empty();
+        } else if (window.getSelection) {
+            window.getSelection().removeAllRanges();
+        }
+    }
+
+    function getSelectionTextAndSearchOnHelper() {
+        var url = "akhp://ankihelper/lookup?content=";
+        var word = "";
+        if (window.getSelection) {
+            word = window.getSelection().toString();
+        } else if (document.selection && document.selection.createRange) {
+            word = document.selection.createRange().text;
+        }
+        if (word != "") {
+            location.href = url + word;
+        }
+        if (document.selection) {
+            document.selection.empty();
+        } else if (window.getSelection) {
+            window.getSelection().removeAllRanges();
+        }
+    }
+
+    // 选中查词
+    function getSelectionTextAndSearch() {
+        var url = "dttp://app.dicttango/WordLookup?word=";
+        var word = "";
+        if (window.getSelection) {
+            word = window.getSelection().toString();
+        } else if (document.selection && document.selection.createRange) {
+            word = document.selection.createRange().text;
+        }
+        if (word != "") {
+            location.href = url + word;
+        }
+        if (document.selection) {
+            document.selection.empty();
+        } else if (window.getSelection) {
+            window.getSelection().removeAllRanges();
+        }
+    }
+
+    function getSelectionTextAndSearchOnEudic() {
+        var word = "";
+        if (window.getSelection) {
+            word = window.getSelection().toString();
+        } else if (document.selection && document.selection.createRange) {
+            word = document.selection.createRange().text;
+        }
+        if (word != "") {
+            var url = "intent:peek#Intent;action=colordict.intent.action.SEARCH;category=android.intent.category.DEFAULT;type=text/plain;component=com.eusoft.eudic/com.eusoft.dict.activity.dict.LightpeekActivity;scheme=eudic;S.EXTRA_QUERY=" + word + ";end";
+            location.href = url;
+        }
+        if (document.selection) {
+            document.selection.empty();
+        } else if (window.getSelection) {
+            window.getSelection().removeAllRanges();
+        }
+    }
+
+    // 设备检测 & 滑动选择
+    function isMobile() {
+        try { document.createEvent("TouchEvent"); return true; } catch (e) { return false; }
+    }
+
+    if (typeof jQuery !== 'undefined') {
+        $('button, a').on('touchstart touchmove touchend', function(e) {
+            e.stopPropagation();
+        });
+        if (isMobile() == true && typeof jQuery.fn.swipe === 'function') {
+            $(window).swipe({
+                swipe: function(event, direction, distance, duration, fingerCount, fingerData) {
+                    if ($(event.target).is('button, a')) { return; }
+                    if (null == direction && window.getSelection().toString().trim()) {
+                        getSelectionSentence();
+                    } else if (document.selection) {
+                        document.selection.empty();
+                    } else if (window.getSelection) {
+                        window.getSelection().removeAllRanges();
+                    }
+                },
+                excludedElements: "button, a",
+                threshold: 0,
+                preventDefaultEvents: false
+            });
+        }
+    }
+</script>
+
+<script>
+/* ===== Markdown 渲染 ===== */
+window.renderMd = function() {
+    var sources = document.querySelectorAll('.md-source');
+    for (var i = 0; i < sources.length; i++) {
+        var source = sources[i];
+        var target = source.parentElement.querySelector('.md-target');
+        if (source && target) {
+            var md = source.innerHTML || '';
+            if (md.trim()) {
+                if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
+                    target.innerHTML = marked.parse(md, {
+                        breaks: true,
+                        gfm: true,
+                        headerIds: false,
+                        mangle: false
+                    });
+                    source.style.display = 'none';
+                } else {
+                    target.textContent = md;
+                }
+            }
+        }
+    }
+};
+(function() {
+    if (document.readyState !== 'loading') {
+        window.renderMd();
+    } else {
+        document.addEventListener('DOMContentLoaded', window.renderMd);
+    }
+})();
+</script>
+
+<script>
+/*
+ * 长按文本选择：移除 <a> 的 href 属性，使 WebView 不再识别为链接，
+ * 长按时自动进入文字选择模式（带手柄可拖动扩展选择）。
+ * 点击仍可正常导航。
+ * 使用 MutationObserver 监听动态添加的内容。
+ */
+(function() {
+    function convertAnchor(a) {
+        var h = a.getAttribute('href');
+        if (!h || h.startsWith('javascript:') || h === 'void' || h === '#') return;
+        if (a.getAttribute('data-href')) return; // 已转换
+        a.setAttribute('data-href', h);
+        a.removeAttribute('href');
+        a.addEventListener('click', function(e) {
+            var dh = this.getAttribute('data-href');
+            if (dh) window.location.href = dh;
+            e.preventDefault();
+        });
+    }
+
+    function convertAnchors(root) {
+        var anchors = root.querySelectorAll ? root.querySelectorAll('a[href]') : [];
+        for (var i = 0; i < anchors.length; i++) {
+            convertAnchor(anchors[i]);
+        }
+    }
+
+    // 首次转换
+    convertAnchors(document);
+
+    // 监听动态添加的内容
+    var observer = new MutationObserver(function(mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+            var nodes = mutations[i].addedNodes;
+            for (var j = 0; j < nodes.length; j++) {
+                if (nodes[j].nodeType === 1) {
+                    convertAnchors(nodes[j]);
+                }
+            }
+        }
+    });
+    observer.observe(document.documentElement, {childList: true, subtree: true});
+})();
+</script>

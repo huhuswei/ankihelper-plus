@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 透明填充 -->
+    <item>
+        <shape>
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <!-- 底部下划线 -->
+    <item android:gravity="bottom" android:height="1dp">
+        <shape>
+            <solid android:color="?attr/card_stroke" />
+        </shape>
+    </item>
+</layer-list>

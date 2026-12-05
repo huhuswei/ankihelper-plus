@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- 组名：显示当前预览项组名；单击快速切换、长按打开组选择 -->
+    <item
+        android:id="@+id/menu_item_group_name"
+        android:title="@string/str_switch_preview_group"
+        app:actionViewClass="android.widget.TextView"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/menu_item_edit_card"
+        android:title="@string/str_edit"
+        app:showAsAction="ifRoom" />
+    <!-- 卡片语言：显示当前生效语言；单击打开「指定语言」选择 -->
+    <item
+        android:id="@+id/menu_item_card_language"
+        android:title="@string/str_set_card_language"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_item_auto_swipe"
+        android:title="@string/str_auto_swipe" />
+    <!-- 自动朗读快捷设置：单词/例句开关与朗读次数 -->
+    <item
+        android:id="@+id/menu_item_auto_read"
+        android:title="@string/str_auto_read_section"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_item_link_underline"
+        android:title="@string/str_link_underline_style" />
+    <item
+        android:id="@+id/menu_item_phonetic_style"
+        android:title="@string/str_phoneme_dict_none"
+        app:showAsAction="never" />
+    <!-- 打分模型：Whisper / 已下载的同语言 sherpa 模型 / 不打分；单击打开选择对话框 -->
+    <item
+        android:id="@+id/menu_item_text_score"
+        android:title="@string/str_menu_text_score" />
+    <!-- 音素评分：当前语言已下载的发音评分（CTC）模型；多于一个时可点击切换 -->
+    <item
+        android:id="@+id/menu_item_phoneme_score"
+        android:title="@string/str_menu_phoneme_score" />
+    <item
+        android:id="@+id/menu_item_auto_stop"
+        android:title="@string/str_record_auto_stop_menu" />
+</menu>

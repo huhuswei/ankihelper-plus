@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_rename_prompt"
+        android:title="@string/str_rename"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_save_prompt"
+        android:title="@string/str_save"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/menu_reset_prompt"
+        android:title="@string/str_reset_default"
+        app:showAsAction="never" />
+</menu>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.DISABLE_KEYGUARD" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="com.android.vending.CHECK_LICENSE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS"
+        tools:ignore="ProtectedPermissions" />
+
+    <application>
+
+        <activity
+            android:name="com.qizhuo.framework.ui.SplashActivity"
+            android:launchMode="singleTask"
+            android:theme="@style/QzAppTheme.NoActionBar" />
+
+        <activity android:name="com.qizhuo.framework.ui.gamegallery.SlotSelectionActivity" />
+        <activity android:name="com.qizhuo.framework.ui.gamegallery.GalleryActivity" />
+        <activity android:name="com.qizhuo.framework.ui.gamegallery.BaseGameGalleryActivity" />
+
+        <activity
+            android:name="com.qizhuo.framework.ui.preferences.GamePreferenceActivity"
+            android:label="@string/game_pref"
+            android:theme="@style/QzPrefTheme" />
+
+        <activity
+            android:name="com.qizhuo.framework.ui.cheats.CheatsActivity"
+            android:label="Cheats" />
+
+        <activity android:name="com.qizhuo.framework.base.OpenGLTestActivity" />
+
+        <activity
+            android:name="com.qizhuo.framework.ui.preferences.AboutActivity"
+            android:theme="@style/QzAppTheme.NoActionBar" />
+
+        <activity
+            android:name="com.qizhuo.framework.base.RestarterActivity"
+            android:configChanges="orientation|screenSize"
+            android:process=":restarter" />
+
+    </application>
+
+</manifest>

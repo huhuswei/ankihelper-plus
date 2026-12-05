@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/transparent"
+    android:fitsSystemWindows="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:id="@+id/ll_popup_window"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:orientation="vertical"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/cv_popup_toolbar">
+
+            <View
+                android:id="@+id/view_bg_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/scrollView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="0"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:animateLayoutChanges="true"
+                    android:orientation="vertical">
+
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:cardCornerRadius="12dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="0dp"
+                            android:layout_marginTop="0dp"
+                            android:layout_marginRight="0dp"
+                            android:layout_marginBottom="0dp"
+                            android:paddingBottom="0dp"
+                            android:animateLayoutChanges="true"
+                            android:focusable="true"
+                            android:focusableInTouchMode="true"
+                            android:background="@drawable/popup_content_background"
+                            android:orientation="vertical">
+
+                            <LinearLayout
+                                android:id="@+id/spinner_bar"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="12dp"
+                                android:layout_marginTop="5dp"
+                                android:layout_marginRight="12dp"
+                                android:layout_marginBottom="3dp"
+                                android:orientation="horizontal">
+
+                                <ImageButton
+                                    android:id="@+id/btn_set_mmdx_dict"
+                                    android:layout_width="30dp"
+                                    android:layout_height="30dp"
+                                    android:layout_gravity="center"
+                                    android:layout_marginRight="5dp"
+                                    android:layout_weight="0"
+                                    android:adjustViewBounds="true"
+                                    android:background="?attr/button_background_selector"
+                                    android:scaleType="centerInside"
+                                    android:src="?attr/icon_set_mdict"
+                                    android:visibility="gone" />
+
+                                <ImageButton
+                                    android:id="@+id/btn_set_aidict"
+                                    android:layout_width="30dp"
+                                    android:layout_height="30dp"
+                                    android:layout_gravity="center"
+                                    android:layout_marginRight="5dp"
+                                    android:layout_weight="0"
+                                    android:adjustViewBounds="true"
+                                    android:background="?attr/button_background_selector"
+                                    android:scaleType="centerInside"
+                                    android:src="?attr/icon_set_aidict"
+                                    android:visibility="gone" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="horizontal">
+
+                                    <Spinner
+                                        android:id="@+id/plan_spinner"
+                                        android:layout_width="match_parent"
+                                        android:scrollbars="none"
+                                        android:background="@null"
+                                        android:padding="0dp"
+                                        android:layout_height="28dp"
+                                        android:scrollbarSize="20dp" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="horizontal">
+
+                                    <Spinner
+                                        android:id="@+id/deck_spinner"
+                                        android:layout_width="match_parent"
+                                        android:scrollbars="none"
+                                        android:background="@null"
+                                        android:padding="0dp"
+                                        android:layout_height="28dp"
+                                        android:scrollbarSize="20dp"
+                                        />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="horizontal">
+
+                                    <Spinner
+                                        android:id="@+id/language_spinner"
+                                        android:layout_width="match_parent"
+                                        android:scrollbars="none"
+                                        android:background="@null"
+                                        android:padding="0dp"
+                                        android:layout_height="28dp"
+                                        android:scrollbarSize="20dp" />
+                                </LinearLayout>
+
+                                <ImageButton
+                                    android:id="@+id/btn_pronounce"
+                                    android:layout_width="30dp"
+                                    android:layout_height="30dp"
+                                    android:layout_gravity="center"
+                                    android:layout_marginRight="5dp"
+                                    android:layout_weight="0"
+                                    android:adjustViewBounds="true"
+                                    android:background="?attr/button_background_selector"
+                                    android:scaleType="centerInside"
+                                    android:src="?attr/icon_play"
+                                    android:visibility="visible" />
+
+                            </LinearLayout>
+
+                            <androidx.cardview.widget.CardView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:layout_marginLeft="12dp"
+                                android:layout_marginRight="12dp"
+                                android:layout_marginBottom="7dp">
+
+                                <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bigbang_frame_background"
+                                    android:orientation="vertical">
+
+                                    <com.mmjang.ankihelper.widget.BigBangLayoutWrapper
+                                        android:id="@+id/bigbang_wrapper"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content" />
+                                </RelativeLayout>
+                            </androidx.cardview.widget.CardView>
+
+                            <androidx.cardview.widget.CardView
+                                android:id="@+id/cardview_translation"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:layout_marginLeft="12dp"
+                                android:layout_marginRight="12dp"
+                                android:layout_marginBottom="5dp"
+                                android:visibility="gone"
+                                app:cardCornerRadius="4dp"
+                                app:cardElevation="1dp">
+
+                                <EditText
+                                    android:id="@+id/edittext_translation"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="8dp"
+                                    android:layout_marginRight="8dp"
+                                    android:background="@drawable/edittext_underline"
+                                    android:paddingTop="8dp"
+                                    android:paddingBottom="8dp"
+                                    android:textColor="@color/secondary_text"
+                                    android:textSize="14sp" />
+                            </androidx.cardview.widget.CardView>
+
+
+
+                            <LinearLayout
+                                android:id="@+id/view_definition_list"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="0dp"
+                                android:animateLayoutChanges="true"
+                                android:orientation="vertical">
+
+                                <SurfaceView
+                                    android:id="@+id/sv_surface"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginLeft="12dp"
+                                    android:layout_marginRight="12dp"
+                                    android:layout_marginTop="2dp"
+                                    android:layout_marginBottom="2dp"
+                                    app:cardCornerRadius="4dp"
+                                    app:cardElevation="1dp"
+                                    android:layout_gravity="center"
+                                    android:animateLayoutChanges="true"
+                                    android:visibility="gone"
+                                    app:cardBackgroundColor="?attr/color_popup_background" />
+
+                            </LinearLayout>
+                        </LinearLayout>
+
+                    </androidx.cardview.widget.CardView>
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+        </LinearLayout>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cv_popup_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:cardCornerRadius="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:animateLayoutChanges="true"
+                android:background="@drawable/popup_toolbar_background"
+                android:orientation="vertical">
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="12dp"
+                    android:layout_marginRight="12dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="0dp"
+                    app:cardCornerRadius="4dp"
+                    app:cardElevation="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/search_card_background"
+                        android:orientation="horizontal"
+                        android:paddingLeft="8dp">
+
+                        <ProgressBar
+                            android:id="@+id/progress_bar_left"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_margin="5dp"
+                            android:layout_gravity="center"
+                            android:visibility="gone" />
+
+                        <Button
+                            android:id="@+id/btn_search_left"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_margin="5dp"
+                            android:layout_gravity="center"
+                            android:background="?attr/icon_search"
+                            android:visibility="gone"/>
+
+                        <AutoCompleteTextView
+                            android:id="@+id/edit_text_hwd"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_vertical"
+                            android:layout_weight="1"
+                            android:background="@color/transparent"
+                            android:focusableInTouchMode="true"
+                            android:imeOptions="actionDone"
+                            android:inputType="textMultiLine"
+                            android:maxLines="3"
+                            android:paddingTop="7dp"
+                            android:paddingBottom="10dp"
+                            android:text=" "
+                            android:textSize="18sp" />
+
+                        <Button
+                            android:id="@+id/btn_search"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_margin="5dp"
+                            android:layout_gravity="center"
+                            android:background="?attr/icon_search"
+                            android:visibility="gone"/>
+
+                        <ProgressBar
+                            android:id="@+id/progress_bar"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_margin="5dp"
+                            android:layout_gravity="center"
+                            android:visibility="gone" />
+
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+                <LinearLayout
+                    android:id="@+id/toolbar_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/footer_scroll_top"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="?attr/icon_scroll_top" />
+
+                    <ImageButton
+                        android:id="@+id/footer_scroll_bottom"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="?attr/icon_scroll_bottom" />
+
+                    <ImageButton
+                        android:id="@+id/footer_translate"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="?attr/icon_translate_normal" />
+
+
+                    <ImageButton
+                        android:id="@+id/footer_rotate_left"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:scaleType="centerInside"
+                        android:src="?attr/icon_left_arrow" />
+
+                    <ImageButton
+                        android:id="@+id/footer_rotate_right"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:scaleType="centerInside"
+                        android:src="?attr/icon_right_arrow" />
+
+                    <ImageButton
+                        android:id="@+id/footer_search"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="?attr/icon_search" />
+
+                    <ImageButton
+                        android:id="@+id/footer_note"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="?attr/icon_note" />
+
+                    <ImageButton
+                        android:id="@+id/footer_tag"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="?attr/icon_tag" />
+
+                    <ImageButton
+                        android:id="@+id/send_aianki"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:contentDescription="@string/toolbar_ai_annotate"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_ai_annotate" />
+
+                    <ImageButton
+                        android:id="@+id/footer_copy"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="?attr/icon_copy" />
+
+                    <ImageButton
+                        android:id="@+id/footer_share"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="1"
+                        android:adjustViewBounds="true"
+                        android:background="?attr/button_background_selector"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="?attr/icon_toolbar_share" />
+
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <ProgressBar
+        android:id="@+id/audio_progress"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

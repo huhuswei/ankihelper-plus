@@ -1,0 +1,350 @@
+<!-- ============ 正面 ============ -->
+<!--<div class="tango">-->
+<!--    <a href="javascript:getSelectionTextAndSearch()">📙</a>-->
+<!--</div>-->
+<!--<div class="eudic">-->
+<!--    <a href="javascript:getSelectionTextAndSearchOnEudic()">📘</a>-->
+<!--</div>-->
+<!--<div class="helper">-->
+<!--    <a href="javascript:getSelectionTextAndSearchOnHelper()">📗</a>-->
+<!--</div>-->
+
+<div class="card-tools">{{#Tags}}<div class="tags"><span>{{Tags}}</span></div>{{/Tags}}</div>
+
+<div class="front-body">
+    <div class="front-tabs-wrap">
+        <div class="front-tabs" role="tablist">
+            <button type="button" class="front-tab" data-mode="def"><span class="ft-ico">📖</span><span class="ft-label">释义</span></button>
+            <button type="button" class="front-tab active" data-mode="exam"><span class="ft-ico">💬</span><span class="ft-label">例句</span></button>
+            <button type="button" class="front-tab" data-mode="spell"><span class="ft-ico">✍️</span><span class="ft-label">拼写</span></button>
+<!--            {{#Remarks}}<button type="button" class="front-tab" data-mode="note"><span class="ft-ico">🗒️</span><span class="ft-label">备注</span></button>{{/Remarks}}-->
+            <span class="tab-ink" aria-hidden="true"></span>
+        </div>
+    </div>
+
+    <div id="area">
+        <div id="exampleArea" class="tab-pane" style="display:none">
+            {{#摘取例句加粗}}
+            <div class="exam-sentence">{{摘取例句加粗}}</div>
+            <div class="peek-row"><button type="button" class="peek-btn" id="peekBtn">👁 按住偷看加粗词</button></div>
+            {{/摘取例句加粗}}
+        </div>
+        <div id="defArea" class="tab-pane" style="display:none">
+            {{#释义}}
+            <div class="md-source" style="display:none">{{释义}}</div>
+            <div class="md-target"></div>
+            {{/释义}}
+        </div>
+        <div id="spellArea" class="tab-pane" style="display:none">
+            {{#关键字}}
+            <span id="kwSource" style="display:none">{{关键字}}</span>
+            <div class="spell-native">
+                <div class="spell-title">请拼出这个单词</div>
+                <div class="spell-tiles" id="spellTiles" aria-hidden="true"></div>
+                <div class="spell-input-row">{{type:关键字}}</div>
+                <div class="spell-tools">
+                    <button type="button" class="spell-tool-btn" id="hintBtn">💡 提示一个字母</button>
+                </div>
+                {{#自动发音}}<div class="spell-audio">{{自动发音}}</div>{{/自动发音}}
+            </div>
+            {{/关键字}}
+            {{^关键字}}
+                <div class="empty-tip">请在「关键字」字段中填写需要拼写的单词</div>
+            {{/关键字}}
+        </div>
+        {{#Remarks}}
+        <div id="noteArea" class="tab-pane" style="display:none">
+            <div class="md-source" style="display:none">{{Remarks}}</div>
+            <div class="md-target"></div>
+        </div>
+        {{/Remarks}}
+    </div>
+
+    <div class="front-fill"></div>
+</div>
+
+<script>
+    (function() {
+        var cardId = '{{Note ID}}';
+        var KEY = 'mode_' + cardId;
+
+        /* 每个模式需要显示的面板（拼写模式同时显示例句作为语境） */
+        var VISIBLE = {
+            exam:  ['exampleArea'],
+            def:   ['defArea'],
+            spell: ['exampleArea', 'spellArea'],
+            note:  ['noteArea']
+        };
+
+        function getModes() {
+            var tabs = document.querySelectorAll('.front-tab');
+            var modes = [];
+            for (var i = 0; i < tabs.length; i++) {
+                modes.push(tabs[i].getAttribute('data-mode'));
+            }
+            return modes;
+        }
+
+        function currentMode() {
+            var m = 'exam';
+            try { m = localStorage.getItem(KEY) || 'exam'; } catch(e) {}
+            return m;
+        }
+
+        /* 滑动高亮块跟随当前标签；animate === false 时立即定位，不播放过渡 */
+        function moveInk(animate) {
+            var ink = document.querySelector('.tab-ink');
+            var active = document.querySelector('.front-tab.active');
+            if (!ink || !active) return;
+            var instant = animate === false;
+            if (instant) ink.style.transition = 'none';
+            ink.style.left = active.offsetLeft + 'px';
+            ink.style.width = active.offsetWidth + 'px';
+            if (instant) {
+                void ink.offsetWidth; /* 强制重排，确保新位置先生效 */
+                ink.style.transition = '';
+            }
+        }
+
+        function showPane(id, animate) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            el.style.display = 'block';
+            el.classList.remove('pane-in');
+            if (animate === false) return; /* 首次恢复模式不播动画 */
+            void el.offsetWidth; /* 强制重排以重放动画 */
+            el.classList.add('pane-in');
+        }
+
+        function setMode(mode, animate) {
+            var modes = getModes();
+            if (modes.indexOf(mode) === -1) mode = modes[0] || 'exam';
+
+            var tabs = document.querySelectorAll('.front-tab');
+            for (var i = 0; i < tabs.length; i++) {
+                var tab = tabs[i];
+                tab.classList.remove('active');
+                if (tab.getAttribute('data-mode') === mode) {
+                    tab.classList.add('active');
+                }
+            }
+
+            var allPanes = ['exampleArea', 'defArea', 'spellArea', 'noteArea'];
+            for (var p = 0; p < allPanes.length; p++) {
+                var pane = document.getElementById(allPanes[p]);
+                if (pane) pane.style.display = 'none';
+            }
+            var show = VISIBLE[mode] || [];
+            for (var s = 0; s < show.length; s++) { showPane(show[s], animate); }
+
+            /* 释义模式标记（供外部样式区分） */
+            if (mode === 'def') {
+                document.body.classList.add('def-mode');
+            } else {
+                document.body.classList.remove('def-mode');
+            }
+            if ((mode === 'def' || mode === 'note') && typeof renderMd === 'function') {
+                setTimeout(renderMd, 0);
+            }
+
+            moveInk(animate);
+            try { localStorage.setItem(KEY, mode); } catch(e) {}
+        }
+
+        window.setMode = setMode;
+
+        /* 绑定标签点击事件 */
+        var tabButtons = document.querySelectorAll('.front-tab');
+        for (var ti = 0; ti < tabButtons.length; ti++) {
+            (function(btn) {
+                btn.addEventListener('click', function() {
+                    setMode(btn.getAttribute('data-mode'));
+                });
+            })(tabButtons[ti]);
+        }
+
+        /* ===== 空字段标签自动置灰 + 角标 ===== */
+        function markEmptyTabs() {
+            var checks = {
+                exam: function() {
+                    var el = document.querySelector('#exampleArea .exam-sentence');
+                    return !!(el && el.textContent.replace(/\s+/g, '') !== '');
+                },
+                def: function() {
+                    var el = document.querySelector('#defArea .md-source');
+                    return !!(el && el.textContent.replace(/\s+/g, '') !== '');
+                },
+                spell: function() {
+                    var el = document.getElementById('kwSource');
+                    return !!(el && el.textContent.replace(/\s+/g, '') !== '');
+                },
+                note: function() {
+                    var el = document.querySelector('#noteArea .md-source');
+                    return !!(el && el.textContent.replace(/\s+/g, '') !== '');
+                }
+            };
+            var tabs = document.querySelectorAll('.front-tab');
+            for (var i = 0; i < tabs.length; i++) {
+                var mode = tabs[i].getAttribute('data-mode');
+                if (checks[mode] && !checks[mode]()) {
+                    tabs[i].classList.add('is-empty');
+                    tabs[i].title = '该字段为空';
+                }
+            }
+        }
+
+        /* ===== 拼写模式：字母格（长度提示） + 逐字母提示 ===== */
+        var tileLetters = [];
+        function buildTiles() {
+            var kw = document.getElementById('kwSource');
+            var box = document.getElementById('spellTiles');
+            if (!kw || !box) return;
+            var word = kw.textContent.replace(/^\s+|\s+$/g, '');
+            box.innerHTML = '';
+            tileLetters = [];
+            for (var i = 0; i < word.length; i++) {
+                var ch = word.charAt(i);
+                var t = document.createElement('span');
+                if (ch === ' ') {
+                    t.className = 'tile tile-space';
+                } else if (/[A-Za-z0-9]/.test(ch)) {
+                    t.className = 'tile';
+                    t.setAttribute('data-ch', ch);
+                    tileLetters.push(t);
+                } else {
+                    /* 连字符、撇号等直接显示 */
+                    t.className = 'tile tile-open';
+                    t.textContent = ch;
+                }
+                box.appendChild(t);
+            }
+            var hintBtn = document.getElementById('hintBtn');
+            if (hintBtn && tileLetters.length === 0) hintBtn.disabled = true;
+        }
+
+        var hintBtn = document.getElementById('hintBtn');
+        if (hintBtn) {
+            hintBtn.addEventListener('click', function() {
+                for (var i = 0; i < tileLetters.length; i++) {
+                    if (!tileLetters[i].classList.contains('revealed')) {
+                        tileLetters[i].textContent = tileLetters[i].getAttribute('data-ch');
+                        tileLetters[i].classList.add('revealed');
+                        if (i === tileLetters.length - 1) hintBtn.disabled = true;
+                        return;
+                    }
+                }
+                hintBtn.disabled = true;
+            });
+        }
+
+        /* ===== 按住偷看加粗词（松手即隐藏） ===== */
+        var peekBtn = document.getElementById('peekBtn');
+        if (peekBtn) {
+            var peekOn = function(e) {
+                document.body.classList.add('peek-on');
+                if (e && e.cancelable) e.preventDefault();
+            };
+            var peekOff = function() { document.body.classList.remove('peek-on'); };
+            peekBtn.addEventListener('touchstart', peekOn, {passive: false});
+            peekBtn.addEventListener('touchend', peekOff);
+            peekBtn.addEventListener('touchcancel', peekOff);
+            peekBtn.addEventListener('mousedown', peekOn);
+            peekBtn.addEventListener('mouseup', peekOff);
+            peekBtn.addEventListener('mouseleave', peekOff);
+        }
+
+        /* ===== 键盘快捷键：1-4 直达标签，←/→ 循环切换 ===== */
+        document.addEventListener('keydown', function(e) {
+            var t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+            var modes = getModes();
+            var idx = modes.indexOf(currentMode());
+            if (idx === -1) idx = 0;
+            if (e.key >= '1' && e.key <= String(modes.length)) {
+                setMode(modes[parseInt(e.key, 10) - 1]);
+            } else if (e.key === 'ArrowRight') {
+                setMode(modes[(idx + 1) % modes.length]);
+            } else if (e.key === 'ArrowLeft') {
+                setMode(modes[(idx - 1 + modes.length) % modes.length]);
+            }
+        });
+
+        /* ===== 初始化 ===== */
+        buildTiles();
+        markEmptyTabs();
+
+        var saved = 'exam';
+        try { saved = localStorage.getItem(KEY) || 'exam'; } catch(e) {}
+
+        /* 首次进入：静默恢复上次模式，不播放切换动画 */
+        document.body.classList.add('no-anim');
+        setMode(saved, false);
+        requestAnimationFrame(function() {
+            requestAnimationFrame(function() {
+                document.body.classList.remove('no-anim');
+            });
+        });
+        setTimeout(function() { moveInk(false); }, 300); /* 字体加载后校正高亮块位置 */
+
+        if (window.addEventListener) {
+            window.addEventListener('resize', function() { moveInk(false); });
+        }
+
+        /* ===== 左右滑动切换 Tab（原生 touch 事件，不与 TouchSwipe 冲突） ===== */
+        var areaEl = document.querySelector('.front-body');
+        var touchStartX = 0;
+        var touchStartY = 0;
+        var SWIPE_THRESHOLD = 40;
+
+        if (areaEl) {
+            areaEl.addEventListener('touchstart', function(e) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }, {passive: true});
+
+            areaEl.addEventListener('touchend', function(e) {
+                var deltaX = e.changedTouches[0].clientX - touchStartX;
+                var deltaY = e.changedTouches[0].clientY - touchStartY;
+
+                /* 只处理水平滑动，忽略垂直滑动 */
+                if (Math.abs(deltaX) < SWIPE_THRESHOLD) return;
+                if (Math.abs(deltaY) > Math.abs(deltaX)) return;
+
+                var MODES = getModes();
+                var idx = MODES.indexOf(currentMode());
+                if (idx === -1) idx = 0;
+
+                if (deltaX < 0) {
+                    idx = (idx + 1) % MODES.length;
+                } else {
+                    idx = (idx - 1 + MODES.length) % MODES.length;
+                }
+                setMode(MODES[idx]);
+            }, {passive: true});
+        }
+    })();
+</script>
+
+<script>
+    (function() {
+        var mbox = document.querySelector('.mbox');
+        if (!mbox) return;
+
+        var audio = mbox.querySelector('audio');
+        var slider = mbox.querySelector('.rate');
+        var STORAGE_KEY = 'anki_playbackRate';
+
+        if (audio && slider) {
+            var savedRate = localStorage.getItem(STORAGE_KEY);
+            var rate = savedRate ? parseFloat(savedRate) : 1.0;
+            slider.value = rate;
+            audio.playbackRate = rate;
+
+            slider.oninput = function() {
+                var newRate = parseFloat(slider.value);
+                audio.playbackRate = newRate;
+                localStorage.setItem(STORAGE_KEY, newRate);
+            };
+        }
+    })();
+</script>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_item_clear_history"
+        android:title="@string/str_clear_history"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_item_manage_actions"
+        android:title="@string/title_manage_preview_groups"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_item_group_history"
+        android:title="@string/title_history_settings"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_item_clear_games"
+        android:title="@string/str_clear_games"
+        app:showAsAction="never" />
+</menu>

@@ -1,0 +1,29 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace = 'com.qizhuo.fcnes'
+    compileSdk 33
+    defaultConfig {
+        minSdkVersion 26
+        targetSdkVersion 33
+    }
+    lintOptions {
+        abortOnError = false
+    }
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['src/main/jniLibs']
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation project(':framework')
+}
+
+// AGP 9：android{} 内不再提供 compileOptions；JVM target 与其它模块统一为 17
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}

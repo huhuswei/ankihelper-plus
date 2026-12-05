@@ -1,0 +1,395 @@
+apply plugin: 'com.android.application'
+//apply plugin: 'kotlin-android-extensions'
+apply plugin: 'kotlin-parcelize'
+
+// ---------------------------------------------------------------------------
+// 本机敏感配置读取（签名口令 / 签名文件路径 / 第三方密钥）。
+// 口令与密钥**不得**硬编码在本文件中，本文件会提交到公开仓库。
+// 取值优先级：Gradle 属性(-Pxxx / gradle.properties) > 环境变量 > local.properties。
+// local.properties 已被 .gitignore 忽略，不会进入版本库。
+// ---------------------------------------------------------------------------
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+
+def secret = { String propName, String localKey, String fallback ->
+    def v = project.findProperty(propName)
+    if (v == null || v.toString().trim().isEmpty()) v = System.getenv(propName)
+    if ((v == null || v.toString().trim().isEmpty()) && localKey != null) v = localProps.getProperty(localKey)
+    return (v == null || v.toString().trim().isEmpty()) ? fallback : v.toString()
+}
+
+// 构建时注入且有缺省值：未配置时为空字符串，用户可在 App 设置内自填。
+def optionalSecret = { String propName, String localKey ->
+    def v = project.findProperty(propName)
+    if (v == null || v.toString().trim().isEmpty()) v = System.getenv(propName)
+    if ((v == null || v.toString().trim().isEmpty()) && localKey != null) v = localProps.getProperty(localKey)
+    return (v == null || v.toString().trim().isEmpty()) ? '' : v.toString().trim()
+}
+
+android {
+    compileSdk 34
+    buildToolsVersion '34.0.0'
+    namespace = "com.mmjang.ankihelper"
+
+    // AGP 9：archivesBaseName 已从 defaultConfig 移除，改用 base 扩展
+    base {
+        archivesName = "AnkiHelperPlus ${rootProject.ext.VERSION_NAME}"
+    }
+    defaultConfig {
+        applicationId "com.mmjang.ankihelper"
+        minSdk = rootProject.ext.ANDROID_MIN_SDK
+        targetSdkVersion = rootProject.ext.ANDROID_TARGET_SDK_VERSION
+        versionCode = rootProject.ext.VERSION_CODE
+        versionName = rootProject.ext.VERSION_NAME
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled = true
+        vectorDrawables.useSupportLibrary = true
+
+//        externalNativeBuild {
+//            cmake {
+//                cppFlags ""
+//            }
+//        }
+
+//        // 配置NDK
+//        ndk {
+//            moduleName "ActivationCodeUtils"
+//            ldLibs "log"
+//            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+//        }
+
+        // 有道翻译默认密钥：不写入源码，构建时注入；未配置则为空，用户在 App 设置内自填。
+        buildConfigField "String", "BUILD_YOUDAO_APP_ID", "\"${optionalSecret('YOUDAO_APP_ID', 'youdao.appId')}\""
+        buildConfigField "String", "BUILD_YOUDAO_APP_KEY", "\"${optionalSecret('YOUDAO_APP_KEY', 'youdao.appKey')}\""
+    }
+
+    buildFeatures {
+        buildConfig = true    // 开启BuildConfig类的生成
+        aidl = true           // 启用aidl
+    }
+
+    splits {
+        abi {
+            enable = true
+            reset()
+            include ('arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64')
+            universalApk = false
+        }
+    }
+
+    signingConfigs {
+        release {
+            keyAlias secret('ANKIHELPER_KEY_ALIAS', 'ankihelper.keyAlias', 'key0')
+            keyPassword secret('ANKIHELPER_KEY_PASSWORD', 'ankihelper.keyPassword', null)
+            // 签名文件路径解析顺序：
+            //   1. -PANKIHELPER_KEYSTORE=/path/to/xxx.jks 或环境变量 ANKIHELPER_KEYSTORE
+            //   2. local.properties 中的 ankihelper.keystore
+            //   3. 项目根目录下的 ankihelperKey.jks
+            // AGP 9 会校验签名配置存在，路径不对会在 :app:validateSigningDebug 直接失败。
+            def keystoreProp = secret('ANKIHELPER_KEYSTORE', 'ankihelper.keystore', null)
+            def keystoreCandidates = keystoreProp ? [keystoreProp] : [
+                    rootProject.file('ankihelperKey.jks').absolutePath,
+            ]
+            def keystoreFile = keystoreCandidates.collect { new File(it) }.find { it.exists() }
+            if (keystoreFile == null) {
+                throw new GradleException(
+                        "找不到签名文件，已尝试：${keystoreCandidates}\n" +
+                                "请用 -PANKIHELPER_KEYSTORE=/path/to/ankihelperKey.jks 指定，或在 local.properties 中配置 ankihelper.keystore。")
+            }
+            storeFile keystoreFile
+            storePassword secret('ANKIHELPER_STORE_PASSWORD', 'ankihelper.storePassword', null)
+        }
+    }
+    
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources = true //资源压缩
+            zipAlignEnabled true //压缩优化
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig = signingConfigs.release
+            multiDexEnabled = true
+        }
+
+        //这说明，安装debug时候，主城release包
+        debug {
+            signingConfig = signingConfigs.release
+        }
+
+    }
+
+//    // ndk 配置
+//    externalNativeBuild {
+//        cmake {
+//            path "src/main/cpp/CMakeLists.txt"
+//            version "3.10.2"
+//        }
+//    }
+//
+//    ndkVersion '21.4.7075529'
+
+    lintOptions {
+        checkReleaseBuilds = false
+    }
+
+    packagingOptions {
+        exclude 'META-INF/proguard/androidx-annotations.pro'
+
+        exclude 'META-INF/LICENSE.md'
+        exclude 'META-INF/DEPENDENCIES'
+        exclude 'META-INF/CONTRIBUTORS.md'
+        exclude 'META-INF/NOTICE.md'
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += layout.buildDirectory.dir('generated/ankiTemplates').get().asFile.absolutePath
+        }
+    }
+}
+
+// AGP 9：android{} 内不再提供 compileOptions/kotlinOptions，改在顶层配置（Kotlin 由 AGP 内置支持）
+// JVM target 与 bilibili（Compose 模块，17）保持一致，避免 Java/Kotlin 目标不一致的报错
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+// 把 template-src 下的分片源文件拼接成 Anki 需要的 template.html
+def ankiTemplateSrc = file('template-src')
+def ankiTemplateOut = layout.buildDirectory.dir('generated/ankiTemplates')
+
+tasks.register('generateAnkiTemplates') {
+    inputs.dir(ankiTemplateSrc)
+    outputs.dir(ankiTemplateOut)
+    doLast {
+        def outDir = ankiTemplateOut.get().asFile
+        outDir.deleteDir()
+        ankiTemplateSrc.eachDir { dir ->
+            def read = { String name -> new File(dir, name).getText('UTF-8').trim() }
+            def target = new File(outDir, "models/${dir.name}")
+            target.mkdirs()
+            def template = [
+                    read('cards.txt'),
+                    read('fields.txt'),
+                    read('front.html'),
+                    read('back.html'),
+                    read('card.css') + "\n</style>\n" + read('shared.js')
+            ].join('\n@@@\n')
+            new File(target, 'template.html').setText(template + '\n', 'UTF-8')
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn 'generateAnkiTemplates'
+}
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
+    dependsOn 'generateAnkiTemplates'
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'com.google.android.material:material:1.5.0'
+    implementation 'androidx.appcompat:appcompat:1.4.1'
+
+//    implementation 'androidx.appcompat:appcompat:1.6.1'
+//    implementation 'com.google.android.material:material:1.11.0'
+
+//    androidTestImplementation('com.android.support.test.espresso:espresso-core:3.0.2', {
+//        exclude group: 'com.android.support', module: 'support-annotations'
+//    })
+
+    //noinspection GradleCompatible
+//    implementation "com.android.support:appcompat-v7:$ANDROID_LIB_VERSION"
+//    implementation "com.android.support:recyclerview-v7:$ANDROID_LIB_VERSION"
+//    implementation "com.android.support:cardview-v7:$ANDROID_LIB_VERSION"
+    implementation 'androidx.multidex:multidex:2.0.1'
+
+    // FC 模拟器模块（framework + appnes）
+    implementation project(':appnes')
+    implementation project(':framework')
+
+    // B站 播放器/字幕/跟读 模块（com.bilibili.pure）
+    implementation project(':bilibili')
+
+    //api 'com.ichi2.anki:api:1.1.0alpha5'
+    //noinspection GradleDynamicVersion
+    api 'com.readystatesoftware.sqliteasset:sqliteassethelper:2.0.1'
+    api 'org.litepal.android:core:1.5.1'
+//    implementation 'com.google.android.material:material:1.3.0'
+    implementation 'me.everything:overscroll-decor-android:1.0.4'
+    implementation 'org.apmem.tools:layouts:1.10@aar'
+    implementation 'org.jsoup:jsoup:1.15.4'
+    implementation 'org.commonmark:commonmark:0.21.0'
+    implementation 'org.commonmark:commonmark-ext-gfm-tables:0.21.0'
+    implementation 'com.balysv:material-ripple:1.0.2'
+    implementation 'me.rosuh:AndroidFilePicker:0.8.3'
+//    implementation("org.greenrobot:eventbus:3.3.1")
+//    implementation 'com.google.guava:guava:23.0-android'
+    implementation 'com.jakewharton.threetenabp:threetenabp:1.4.6'
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0-alpha'
+    //implementation project(':folioreader')
+//    implementation 'com.android.support.constraint:constraint-layout:2.0.4'
+//    implementation 'com.tencent.bugly:crashreport:latest.release'
+    implementation 'com.squareup.okhttp3:okhttp:5.0.0-alpha.11'
+    // 部分 sherpa-onnx 模型（如 X-ASR 流式）只提供 tar.bz2 归档
+    implementation 'org.apache.commons:commons-compress:1.26.2'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    //其中latest.release指代最新Bugly SDK版本号，也可以指定明确的版本号，例如2.2.0
+    testImplementation 'junit:junit:4.13.2'
+    implementation 'com.github.bumptech.glide:glide:4.15.1'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.15.1'
+    implementation "com.tonyodev.fetch2:fetch2:2.3.6"
+    implementation 'com.atilika.kuromoji:kuromoji-ipadic:0.9.0'
+    implementation 'com.danikula:videocache:2.7.1'
+    // https://mavenlibs.com/maven/dependency/com.google.code.gson/gson
+    implementation 'com.google.code.gson:gson:2.9.0'
+//    implementation 'org.codehaus.plexus:plexus-utils:3.2.1'
+
+    //downloadManager
+    implementation 'com.liulishuo.filedownloader:library:1.7.7'
+
+
+    implementation 'io.github.petterpx:floatingx:2.2.6'
+    implementation 'com.trello:rxlifecycle-components:1.0'
+    implementation 'cz.adaptech:tesseract4android:4.1.1'
+
+    implementation 'androidx.recyclerview:recyclerview:1.2.1'
+    implementation 'androidx.viewpager2:viewpager2:1.0.0'
+    implementation 'androidx.viewpager:viewpager:1.0.0'
+    implementation 'me.everything:overscroll-decor-android:1.0.4'
+//    implementation 'com.trello:rxlifecycle-components:0.6.1'
+
+    implementation "com.deepl.api:deepl-java:1.6.0"
+    //mlkit
+    // To recognize Latin script
+    api 'com.google.mlkit:text-recognition:16.0.1'
+    // To recognize Chinese script
+    api 'com.google.mlkit:text-recognition-chinese:16.0.1'
+    // To recognize Devanagari script
+    api 'com.google.mlkit:text-recognition-devanagari:16.0.1'
+    // To recognize Japanese script
+    api 'com.google.mlkit:text-recognition-japanese:16.0.1'
+    // To recognize Korean script
+    api 'com.google.mlkit:text-recognition-korean:16.0.1'
+
+
+    //MathxView
+//    implementation 'com.github.mohd-naushaaad:mathview:1.0.2'
+//    implementation 'io.github.kexanie.library:MathView:0.0.6'
+    implementation 'com.x5dev:chunk-templates:3.6.2'
+    implementation 'org.apache.commons:commons-text:1.10.0'
+    implementation 'androidx.documentfile:documentfile:1.0.0'
+
+    // Markwon 4.x 内部使用旧的 com.atlassian.commonmark，与应用直接依赖的 org.commonmark:0.21.0 冲突，
+    // 这里排除旧坐标，统一用 org.commonmark:0.21.0
+    implementation("io.noties.markwon:core:4.6.2") {
+        exclude group: 'com.atlassian.commonmark'
+    }
+    implementation("io.noties.markwon:ext-latex:4.6.2") {
+        exclude group: 'com.atlassian.commonmark'
+    }
+    implementation("io.noties.markwon:ext-tables:4.6.2") {
+        exclude group: 'com.atlassian.commonmark'
+    }
+    implementation("io.noties.markwon:html:4.6.2") {
+        exclude group: 'com.atlassian.commonmark'
+    }
+
+    //layout
+    implementation 'cn.wolfspider:autowraplinelayout:1.0.1'
+
+    //
+    //perform edit
+//    implementation 'ren.qinc.edit:lib:0.0.5'
+
+    //html2bitmap
+    implementation 'com.izettle:html2bitmap:1.10'
+
+    //简繁工具nlp
+    implementation 'org.nlpcn:nlp-lang:1.7.9'
+
+    //mdx
+//    implementation files('libs/chardet.jar',
+//            'libs/commons-lang-2.1.jar',
+////            'libs/commons-text-1.4.jar',
+//            'libs/lzo-core-1.0.5.jar')
+    implementation files('libs/chardet.jar',
+//            'libs/commons-text-1.4.jar',
+            'libs/lzo-core-1.0.6.jar',
+//            'libs/closure-compiler-v20200628.jar',
+//            "libs/com.springsource.javax.media.jai.core-1.1.3.jar",
+//            "libs/com.springsource.javax.media.jai.codec-1.1.3.jar",
+//            "libs/commons-imaging-1.0-alpha1-sources.jar",
+//            "libs/commons-imaging-1.0-alpha1.jar"
+    )
+    implementation 'com.alibaba:fastjson:1.2.62'
+    implementation 'org.jruby.jcodings:jcodings:1.0.60'
+    implementation'org.jruby.joni:joni:2.1.2'
+    implementation 'org.nanohttpd:nanohttpd:latest.release'
+    implementation 'androidx.media3:media3-exoplayer:1.1.1'
+
+    // 历史卡离线 Whisper 发音评分（ONNX Runtime）
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.19.0'
+    implementation 'com.microsoft.onnxruntime:onnxruntime-extensions-android:0.12.4'
+
+    // 离线语音识别：sherpa-onnx（静态链接 onnxruntime 版本，避免与上面的 libonnxruntime.so 冲突）
+    implementation files('libs/sherpa-onnx-static-link-onnxruntime-1.13.7.aar')
+
+    def shizuku_version = "13.1.5"
+    implementation "dev.rikka.shizuku:api:$shizuku_version"
+    implementation "dev.rikka.shizuku:provider:$shizuku_version"
+//    implementation 'org.xiph.speex:speexdec:latest.release'
+    // Use this instead
+//    implementation ('tokyo.northside:mdict4j:0.5.4') {
+//        exclude group: 'org.anarres.lzo', module: 'lzo-core'
+//        exclude module: 'annotations'
+//        exclude group: 'com.fasterxml.jackson.core', module: 'jackson-core'
+//        exclude group: 'com.fasterxml.jackson.core', module: 'jackson-annotations'
+//        exclude group: 'com.fasterxml.jackson.core', module: 'jackson-databind'
+//        exclude group: 'com.fasterxml.jackson.dataformat', module: 'jackson-dataformat-xml'
+//    }
+////    //由于jdk11删除了java.xml.bind这个包，所以这里要手动重新引入
+////    implementation(libs.jetbrains.annotations)
+////    implementation(libs.jackson.core)
+////    implementation(libs.jackson.databind)
+////    implementation(libs.jackson.xml)
+////    implementation(libs.bc.prov)
+//    implementation ('javax.xml.stream:stax-api:1.0-2') {
+//    }
+////    implementation('com.fasterxml.jackson.core:jackson-core:2.11.1')
+////    implementation('com.fasterxml.jackson.core:jackson-annotations:2.11.1')
+////    implementation('com.fasterxml.jackson.core:jackson-databind:2.11.1')
+//    implementation('com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.13.0') {
+//    }
+}
+
+//// AGP 9 移除了 applicationVariants；直接在 AGP 的 mergeReleaseAssets 任务末尾剔除 katex 等资源
+def releaseAssetExcludes = [
+        'katex',
+        'tesseract/tessdata/lat.traineddata',
+]
+
+tasks.configureEach { task ->
+    if (task.name == 'mergeReleaseAssets') {
+        task.doLast {
+            def assetsDir = task.getOutputs().files.files.find { it != null && it.isDirectory() }
+            if (assetsDir == null) {
+                logger.warn("pruneReleaseAssets: merge output directory not found, nothing pruned")
+                return
+            }
+            releaseAssetExcludes.each { rel ->
+                def f = new File(assetsDir, rel)
+                if (f.exists()) {
+                    delete(f)
+                    logger.lifecycle("pruneReleaseAssets: removed ${rel}")
+                }
+            }
+        }
+    }
+}

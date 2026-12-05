@@ -1,0 +1,872 @@
+<resources>
+    <string name="app_name">Anki Helper Plus</string>
+    <string name="popup_name">Popup for Anki Helper Plus</string>
+    <string name="screenshot_name">Screenshot for Anki Helper Plus</string>
+    <string name="floating_name">FloatBall for Anki Helper Plus</string>
+    <string name="tv_plan_name">Plan Name:</string>
+    <string name="title_plan_editor">📝Plan Editor</string>
+    <string name="title_script_content_editor">Script Reference</string>
+    <string name="tv_select_plan">Plan:</string>
+    <string name="tv_select_deck">Deck:</string>
+    <string name="tv_select_model">Model:</string>
+    <string name="tv_choose_dictionary">Dictionary:</string>
+    <string name="api_not_available_message">Api not available!</string>
+    <string name="permission_denied">Permission Denied！</string>
+    <string name="dialog_ask_permission_overlays">The lack of suspended window permission, or can not use the floating ball function!</string>
+    <string name="dialog_btn_go_to_permission_window">GO TO SET PERMISSION</string>
+    <string name="cancel_after_add">Close Popup after adding</string>
+    <string name="monite_clipboard">Monitor Clipboard</string>
+    <string name="title_plans_manager_str">Plans Manager</string>
+    <string name="str_open_history_review">📖 History</string>
+    <string name="title_history_review">History</string>
+    <string name="tab_history">History</string>
+    <string name="tab_quiz">Word Test</string>
+    <string name="tab_game">Games</string>
+    <string name="game_import">Load Directory</string>
+    <string name="game_empty">No games yet\nTap Load Directory to scan .nes ROMs</string>
+    <string name="game_import_hint">Select a folder containing NES (.nes) ROMs</string>
+    <string name="game_importing">Importing, please wait…</string>
+    <string name="game_import_done">Game imported</string>
+    <string name="game_import_done_count" formatted="true">Imported %1$d, updated %2$d</string>
+    <string name="game_import_failed">No .nes found or import failed</string>
+    <string name="game_import_exists">Game already exists</string>
+    <string name="game_not_supported_gb">GB/GBC emulator not integrated yet</string>
+    <string name="game_unknown_format">Unrecognized file format</string>
+    <string name="game_pool">Cheat Pool</string>
+    <string name="game_pool_add">Add</string>
+    <string name="game_pool_edit">Edit Entry</string>
+    <string name="game_pool_name_hint">Name (e.g. Contra)</string>
+    <string name="game_pool_config_hint">Config (e.g. 0x42:3)</string>
+    <string name="game_hp_pick_from_pool">Pick from Cheat Pool</string>
+    <string name="game_allow_rollback">Rollback</string>
+    <string name="game_show_monitor_values">Values</string>
+    <string name="game_rename">Rename Game</string>
+    <string name="game_search_hint">Search games</string>
+    <string name="game_play">Play</string>
+    <string name="game_delete">Delete</string>
+    <string name="game_delete_confirm">Delete this game?</string>
+    <string name="game_hp_config_title">Life/HP Monitor</string>
+    <string name="game_hp_config_hint">Format: addr:max (hex), multiple separated by comma. e.g. 0x50:8</string>
+    <string name="game_hp_config_saved">Monitor config saved</string>
+    <string name="game_snapshot_config_title">Revive Snapshot Settings</string>
+    <string name="game_snapshot_interval_label">Snapshot interval (ms)</string>
+    <string name="game_rewind_label">Rewind time (s)</string>
+    <string name="game_snapshot_config_hint">Range = seconds before death. 0 to 999 shows all snapshots.</string>
+    <string name="game_snapshot_range_min_label">Range from (s before death)</string>
+    <string name="game_snapshot_range_max_label">Range to (s before death)</string>
+    <string name="game_snapshot_config_saved">Snapshot settings saved</string>
+    <string name="snapshot_picker_title">Choose Revive Snapshot</string>
+    <string name="snapshot_picker_hint">Swipe to browse. Pick a snapshot to revive there.</string>
+    <string name="snapshot_picker_confirm">Revive here</string>
+    <string name="snapshot_picker_default">Use default</string>
+    <string name="game_hp_not_configured">No HP monitoring for this game</string>
+    <string name="quiz_revive_title_loss">Blood Lost!</string>
+    <string name="quiz_revive_title_death">You Died!</string>
+    <string name="quiz_revive_subtitle">Answer the word questions to restore HP / revive</string>
+    <string name="quiz_revive_question_count">3</string>
+    <string name="quiz_revive_pass">HP restored! Keep playing</string>
+    <string name="quiz_revive_fail">Not all correct, try again</string>
+    <string name="quiz_revive_retry">Retry Quiz</string>
+    <string name="quiz_revive_exit_game">Exit Game</string>
+    <string name="quiz_revive_loading">Loading words…</string>
+    <string name="quiz_revive_no_words">No words in history. Tap to use fallback words.</string>
+    <string name="str_clear_history">Clear History</string>
+    <string name="title_edit_ai_prompt">Edit AI Meaning Prompt</string>
+    <string name="str_ai_prompt_hint">The prompt supports {{单词}} and {{上下文}} variables. For example:\n\nYou are a dictionary assistant. Analyze the specific meaning of the word or phrase {{单词}} in the sentence...</string>
+    <string name="str_clear_history_confirm">Clear all query history?</string>
+    <string name="str_clear_games">Clear Games</string>
+    <string name="str_clear_games_confirm">Clear all imported games?</string>
+    <string name="str_no_history">No history yet\nLook up some words to start</string>
+    <string name="str_delete_history_item">Delete this record?</string>
+    <string name="str_delete">Delete</string>
+    <string name="str_select_history">Anki</string>
+    <string name="str_cancel_selection">Cancel</string>
+    <string name="str_selected_count">Selected: %1$d</string>
+    <string name="str_select_all">Select all</string>
+    <string name="str_clear_selection">Clear all</string>
+    <string name="str_make_anki_cards">Make cards</string>
+    <string name="str_history_audio_dialog_title">Make cards</string>
+    <string name="str_history_audio_dialog_message" formatted="true">Save %1$d records using note type %2$s.\nFront: word; back: preview items in order.\nChoose target deck, audio and save mode:</string>
+    <string name="str_history_audio_sound">Save local audio [sound] (uses the voice selected in History Card)</string>
+    <string name="str_history_audio_tts">Anki TTS [tts] (uses the AnkiDroid TTS voice)</string>
+    <string name="str_history_audio_none">No audio</string>
+    <string name="str_history_deck">Target deck</string>
+    <string name="str_history_deck_hint">New cards go to the selected deck; overwriting also moves saved cards there.</string>
+    <string name="str_history_deck_loading">Reading decks…</string>
+    <string name="str_history_deck_load_failed">Could not read the AnkiDroid deck list. Make sure AnkiDroid is running.</string>
+    <string name="str_history_audio_mode">Audio</string>
+    <string name="str_history_save_mode">Save mode</string>
+    <string name="str_history_save_new">Create new (always add a card)</string>
+    <string name="str_history_save_overwrite">Overwrite (update saved cards)</string>
+    <string name="str_history_save_ignore">Ignore (skip saved cards)</string>
+    <string name="str_history_saved_summary">Note IDs recorded: %1$d, not recorded: %2$d</string>
+    <string name="str_history_anki_added">Saved to Anki</string>
+    <string name="str_cards_saved_summary">Added %1$d, overwritten %2$d, ignored %3$d</string>
+    <string name="str_cards_failed_suffix">, failed %1$d</string>
+    <string name="str_cards_audio_failed_suffix">, audio failed %1$d</string>
+    <string name="str_history_audio_confirm">Make</string>
+    <string name="str_history_tts_init">Initializing TTS…</string>
+    <string name="str_history_audio_init_failed_title">Local TTS unavailable</string>
+    <string name="str_history_audio_init_failed_message">Could not initialize local TTS. Continue with Anki TTS [tts]?</string>
+    <string name="str_history_audio_use_tts">Use [tts]</string>
+    <string name="str_history_creating_with_audio">Generating audio and creating cards…</string>
+    <string name="str_history_creating_with_audio_progress" formatted="true">Generating audio and creating cards %1$d/%2$d</string>
+    <string name="str_history_card_deck_failed">Could not read or create the selected deck</string>
+    <string name="str_history_export_busy">Another card batch is being created. Please wait.</string>
+    <string name="str_history_card_model_failed">Could not create the history card note type</string>
+    <string name="str_creating_cards">Creating cards…</string>
+    <string name="str_creating_cards_progress" formatted="true">Creating card %1$d/%2$d</string>
+    <string name="str_cards_created" formatted="true">Added %1$d cards</string>
+    <string name="str_cards_created_with_failed" formatted="true">Added %1$d cards, %2$d failed</string>
+    <string name="str_cards_created_with_audio_failed" formatted="true">Added %1$d cards; %2$d local audio failed</string>
+    <string name="str_cards_created_with_failed_and_audio" formatted="true">Added %1$d cards; %2$d failed; %3$d audio failed</string>
+    <string name="str_card_create_failed">Failed to create cards</string>
+    <string name="str_ankidroid_unavailable">Cannot connect to AnkiDroid. Check installation and permissions.</string>
+    <string name="str_ankidroid_permission_needed">AnkiDroid read/write permission is required.</string>
+    <string name="str_no_records_selected">Select at least one record</string>
+    <string name="str_quiz_not_enough">Fewer than 4 testable words in history\nLook up some words first</string>
+    <string name="str_quiz_start">Start Test</string>
+    <string name="str_quiz_next">Next</string>
+    <string name="str_quiz_result_title">Test Complete</string>
+    <string name="str_quiz_show_result">View Result</string>
+    <string name="str_quiz_result" formatted="true">Score: %1$d / %2$d (%3$d%%)</string>
+    <string name="str_quiz_again">Try Again</string>
+    <string name="str_quiz_mode_word_to_meaning">Word to Meaning</string>
+    <string name="str_quiz_mode_meaning_to_word">Meaning to Word</string>
+    <string name="str_quiz_progress" formatted="true">%1$d / %2$d</string>
+    <string name="str_history_detail_sentence">Sentence</string>
+    <string name="str_history_detail_definition">Definition</string>
+    <string name="str_show_translation">Show Translation</string>
+    <string name="str_hide_translation">Hide Translation</string>
+    <string name="str_play">Play</string>
+    <string name="str_play_sentence">Sentence</string>
+    <string name="str_play_word">Word</string>
+    <string name="align_left">Align Left</string>
+    <string name="align_center">Center</string>
+    <string name="align_right">Align Right</string>
+    <string name="title_edit_preview_block">Edit Preview Item</string>
+    <string name="label_share_condition">Share</string>
+    <string name="label_content_align">Content Position</string>
+    <string name="str_save">Save</string>
+    <string name="toast_duplicate_title">An item with this title already exists</string>
+    <string name="str_translating">Translating…</string>
+    <string name="str_translate_failed">Translation failed</string>
+    <string name="str_history_detail_note">Note</string>
+    <string name="str_history_detail_url">Link</string>
+    <string name="str_history_detail_translation">Translation</string>
+    <string name="str_history_tag">Tag</string>
+    <string name="title_edit_history_card">Edit Card</string>
+    <string name="str_edit_failed">Save failed</string>
+    <string name="str_done">Done</string>
+    <string name="str_url_from">from</string>
+    <string name="str_jump_to_source">open video</string>
+    <string name="str_open_link">open link</string>
+    <string name="str_open_link_failed">Unable to open link</string>
+    <string name="str_ai_query_in_context">AI meaning in sentence</string>
+    <string name="str_ai_def_btn">AI Meaning</string>
+    <string name="str_dict_def_btn">Dictionary Definition</string>
+    <string name="str_ai_querying">Querying…</string>
+    <string name="str_ai_query_failed">AI query failed, please try again</string>
+    <string name="str_ai_query_timeout">AI response timed out, please try again</string>
+    <string name="str_ai_not_configured">Please configure the AI service in AI settings</string>
+    <string name="str_ai_meaning">AI Meaning in Sentence</string>
+    <string name="str_ai_meaning_prompt">Contextual meaning prompt</string>
+    <string name="str_select_voice">Select Voice</string>
+    <string name="str_no_available_voice">No TTS voice available for this language</string>
+    <string name="str_switch_to_ai">Switch to AI meaning</string>
+    <string name="str_switch_to_dict">Switch to dictionary definition</string>
+    <string name="str_quiz_mode_sentence_to_meaning">Sentence to Meaning</string>
+    <string name="str_quiz_mode_listening">Listening Dictation</string>
+    <string name="str_quiz_mode_cloze">Cloze</string>
+    <string name="str_quiz_submit">Submit</string>
+    <string name="str_quiz_replay">Read Aloud</string>
+    <string name="str_quiz_auto_read">Read Aloud</string>
+    <string name="str_quiz_hint_answer">Enter your answer…</string>
+    <string name="str_quiz_listen_hint">Listen and type the word</string>
+    <string name="str_quiz_exit">Exit Test</string>
+    <string name="str_quiz_exit_confirm">Exit the test?</string>
+    <string name="str_quiz_not_enough_sentence">Fewer than 4 words with sentences\nLook up some words first</string>
+    <string name="str_quiz_global_settings">Global Settings</string>
+    <string name="str_quiz_question_count">Questions per test</string>
+    <string name="str_quiz_auto_next">Auto next question after answering</string>
+    <string name="str_quiz_auto_next_delay">Wait time (s)</string>
+    <string name="str_today">Today</string>
+    <string name="str_yesterday">Yesterday</string>
+    <string name="str_before_yesterday">Before Yesterday</string>
+    <string name="str_read_aloud">Read aloud</string>
+    <string name="str_share">Share</string>
+    <string name="str_added">Added</string>
+    <string name="title_manage_action_buttons">Preview Items</string>
+    <string name="title_manage_preview_groups">Preview Groups</string>
+    <string name="str_preview_group_default">Default</string>
+    <string name="str_preview_group_hint">Tap to manage preview items; long-press to rename or delete</string>
+    <string name="str_preview_group_default_hint">Tap to manage preview items (default group)</string>
+    <string name="str_new_preview_group">New Preview Group</string>
+    <string name="str_manage_preview_items">Manage preview items</string>
+    <string name="str_set_preview_group_language">Set language</string>
+    <string name="str_set_card_language">Set card language</string>
+    <string name="str_language_follow_group">Auto (follow preview group)</string>
+    <string name="str_menu_card_language_colon">Language: %1$s</string>
+    <string name="str_preview_group_language">Language: %1$s</string>
+    <string name="str_rename_preview_group">Rename</string>
+    <string name="str_delete_preview_group">Delete</string>
+    <string name="str_confirm_delete_preview_group">Delete preview group "%1$s"? Cards using it will fall back to the default group.</string>
+    <string name="str_input_group_name">Enter group name</string>
+    <string name="str_switch_preview_group">Switch Preview Group</string>
+    <string name="str_add_action_button">Add Button</string>
+    <string name="str_no_action_buttons">No buttons yet. Tap below to add.</string>
+    <string name="str_edit">Edit</string>
+    <string name="hint_action_title">Title (e.g. Tag)</string>
+    <string name="hint_action_name">Button name (e.g. AI Tag)</string>
+    <string name="hint_action_prompt">Prompt for AI generation</string>
+    <string name="label_local_resource">Local resource</string>
+    <string name="resource_phoneme_dict">Phoneme dict (query: word)</string>
+    <string name="str_phoneme_not_found_no_prompt">Not found in phonetic dicts and prompt is empty</string>
+    <string name="str_prompt_empty_no_ai">Prompt is empty, AI is not available</string>
+    <string name="title_add_action_button">Add Button</string>
+    <string name="title_edit_action_button">Edit Button</string>
+    <string name="toast_action_prompt_required">Prompt cannot be empty</string>
+    <string name="confirm_delete_action_button" formatted="true">Delete "%1$s"?</string>
+    <string name="setting_group_by">Use as grouping condition</string>
+    <string name="setting_search_by">Use as search condition</string>
+    <string name="setting_expand">Expand content by default</string>
+    <string name="setting_hide_title_bar">Hide title bar</string>
+    <string name="setting_show_title_bar_bg">Show title bar background</string>
+    <string name="setting_show_in_all_groups">Show in all groups</string>
+    <string name="confirm_delete_all_groups">This button is shown in all preview groups. Deleting it will remove it from every group. Delete anyway?</string>
+    <string name="setting_hide_divider">Hide divider</string>
+    <string name="setting_selectable">Allow text selection</string>
+    <string name="setting_sentence_analysis">Sentence analysis</string>
+    <string name="str_sentence_analysis">Sentence analysis</string>
+    <string name="str_original_sentence">Original</string>
+    <string name="str_sentence_analysis_loading">Analyzing…</string>
+    <string name="str_sentence_analysis_failed">Sentence analysis failed</string>
+    <string name="str_sentence_analysis_only_supported">Only English or Chinese preview groups support sentence analysis</string>
+    <string name="label_content_padding">Content padding (dp)</string>
+    <string name="padding_top">Top</string>
+    <string name="padding_bottom">Bottom</string>
+    <string name="padding_left">Left</string>
+    <string name="padding_right">Right</string>
+    <string name="setting_append">Append conversations</string>
+    <string name="setting_auto_fetch">Auto-fetch on first view</string>
+    <string name="str_chat">Chat</string>
+    <string name="str_end_chat">End Chat</string>
+    <string name="hint_chat_input">Type a message…</string>
+    <string name="str_send">Send</string>
+    <string name="str_save_chat">Save</string>
+    <string name="toast_chat_saved">Saved to content</string>
+    <string name="toast_no_chat_to_save">No chat content to save</string>
+    <string name="share_none">No sharing</string>
+    <string name="share_by_word">Share by %1$s</string>
+    <string name="share_by_sentence">Share by %1$s</string>
+    <string name="badge_group_by">Group</string>
+    <string name="badge_search_by">Search</string>
+    <string name="badge_builtin">Fixed</string>
+    <string name="badge_shared">Shared</string>
+    <string name="badge_all_groups">All groups</string>
+    <string name="toast_no_group_by_button">No button enabled for grouping.\nCheck \"Use as grouping condition\" in Preview Item Manager.</string>
+    <string name="search_hint">Search…</string>
+    <string name="clear_search_history">Clear search history</string>
+    <string name="str_search_history_section">Search History</string>
+    <string name="str_search_history_enable">Enable search history</string>
+    <string name="str_search_history_max_count">Keep count</string>
+    <string name="unit_count">items</string>
+    <string name="search_scope_word">Word</string>
+    <string name="search_scope_sentence">Sentence</string>
+    <string name="search_scope_definition">Definition</string>
+    <string name="search_scope_note">Note</string>
+    <string name="search_scope_url">URL</string>
+    <string name="search_scope_ai">AI Button Content</string>
+    <string name="group_by_date">By Date</string>
+    <string name="group_by_word">By Word</string>
+    <string name="group_by_char">By First Character</string>
+    <string name="group_by_sentence">By Sentence</string>
+    <string name="group_by_language">By Language</string>
+    <string name="group_by_definition">By Definition</string>
+    <string name="group_by_ai">By AI Button Content</string>
+    <string name="title_group_by_ai">Choose AI Button</string>
+    <string name="title_history_settings">History Settings</string>
+    <string name="str_group_mode_label">Group Mode</string>
+    <string name="str_group_show_title">Show group titles</string>
+    <string name="str_group_sort_time">Sort by time</string>
+    <string name="str_group_sort_word_asc">Sort A-Z</string>
+    <string name="str_group_sort_word_desc">Sort Z-A</string>
+    <string name="str_group_card_count">%1$d cards</string>
+    <string name="str_group_collapse_all">Collapse all groups</string>
+    <string name="str_group_expand_all">Expand all groups</string>
+    <string name="str_history_show_divider">Show dividers</string>
+    <string name="str_list_display_section">List Display</string>
+    <string name="str_wave_section">Memory Curve</string>
+    <string name="str_wave_type">Wave type</string>
+    <string name="str_wave_transition">Transition</string>
+    <string name="str_history_retention_wave">Memory curve</string>
+    <string name="str_history_wave_show_line">Show current retention line</string>
+    <string name="str_history_wave_show_reference">Show last retention line</string>
+    <string name="str_history_wave_show_fill">Show current memory fill</string>
+    <string name="str_play_speed">Play speed: %.1fx</string>
+    <string name="str_history_wave_anim">Wave transition</string>
+    <string name="str_history_wave_anim_enable">Show wave animation</string>
+    <string name="str_auto_read_section">Auto-read</string>
+    <string name="str_auto_read_word">Word</string>
+    <string name="str_auto_read_sentence">Sentence</string>
+    <string name="str_link_underline_style">Sentence link underline</string>
+    <string name="str_link_underline_wavy">Wavy</string>
+    <string name="str_link_underline_straight">Straight</string>
+    <string name="str_auto_swipe">Auto swipe cards</string>
+    <string name="str_auto_swipe_on">Auto swipe: ON</string>
+    <string name="str_auto_swipe_off">Auto swipe: OFF</string>
+    <string name="str_auto_swipe_delay">Switch interval (s)</string>
+    <string name="str_auto_swipe_mode">Switch mode</string>
+    <string name="str_auto_swipe_direction">Swipe direction</string>
+    <string name="str_record_pronunciation">Record pronunciation</string>
+    <string name="str_record_hold_to_speak">Hold to record your pronunciation</string>
+    <string name="str_record_recognizing">Recognizing…</string>
+    <string name="str_record_recording">Recording…</string>
+    <string name="str_record_model_loading">Speech model loading, please wait…</string>
+    <string name="str_record_text_label">Text score</string>
+    <string name="str_record_recognized">Recognized</string>
+    <string name="str_record_replay">Replay</string>
+    <string name="str_record_standard_label">Standard</string>
+    <string name="str_record_user_label">Yours</string>
+    <string name="str_record_target_word">Word</string>
+    <string name="str_record_target_sentence">Sentence</string>
+    <string name="str_record_phoneme_label">Phoneme score</string>
+    <string name="str_record_phoneme_analyzing">Analyzing phonemes…</string>
+    <string name="str_record_wave_compare_label">Waveform compare</string>
+    <string name="str_record_play_standard">Standard</string>
+    <string name="str_record_repeat">Repeat</string>
+    <string name="str_pronunciation_section">Pronunciation scoring</string>
+    <string name="str_ctc_lang_label">Language</string>
+    <string name="str_model_lang_section">Language</string>
+    <string name="str_model_lang_hint">The "Pronunciation scoring" and "Speech recognition models" sections below only show the selected language.</string>
+    <string name="str_phoneme_none_for_lang">No pronunciation scoring model or phoneme dictionary for this language yet.</string>
+    <string name="str_asr_none_for_lang">No speech recognition model available for this language.</string>
+    <string name="str_whisper_section">Whisper Speech Recognition</string>
+    <string name="str_delete_btn">Delete</string>
+    <string name="str_delete_confirm">Delete "%1$s"?</string>
+    <string name="str_record_auto_stop_menu">Auto-stop recording</string>
+    <string name="str_menu_text_score">Score model</string>
+    <string name="str_menu_text_score_colon">Score model: %1$s</string>
+    <string name="str_menu_phoneme_score">Phoneme score</string>
+    <string name="str_menu_phoneme_score_colon">Phoneme score: %1$s</string>
+    <string name="str_phoneme_score_no_model">No downloaded phoneme scoring model for %1$s. Download one in History Settings.</string>
+    <string name="str_menu_auto_stop_word">Words</string>
+    <string name="str_menu_auto_stop_sentence">Sentences</string>
+    <string name="str_text_score_off">Off</string>
+    <string name="str_text_score_whisper">Whisper</string>
+    <string name="str_text_score_not_downloaded"> · not downloaded</string>
+    <string name="str_text_score_no_sherpa_model">No downloaded sherpa model for %1$s</string>
+    <string name="str_record_auto_stop_word">Auto-stop recording for words (silence)</string>
+    <string name="str_record_auto_stop_sentence">Auto-stop recording for sentences (silence)</string>
+    <string name="str_phonetic_style_us">Phonetic: US</string>
+    <string name="str_phonetic_style_uk">Phonetic: UK</string>
+    <string name="str_phoneme_dict_none">No phonetic dict</string>
+    <string name="str_pronunciation_download_btn">Download</string>
+    <string name="str_pronunciation_model_ready">Speech model downloaded</string>
+    <string name="str_pronunciation_model_missing">Speech model not downloaded (~%1$d MB)</string>
+    <string name="str_pronunciation_model_downloading">Downloading…</string>
+    <string name="str_record_need_model">Offline speech recognition model not downloaded yet (~%1$d MB). Download now?</string>
+    <string name="str_record_downloading">Downloading model %1$s (%2$d/%3$d)…</string>
+    <string name="str_record_download_complete">All models downloaded</string>
+    <string name="str_record_download_failed">Model download failed: %1$s</string>
+    <string name="str_phoneme_ctc_section">Phoneme Scoring Model (CTC)</string>
+    <string name="str_phoneme_ctc_model_ready">Phoneme model downloaded</string>
+    <string name="str_phoneme_ctc_model_missing">Phoneme model not downloaded (~%1$d MB)</string>
+    <string name="str_phoneme_ctc_download_failed">Phoneme model download failed: %1$s</string>
+    <string name="str_phoneme_ctc_in_use">(in use)</string>
+    <string name="str_record_phoneme_model_missing">Phoneme model not downloaded. Download it in History Settings.</string>
+    <string name="str_record_phoneme_dict_missing">Download the %1$s IPA dictionary in History Settings to enable phoneme scoring.</string>
+    <string name="str_phoneme_dict_ready">Phonetic dict downloaded</string>
+    <string name="str_phoneme_dict_missing">Phonetic dict not downloaded</string>
+    <string name="str_phoneme_dict_section">Phonetic Dict</string>
+    <string name="str_phoneme_dict_downloading">Downloading phonetic dict %1$s…</string>
+    <string name="str_phoneme_dict_download_failed">Phonetic dict download failed: %1$s</string>
+    <string name="str_record_mic_permission">Microphone permission required for pronunciation scoring</string>
+    <string name="str_record_no_voice">No voice detected, please try again</string>
+    <string name="str_record_failed">Pronunciation recognition failed</string>
+    <string name="unit_seconds">sec</string>
+    <string-array name="auto_swipe_mode_options">
+        <item>Sequential</item>
+        <item>Loop</item>
+    </string-array>
+    <string-array name="auto_swipe_direction_options">
+        <item>Left</item>
+        <item>Right</item>
+    </string-array>
+    <string-array name="wave_anim_options">
+        <item>Last memory curve</item>
+        <item>From zero</item>
+    </string-array>
+    <string-array name="retention_wave_options">
+        <item>Analog</item>
+        <item>Digital</item>
+        <item>None</item>
+    </string-array>
+    <string name="str_add_rich_text">Add rich</string>
+    <string name="str_rich_text_to_plain">Rich text to plain</string>
+    <string name="str_failed_add">Failed! Please check plan settings.</string>
+    <string name="str_no_dictionary_in_solution" formatted="true">The dictionary \"%s\" selected in the \"%s\" solution does not exist. Please check if it needs to be re-imported.</string>
+    <string name="str_no_dictionary" formatted="true">The dictionary \"%s\" does not exist, please check if you need to re-import the dictionary.</string>
+    <string name="str_plan_name_should_not_be_blank">Plan name can\'t be blank!</string>
+    <string name="plan_already_exists">Plan name already exists!</string>
+    <string name="cleared">Cleared</string>
+    <string name="dialog_note">Note</string>
+    <string name="dialog_ok">Ok</string>
+    <string name="username">Username</string>
+    <string name="activationcode">Activation Code</string>
+    <string name="btn_activate">Activate</string>
+    <string name="btn_activated">Be Activated</string>
+    <string name="machinecode">Registration Code</string>
+    <string name="dialog_tag">Tag(seperated by\',\')</string>
+    <string name="tag_cant_be_blank">Tag can\'t be blank!</string>
+    <string name="definition_not_found">Definition not found</string>
+    <string name="str_about">About</string>
+    <string name="about_message">I\'m Zha Maomiao(aka mmjang), this project is open-sourced. <a href="https://github.com/mmjang/ankihelper">Check it out on github.</a></string>
+    <string name="about_message_hhsw">I\'m huhuswei, this project is open-sourced. <a href="https://github.com/huhuswei/ankihelper-plus">Check it out on github.</a></string>
+    <string name="confirm_deletion">Delete?</string>
+    <string name="save_plan_error_all_blank">Failed to save. All fields are empty!</string>
+    <string name="plan_anki_not_started">please start ankidroid first!</string>
+    <string name="str_ankidroid_directory_setting">1. Open AnkiDroid: Settings > Advanced > AnkiDroid Directory\n2. Click OK and select the AnkiDroid directory.</string>
+    <string name="open_ankidroid">Open AnkiDroid</string>
+    <string name="title_custom_dicitonary_str">Custom Dictionaries</string>
+    <string name="title_mdict_str">📗Mdx Dictionary</string>
+    <string name="title_activity_mdict_editor">Mdict editor</string>
+    <string name="title_mmdx_str">📘Multi-Mdx Grouped Dictionary</string>
+    <string name="title_popupwindow_settings_str">📰Popup Window Settings</string>
+    <string name="title_floating_settings_str">🛸Floating Button</string>
+    <string name="title_intelligencewindow_settings_str">🧠Intelligence</string>
+    <string name="title_matheditor_window_str">📝Latex Editor</string>
+    <string name="title_custom_fanyi_engine_api">🐻Translation Engine</string>
+    <string name="tv_ocr_helper">OCR</string>
+    <string name="btn_tess_str">Tesseract OCR</string>
+    <string name="btn_tess_data_str">tessdata</string>
+    <string name="info_downloaded"> downloaded</string>
+    <string name="name_mathpix_ocr">Mathpix</string>
+    <string name="btn_open_mlkit_ocrwindow_settings_str">ML-kit</string>
+    <string name="til_ocr_hint_processing">...</string>
+    <string name="til_ocr_hint_result">Content:</string>
+    <string name="tv_font_size">Font size: %d</string>
+    <string name="switch_floating">Open the floating Ball</string>
+    <string name="switch_pin_floating">Pin-up📌</string>
+    <string name="switch_floating_auto_side">Auto side</string>
+    <string name="switch_floating_half_hide">Half hide</string>
+    <string name="switch_floating_edge_rebound">Edge rebound</string>
+    <string name="tv_open_accessibility">Accessibility service</string>
+    <string name="tv_accessibility_package_name">Package name</string>
+    <string name="tv_kill_battery">Kill Battery</string>
+    <string name="tv_open_overlays">Overlays Permission</string>
+    <string name="switch_clear_searched">Clear copied text after Search</string>
+    <string name="switch_floating_snip_search">Snip/Search switch</string>
+    <string name="switch_copy_marked">Copy marked text</string>
+    <string name="tv_popup_toolbar_buttons">Toolbar buttons</string>
+    <string name="tv_webview_context_menu">Context Menu</string>
+    <string name="tv_popup_floating">Floating</string>
+    <string name="tv_popup_sideline">Side Line</string>
+    <string name="width">Width</string>
+    <string name="height">Height</string>
+    <string name="tv_popup_plan_and_deck">Plan &#38; Deck</string>
+    <string name="tv_popup_text">Text</string>
+    <string name="tv_other">Other</string>
+    <string name="switch_popup_symbol">Allow selecting symbol</string>
+    <string name="switch_merge_bold_tags">Merge bold tags(Selections)</string>
+    <string name="switch_popup_auto_search">Automatic search</string>
+    <string name="switch_automatic_translation">Automatic translation</string>
+    <string name="switch_automatic_recognition">Automatic recognition</string>
+    <string name="switch_popup_add_scroll_bottom">Bottom</string>
+    <string name="switch_popup_add_search">Search</string>
+    <string name="switch_popup_add_note">Note</string>
+    <string name="tv_preview">Preview</string>
+    <string name="switch_popup_add_tag">Tag</string>
+    <string name="switch_popup_add_copy">Copy</string>
+    <string name="toolbar_scroll_top">Top</string>
+    <string name="toolbar_translate">Translate</string>
+    <string name="toolbar_rotate_left">Next</string>
+    <string name="toolbar_rotate_right">Previous</string>
+    <string name="toolbar_ai_annotate">AI Annotation</string>
+    <string name="ai_annotation_matched">AI annotation: %1$d matching definition(s)</string>
+    <string name="ai_annotation_not_ready">Configure the AI service first</string>
+    <string name="ai_annotation_failed">AI annotation failed</string>
+    <string name="ai_annotation_ai_dict">The AI dictionary already gives context-aware meanings; annotation is not needed</string>
+    <string name="ai_annotation_mdx_unsupported">MDX dictionaries do not support AI annotation</string>
+    <string name="ai_annotation_on">AI annotation on</string>
+    <string name="ai_annotation_off">AI annotation off</string>
+    <string name="toolbar_share">Share</string>
+    <string name="tv_floating_alpha">Alpha</string>
+    <string name="tv_floating_hovering">Hovering<i>(ms)</i></string>
+    <string name="tv_floating_size">Floating Size</string>
+    <string name="tv_floating_half_hide_percent">Hidden ratio</string>
+    <string name="str_clear_cache">Clear cache🚽</string>
+    <string name="str_backup_restore">Backup / Restore</string>
+    <string name="str_export_backup">Export Backup</string>
+    <string name="str_import_restore">Import Restore</string>
+    <string name="str_backup_success">Backup succeeded</string>
+    <string name="str_backup_failed">Backup failed</string>
+    <string name="str_restore_success">Restore succeeded, restart recommended</string>
+    <string name="str_restore_failed">Restore failed</string>
+    <string name="str_restore_confirm">Importing will overwrite all current config and data. Continue?</string>
+    <string name="str_auto_backup_setting">Auto Backup Settings</string>
+    <string name="str_enable_auto_backup">Enable auto backup</string>
+    <string name="str_choose_backup_dir">Choose backup folder</string>
+    <string name="str_backup_dir_selected">Backup folder selected</string>
+    <string name="str_auto_backup_hint">Auto backup runs on app launch and skips when the interval since the last backup hasn\'t elapsed, saving config and data to the chosen folder.</string>
+    <string name="str_auto_backup_keep">Keep last</string>
+    <string name="str_auto_backup_notify">Notify</string>
+    <string name="str_auto_backup_notify_all">Success and failure</string>
+    <string name="str_auto_backup_notify_error_only">Notify only when backup fails</string>
+    <string name="str_auto_backup_interval">Auto backup interval</string>
+    <string name="str_auto_backup_interval_none">Every launch</string>
+    <string-array name="auto_backup_interval_units">
+        <item>minutes</item>
+        <item>hours</item>
+        <item>days</item>
+    </string-array>
+    <string name="tv_customize_your_plan_list">Customize your plan list</string>
+    <string name="tv_customize_your_deck_list">Customize your deck list</string>
+    <string name="toast_keep_at_least_one_plan">Keep at least one plan</string>
+    <string name="toast_keep_at_least_one_deck">Keep at least one deck</string>
+    <string name="toast_failed_to_get_plan_list">Failed to get plan list</string>
+    <string name="toast_failed_to_get_deck_list">Failed to get deck list</string>
+    <string name="tv_choose_translation_engine">Choose translation engine</string>
+    <string name="tv_select_mathpix_request_parameters">Select the request parameters</string>
+    <string name="tv_cache_has_been_clear">Cache has been clear</string>
+    <string name="switch_popup_deck">Allow selecting deck</string>
+    <string name="switch_popup_ignoree_deck_plan">Ignore the deck of plan</string>
+    <string name="title_activity_multi_mdx_editor">Multi-MDX Editor</string>
+    <string name="add_custom_dictionary_str">Import custom dictionary</string>
+    <string name="delete_all_custom_dictionary">Clear imported dictionaries</string>
+    <string name="delete_all_mdict">Clear imported dictionaries</string>
+    <string name="confirm_add_default_plan">No plans found, add default?</string>
+    <string name="confirm_use_mathpix">Use Mathpix？</string>
+    <string name="default_plan_added">Default plan added, check out at plans manager</string>
+    <string name="str_ankidroid_path">AnkiDroid Directory</string>
+    <string name="btn_activation_str">Activation</string>
+    <string name="btn_help_str">Help</string>
+    <string name="btn_about_and_support_str"></string>
+    <string name="confirm_add_default_plan_when_exists_already">Add default plan?</string>
+    <string name="adding_default_plan_str">Add default</string>
+    <string name="duplicate_plan_name_complain">Default plan already exists, delete it in plans manager first.</string>
+    <string name="toast_no_available_plan">No usable plan, add one in the main window of ankihelper.</string>
+    <string name="left_hand_mode">Left Hand Mode</string>
+    <string name="exclude_from_recents">Stay in Recents</string>
+    <string name="str_add_qq_group">Join QQ Group</string>
+    <string name="str_clipboard_service_running">Clipboard Monitor is Running</string>
+    <string name="str_field_map">Fields Mapping\\Mode:</string>
+    <string name="str_field_map_normal">Normal</string>
+    <string name="str_field_map_append">Append</string>
+    <string name="str_custom_fields">Custom Fields</string>
+    <string name="hint_custom_fields">e.g. keyword@definition+@sense+</string>
+    <string name="str_member_mdict_select">Member Dictionaries</string>
+    <string name="str_select_member_dicts">Select Mdict Dictionaries</string>
+    <string name="note_mode_create">Create</string>
+    <string name="note_mode_append">Append</string>
+    <string name="note_mode_replace">Replace</string>
+    <string name="dark_mode_system">System</string>
+    <string name="dark_mode_light">Light</string>
+    <string name="dark_mode_dark">Dark</string>
+    <string name="color_theme_green">Sea green</string>
+    <string name="color_theme_blue">Dodger blue</string>
+    <string name="color_theme_pink">Rosy brown</string>
+    <string name="color_theme_red">Red</string>
+    <string name="color_theme_orange">Orange</string>
+    <string name="color_theme_teal">Teal</string>
+    <string name="color_theme_indigo">Indigo</string>
+    <string name="color_theme_purple">Purple</string>
+    <string name="color_theme_cyan">Cyan</string>
+    <string name="color_theme_light_blue">Light Blue</string>
+    <string name="color_theme_amber">Amber</string>
+    <string name="color_theme_lime">Lime</string>
+    <string name="color_theme_deep_orange">Deep Orange</string>
+    <string name="color_theme_brown">Brown</string>
+    <string name="color_theme_blue_grey">Blue Grey</string>
+    <string name="color_theme_light_green">Light Green</string>
+    <string name="color_theme_ink">E-ink</string>
+    <string name="str_confirm">OK</string>
+    <string name="str_cancel">Cancel</string>
+    <string name="str_only_one_plan_cant_switch">There is only one plan, not switchable.</string>
+    <string name="str_btn_open_random_quote">Random Content</string>
+    <string name="str_dark_mode_q">Dark Mode</string>
+    <string name="str_color_theme_q">Color Theme</string>
+    <string name="str_error_noteid">Failed to add note id</string>
+    <string name="str_error_notetype_noncompatible">Note failed to update. Note type not compatible</string>
+    <string name="str_note_updated">Note updated!</string>
+    <string name="str_error_note_update">Note failed to update!</string>
+    <string name="str_cancel_note_add">Canceled</string>
+    <string name="error_note_cancel">Failed to cancel</string>
+    <string name="str_not_cancelable_append_mode">No cancellable in append mode</string>
+    <string name="str_switch_plans">Switch Model Id</string>
+    <string name="str_export_plans">Export plans to clipboard</string>
+    <string name="str_import_plans">Import plans from clipbaord</string>
+    <string name="str_delete_all_plans">Clear imported plans</string>
+    <string name="toast_import_multi">Importing takes more time, waiting please.</string>
+    <string name="batch_import_mdict">Batch import...</string>
+    <string name="update_mdict">Update dictionaries</string>
+    <string name="select_mdict_directory">Select MDX directory</string>
+    <string name="no_new_mdict_found">No new dictionaries found</string>
+    <string name="batch_import_complete">Import complete: %1$d new, %2$d skipped</string>
+    <string name="directory_not_accessible">Cannot access the selected directory</string>
+    <string name="title_activity_stat">📈Statistics</string>
+    <string name="large_text" translatable="false">
+        "Material is the metaphor.\n\n"
+
+        "A material metaphor is the unifying theory of a rationalized space and a system of motion."
+        "The material is grounded in tactile reality, inspired by the study of paper and ink, yet "
+        "technologically advanced and open to imagination and magic.\n"
+        "Surfaces and edges of the material provide visual cues that are grounded in reality. The "
+        "use of familiar tactile attributes helps users quickly understand affordances. Yet the "
+        "flexibility of the material creates new affordances that supercede those in the physical "
+        "world, without breaking the rules of physics.\n"
+        "The fundamentals of light, surface, and movement are key to conveying how objects move, "
+        "interact, and exist in space and in relation to each other. Realistic lighting shows "
+        "seams, divides space, and indicates moving parts.\n\n"
+
+        "Bold, graphic, intentional.\n\n"
+
+        "The foundational elements of print based design typography, grids, space, scale, color, "
+        "and use of imagery guide visual treatments. These elements do far more than please the "
+        "eye. They create hierarchy, meaning, and focus. Deliberate color choices, edge to edge "
+        "imagery, large scale typography, and intentional white space create a bold and graphic "
+        "interface that immerse the user in the experience.\n"
+        "An emphasis on user actions makes core functionality immediately apparent and provides "
+        "waypoints for the user.\n\n"
+
+        "Motion provides meaning.\n\n"
+
+        "Motion respects and reinforces the user as the prime mover. Primary user actions are "
+        "inflection points that initiate motion, transforming the whole design.\n"
+        "All action takes place in a single environment. Objects are presented to the user without "
+        "breaking the continuity of experience even as they transform and reorganize.\n"
+        "Motion is meaningful and appropriate, serving to focus attention and maintain continuity. "
+        "Feedback is subtle yet clear. Transitions are efﬁcient yet coherent.\n\n"
+
+        "3D world.\n\n"
+
+        "The material environment is a 3D space, which means all objects have x, y, and z "
+        "dimensions. The z-axis is perpendicularly aligned to the plane of the display, with the "
+        "positive z-axis extending towards the viewer. Every sheet of material occupies a single "
+        "position along the z-axis and has a standard 1dp thickness.\n"
+        "On the web, the z-axis is used for layering and not for perspective. The 3D world is "
+        "emulated by manipulating the y-axis.\n\n"
+
+        "Light and shadow.\n\n"
+
+        "Within the material environment, virtual lights illuminate the scene. Key lights create "
+        "directional shadows, while ambient light creates soft shadows from all angles.\n"
+        "Shadows in the material environment are cast by these two light sources. In Android "
+        "development, shadows occur when light sources are blocked by sheets of material at "
+        "various positions along the z-axis. On the web, shadows are depicted by manipulating the "
+        "y-axis only. The following example shows the card with a height of 6dp.\n\n"
+
+        "Resting elevation.\n\n"
+
+        "All material objects, regardless of size, have a resting elevation, or default elevation "
+        "that does not change. If an object changes elevation, it should return to its resting "
+        "elevation as soon as possible.\n\n"
+
+        "Component elevations.\n\n"
+
+        "The resting elevation for a component type is consistent across apps (e.g., FAB elevation "
+        "does not vary from 6dp in one app to 16dp in another app).\n"
+        "Components may have different resting elevations across platforms, depending on the depth "
+        "of the environment (e.g., TV has a greater depth than mobile or desktop).\n\n"
+
+        "Responsive elevation and dynamic elevation offsets.\n\n"
+
+        "Some component types have responsive elevation, meaning they change elevation in response "
+        "to user input (e.g., normal, focused, and pressed) or system events. These elevation "
+        "changes are consistently implemented using dynamic elevation offsets.\n"
+        "Dynamic elevation offsets are the goal elevation that a component moves towards, relative "
+        "to the component’s resting state. They ensure that elevation changes are consistent "
+        "across actions and component types. For example, all components that lift on press have "
+        "the same elevation change relative to their resting elevation.\n"
+        "Once the input event is completed or cancelled, the component will return to its resting "
+        "elevation.\n\n"
+
+        "Avoiding elevation interference.\n\n"
+
+        "Components with responsive elevations may encounter other components as they move between "
+        "their resting elevations and dynamic elevation offsets. Because material cannot pass "
+        "through other material, components avoid interfering with one another any number of ways, "
+        "whether on a per component basis or using the entire app layout.\n"
+        "On a component level, components can move or be removed before they cause interference. "
+        "For example, a floating action button (FAB) can disappear or move off screen before a "
+        "user picks up a card, or it can move if a snackbar appears.\n"
+        "On the layout level, design your app layout to minimize opportunities for interference. "
+        "For example, position the FAB to one side of stream of a cards so the FAB won’t interfere "
+        "when a user tries to pick up one of cards.\n\n"
+    </string>
+    <string name="action_settings">Settings</string>
+    <string name="str_chart_title_hour_stat">By Hours</string>
+    <string name="str_time_period">Period: </string>
+    <string name="str_last_days_stat">By Days</string>
+    <string name="str_show_already_read">不显示已阅内容</string>
+    <string name="str_check_ankidroid_permisson">无法连接 Ankidroid 数据库，请检查并打开 Ankidroid 的自启动和应用间唤醒等权限</string>
+    <string name="epub_reader">EPUB Reader</string>
+    <string name="epub_reader_label">EPUB Reader</string>
+    <string name="menu_title_statistics">Statistics</string>
+    <string name="str_update">Update</string>
+    <string name="str_update_available">New version available, tap to update</string>
+    <string name="str_use_as_default_tags">作为默认标签</string>
+    <string name="custom_deeepl_translation_introduction"><b>DeepL</b>\n多个API，每行一条</string>
+    <string name="custom_deeeplx_translation_introduction"><b>DeepLX</b>\n多个API URL，每行一条</string>
+    <string name="custom_baidu_translation_introduction"><b>百度翻译API</b>\n每月5万总字符的限额，如果使用翻译功能时出现带 recharge 字样的报错，则需要自行申请一个<a href="https://jingyan.baidu.com/article/219f4bf7bdb028de442d38e1.html">百度翻译API秘钥</a>填入下方。</string>
+    <string name="custom_mathpix_ocr_introduction"><b>Mathpix API</b></string>
+    <string name="custom_microsoft_translation_introduction"><b>微软翻译API</b>\n每月不知道多少万总字符的限额，可以自行申请一个<a href="https://cn.bing.com/partners/developers">微软翻译API秘钥</a>填入下方。</string>
+    <string name="custom_caiyun_translation_introduction"><b>彩云小译API</b>\n每月100万总字符的限额，自行申请一个<a href="https://caiyunapp.com">API秘钥</a>填入下方。</string>
+    <string name="custom_youdao_translation_introduction"><b>有道翻译API</b>\n不免费，自行申请一个<a href="https://ai.youdao.com">API</a>填入下方。</string>
+    <string name="str_clipboard_service_running_version_q">Copy text and click this notification</string>
+    <!--PlayAudioManager-->
+    <string name="play_no_audio">No audio, Select a definition please.</string>
+    <string name="play_pronounciation_failed">Pronunciation failed</string>
+    <string name="downlaod_completed">Download Completed!</string>
+
+    <string name="title_activity_location_manager">定位管理器</string>
+    <string name="tv_locator_dict_name">Mdx词典</string>
+    <string name="tv_locator_css_name">自定义CSS</string>
+    <string name="tv_locator_js_name">自定义JS</string>
+    <string name="tv_mdict_custom_fields">自定义项</string>
+    <string name="title_activity_location_editor">定位编辑器</string>
+    <string name="tv_choose_language_name">语言</string>
+    <string name="tv_choose_script_charactor">文字</string>
+    <string name="tv_choose_language_pronounce_picked_sentence">Pronunciation Of the Sentence Picked</string>
+    <string name="tv_translation_engine">翻译引擎</string>
+    <string name="tv_capture_result_edit_mode">编辑模式</string>
+    <string name="tv_note_mode">笔记模式</string>
+    <string name="str_locator_field_map">定位映射</string>
+    <string name="locator_dict_name_already_exists">词典名已存在!</string>
+    <string name="str_locator_dict_name_should_not_be_blank">词典名不能为空</string>
+    <string name="str_string_segment_format_error">format error: Field names can include letters, numbers, and a single plus sign, with the @ symbol as a delimiter. Only one field is allowed to be prefixed with a plus sign for adding a card.</string>
+    <string name="str_error_missing_plus">Missing Plus field required for submission, e.g., +Definition</string>
+    <string name="str_error_missing_keyword_fields">Necessary field is missing: 关键字</string>
+    <string name="str_error_duplicate_fields">Duplicate fields detected</string>
+    <string name="save_selector_error_all_blank">保存失败，输出字段不能全部为空！</string>
+    <string name="dir_no_exist">The folder does not exist.</string>
+    <string name="capture_tips">Take a screenshot of the area on the screen</string>
+    <string name="capture_all">Click TO Capture Full Screen</string>
+    <string name="capture_type_rect">Rectangular selection</string>
+    <string name="capture_type_free">Curve selection</string>
+    <string name="click_to_edit">When complete edit, long press or click the Bigbang to start word segment</string>
+    <string name="ask_again">Please give application necessary permissions to let it works properly。</string>
+    <string name="perm_tip">Lack of running the required permissions \n please click on the "Settings" - "authority" - open access \n then click the back button to return to this page。</string>
+    <string name="setting">setting</string>
+
+    <string name="text_recognition_chinese">Chinese</string>
+    <string name="load_mdict_error_version">Failed to load, the version is less than 2.0, not implements yet.</string>
+
+    <string name="str_select_position">Select 🍞 Position</string>
+    <string name="select_toast_position">🍞Toast Position</string>
+    <string name="position_top">Top Center</string>
+    <string name="position_center">Center</string>
+    <string name="position_bottom">Bottom Center</string>
+    <string name="position_top_start">Top Left</string>
+    <string name="position_top_end">Top Right</string>
+    <string name="position_bottom_start">Bottom Left</string>
+    <string name="position_bottom_end">Bottom Right</string>
+
+    <!-- AI 词典设置 -->
+    <string name="title_ai_settings_str">AI 词典设置</string>
+    <string name="switch_ai_enable">启用 AI 词典</string>
+    <string name="switch_ai_auto_enhance">查词后自动 AI 增强</string>
+    <string name="switch_ai_cache_enable">启用缓存</string>
+    <string name="tv_ai_basic">基础设置</string>
+    <string name="tv_ai_cache">缓存</string>
+    <string name="tv_ai_server_config">服务器配置</string>
+    <string name="label_ai_base_url">API 地址</string>
+    <string name="label_ai_api_key">API Key</string>
+    <string name="label_ai_model">当前模型</string>
+    <string name="btn_ai_fetch_models">拉取最新模型列表</string>
+    <string name="btn_ai_clear_cache">清理缓存</string>
+    <string name="toast_ai_cache_cleared">AI 缓存已清理</string>
+    <string name="toast_ai_no_model">请先选择模型</string>
+    <string name="toast_ai_config_incomplete">请填写 API 地址和 Key</string>
+    <string name="toast_ai_models_fetched">已获取 %1$d 个可用模型</string>
+    <string name="toast_ai_models_failed">获取模型列表失败</string>
+    <string name="label_ai_cache_ttl">缓存有效期</string>
+    <string name="tv_ai_field_alias">字段别名</string>
+    <string name="tv_ai_settings_entry">🤖 AI 词典</string>
+    <string name="tv_ai_system_prompt">自定义提示词</string>
+    <string name="label_ai_lookup_prompt">词典查询</string>
+    <string name="label_ai_enhance_prompt">AI 增强</string>
+    <string name="tv_ai_prompt_preview">预览</string>
+    <string name="toast_ai_prompt_saved">已保存提示词</string>
+    <string name="btn_ai_add_config">添加配置</string>
+    <string name="btn_ai_delete_config">删除配置</string>
+    <string name="dialog_ai_config_name_title">配置名称</string>
+    <string name="dialog_ai_config_name_hint">请输入配置名称</string>
+    <string name="toast_ai_config_delete_confirm">确认删除配置「%s」？</string>
+    <string name="toast_ai_config_deleted">已删除配置</string>
+    <string name="toast_ai_config_at_least_one">至少保留一个配置</string>
+    <string name="toast_ai_config_switched">已切换到：%s</string>
+    <string name="btn_ai_add_model">手动添加模型</string>
+    <string name="btn_ai_delete_model">删除模型</string>
+    <string name="dialog_add_model_title">添加模型</string>
+    <string name="dialog_add_model_hint">例如: gpt-4o</string>
+    <string name="toast_model_added">已添加模型: %s</string>
+    <string name="toast_model_exists">模型已存在</string>
+    <string name="toast_model_deleted">已删除 %1$d 个模型</string>
+    <string name="toast_model_select_delete">请选择要删除的模型</string>
+    <string name="toast_model_no_models">没有可删除的模型</string>
+    <string name="toast_model_none_selected">未选择任何模型</string>
+    <string name="toast_model_add_first">请先拉取或手动添加模型</string>
+    <string name="toast_ai_model_select">未选择模型</string>
+    <string name="dialog_ai_switch_server">切换服务器</string>
+    <string name="dialog_ai_switch_model">切换模型</string>
+    <string name="tv_ai_prompt_name">提示词名称</string>
+    <string name="dialog_ai_prompt_name_hint">请输入提示词名称</string>
+    <string name="dialog_ai_prompt_name_title">提示词名称</string>
+    <string name="toast_ai_prompt_delete_confirm">确认删除提示词「%s」？</string>
+    <string name="toast_ai_prompt_deleted">已删除提示词</string>
+    <string name="toast_ai_prompt_at_least_one">至少保留一个提示词</string>
+    <string name="toast_ai_prompt_switched">已切换提示词：%s</string>
+    <string name="toast_ai_prompt_added">已添加新提示词</string>
+    <string name="tv_ai_prompt">提示词</string>
+    <string name="dialog_ai_switch_prompt">切换提示词</string>
+    <string name="str_reset_default">Reset</string>
+    <string name="str_rename">Rename</string>
+    <string name="str_bili_learn_entry">📺 Bili Learning</string>
+
+    <!-- Offline subtitles for the bilibili module: sherpa-onnx models -->
+    <string name="str_sherpa_section">Speech Recognition Models (sherpa-onnx)</string>
+    <string name="str_sherpa_hint">Used for offline subtitle generation in the Bilibili learning module. Models come from the HuggingFace mirror; downloads follow the "Wi-Fi only" setting. Installing the punctuation model adds punctuation and sentence splitting to generated subtitles.</string>
+    <string name="str_sherpa_more_models">More models (official list)</string>
+    <string name="str_sherpa_cancel">Cancel</string>
+    <string name="str_sherpa_downloading">Downloading %1$d%%</string>
+    <string name="str_sherpa_installed">Downloaded</string>
+    <string name="str_sherpa_focus_hint">Model located — tap Download to start (Wi-Fi recommended)</string>
+    <string name="str_sherpa_in_use">The model is in use by a running recognition task</string>
+    <string name="str_sherpa_busy">Another model is downloading, please wait</string>
+    <string name="str_sherpa_wifi_only">"Wi-Fi only" downloads is enabled; please switch to Wi-Fi</string>
+
+    <!-- Video dictionary: word index over local subtitles + "more videos" search on history cards -->
+    <string name="str_more_videos">more videos</string>
+    <string name="str_more_videos_searching">Searching…</string>
+    <string name="str_more_videos_no_index">No video dictionary index yet. Go to Home → Video dictionary to build it.</string>
+    <string name="str_video_dict">🎬Video dictionary</string>
+    <string name="str_video_dict_desc">Index words from local subtitles so history cards can find which other videos contain a word. "Add to dictionary" in the shadowing panel indexes automatically; this page only lists videos that still need a manual build. One subtitle track per video part.</string>
+    <string name="str_video_dict_entry">Index subtitles of videos added to the dictionary</string>
+    <string name="str_video_dict_index">Build index</string>
+    <string name="str_video_dict_pick">Select subtitles to index first</string>
+    <string name="str_video_dict_indexed">Indexed</string>
+    <string name="str_video_dict_pending">Not indexed</string>
+    <string name="str_video_dict_changed">Updated</string>
+    <string name="str_video_dict_empty">No videos waiting to be indexed. "Add to dictionary" in the shadowing panel indexes automatically; finished videos are in Archive.</string>
+    <string name="str_video_dict_index_done">Done: %1$d tracks, %2$d entries (skipped %3$d already indexed)</string>
+    <string name="str_video_dict_indexing">Indexing %1$d/%2$d</string>
+    <string name="str_video_dict_cues">%1$d subtitles</string>
+    <string name="str_video_dict_entries">%1$d entries</string>
+    <string name="str_video_dict_archive">Archive</string>
+    <string name="str_video_dict_archive_empty">Nothing archived yet. Indexed videos will appear here.</string>
+    <string name="str_video_dict_archive_delete_remove">Delete completely</string>
+    <string name="str_video_dict_archive_delete_keep">Clear index</string>
+    <string name="str_video_dict_archive_confirm_remove">Delete the index of the selected videos completely and remove them from the video dictionary list?</string>
+    <string name="str_video_dict_archive_confirm_keep">Clear the index of the selected videos but keep them in the video dictionary list (back to pending)?</string>
+    <string name="str_video_dict_archive_done">Cleared index for %1$d subtitle tracks</string>
+    <string name="str_video_dict_archive_pick">Select videos first</string>
+    <string name="str_video_dict_archive_select_all">Select all</string>
+    <string name="str_video_dict_archive_deselect_all">Deselect all</string>
+    <string name="str_video_dict_archive_deleted_sub">Subtitles deleted</string>
+    <string name="str_video_dict_archive_out_dict">Removed from dictionary</string>
+
+    <!-- Preview block management: Link fixed block -->
+    <string name="setting_auto_video_dict">Auto-search video dictionary</string>
+    <string name="str_delete_failed">Delete failed: record not found</string>
+</resources>
