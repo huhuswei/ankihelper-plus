@@ -5,6 +5,8 @@
 sdk.dir=/path/to/Android/Sdk
 
 # ---- 发布签名（release / debug 均使用；缺任一项时构建会明确报错）----
+# 注意：local.properties 按 ISO-8859-1 解析，路径中含中文等非 ASCII 字符时
+# 必须写成 \uXXXX 转义，例如 /home/user/\u6587\u6863/keys/ankihelperKey.jks
 ankihelper.keystore=/path/to/ankihelperKey.jks
 ankihelper.keyAlias=key0
 ankihelper.keyPassword=your_key_password
