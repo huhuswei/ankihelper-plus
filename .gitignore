@@ -16,9 +16,10 @@
 .vscode
 /custom_dictionary
 
-# 隐私与构建相关（避免把本机信息、凭据与产物提交到仓库）
+# 隐私与构建相关（避免把本机信息、凭据与产物提交到公开仓库）
 local.properties
 local.properties.bak
+gradle/gradle-daemon-jvm.properties
 keystore.properties
 *.jks
 *.keystore

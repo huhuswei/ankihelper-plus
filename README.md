@@ -45,6 +45,18 @@ AnkiHelper Plus 是基于 [mmjang/ankihelper](https://github.com/mmjang/ankihelp
 2. 在 Android 设备上安装 APK 文件
 3. 打开应用并按照提示进行配置
 
+## 本地开发配置
+仓库**不包含**任何签名口令或第三方 API Key。构建前请参照 `local.properties.example` 创建本地 `local.properties`（该文件已被 `.gitignore` 忽略）：
+
+| 配置项 | 说明 |
+| --- | --- |
+| `sdk.dir` | Android SDK 路径 |
+| `ankihelper.keystore` / `ankihelper.keyAlias` / `ankihelper.keyPassword` / `ankihelper.storePassword` | 发布签名信息 |
+| `YOUDAO_APP_ID` / `YOUDAO_APP_KEY` | 可选，有道翻译默认凭据，未填则需在 App 内自填 |
+| `MATH_PIX_APP_ID` / `MATH_PIX_APP_KEY` | 可选，Mathpix OCR 默认凭据，未填则需在 App 内自填 |
+
+上表中的非签名项也可直接通过 Gradle 属性或同名环境变量覆盖（如 `-PYOUDAO_APP_ID=...`）；签名相关可覆盖：`-PANKIHELPER_KEYSTORE=...`、`-PANKIHELPER_KEY_PASSWORD=...`、`-PANKIHELPER_STORE_PASSWORD=...`、`-PYOUDAO_APP_ID=...`、`-PYOUDAO_APP_KEY=...`、`-PMATH_PIX_APP_ID=...`、`-PMATH_PIX_APP_KEY=...`。请勿将 `local.properties`、`.jks` 或任何凭据提交到仓库。
+
 ## 使用说明
 1. 配置 Anki 连接
 2. 导入学习资料
